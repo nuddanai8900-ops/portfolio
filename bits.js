@@ -111,7 +111,8 @@ WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC`.split('\n').map(r => r + [...r].reverse().jo
     nine(b, 80); b.T('IQ', 12, 90, '#101322', 0, 4, 4).t('Designer of', 12, 127, '#101322').t('Kippu and Swipe', 12, 135, '#101322');
   }
   function passBack(b) {
-    holder(b, '#101322'); nine(b, 141); b.T("Hi, I'm IQ.", 11, 28, W); b.rows2('Kippu turns a trip into tickets.', 11, 44, '#e9ecff', 74); b.rows2('Swipe makes tracking your spending feel like paying.', 11, 68, '#e9ecff', 74); b.rows2('If found, please return to the table.', 11, 112, '#8fa2ff', 74);
+    holder(b, '#101322'); nine(b, 141); b.T("Hi, I'm IQ.", 11, 26, W);
+    [['#ff8f7d', 'Not a programmer', 'Made 2 apps anyway'], ['#ffc65c', 'Left thumb only', 'So buttons sit low'], ['#74d9b4', 'Wants mock-ups', 'Steel? Walnut? No.'], ['#a5b2ff', 'Hides things', 'Press 8, 8 times']].forEach(([f, h, t], i) => b.t(h, 11, 45 + i * 23, f).t(t, 11, 54 + i * 23, '#e9ecff'));
   }
 
   // ---------- Cards ----------

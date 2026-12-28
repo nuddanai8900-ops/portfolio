@@ -86,7 +86,9 @@
     c.font = `500 ${w * .052}px ${FONT}`; lines(c, story[o.name][1], w / 2, h * .62, w * .76, w * .074); stamp(c, o.name, w / 2, h * .87, w * .13, 0); return a;
   }
   // The name pass: a card in a see-through holder
-  const STRIPES = ['#c7252b', '#e07b1f', '#3d8b37', '#15808a', '#2f6fb0', '#3f4bb5', '#c23a78', '#d6218f', '#22211f'], BACK = ['Hi, I’m IQ.', 'Kippu turns a trip into tickets. Swipe makes tracking your spending feel like paying.', 'If found, please return to the table.'];
+  const STRIPES = ['#c7252b', '#e07b1f', '#3d8b37', '#15808a', '#2f6fb0', '#3f4bb5', '#c23a78', '#d6218f', '#22211f'], BACK = [ // fun facts: colour, headline, the line under it. bits.js has them shorter
+    ['#ff8f7d', 'Not a programmer', 'Made two apps anyway.'], ['#ffc65c', 'Left thumb only', 'So Swipe’s buttons sit down low.'],
+    ['#74d9b4', 'Always wants mock-ups', 'Said no to walnut and steel tables.'], ['#a5b2ff', 'Hides things', 'Press 8 on the keypad, 8 times.']];
   function passArt(rear) {
     const a = sheet(1152, 1800), c = a.getContext('2d'), box = (x, y, w, h, q) => { c.beginPath(); c.roundRect(x, y, w, h, q); }; c.scale(4, 4); c.textBaseline = 'alphabetic';
     c.save(); c.beginPath(); c.roundRect(1, 1, 286, 448, 28); c.roundRect(113, 15, 62, 16, 8); c.clip('evenodd'); c.fillStyle = 'rgba(240,245,250,.66)'; c.fillRect(0, 0, 288, 450); c.restore(); // the holder, with a real slot for the clip
@@ -94,8 +96,8 @@
     c.save(); box(15, 46, 258, 389, 14); c.clip(); c.fillStyle = rear ? '#101322' : '#fffdf7'; c.fillRect(0, 0, 288, 450);
     STRIPES.forEach((f, i) => { c.fillStyle = f; c.fillRect(15 + i * 258 / 9, rear ? 425 : 237, 258 / 9 + .5, 10); });
     if (rear) {
-      c.fillStyle = '#fff'; c.font = '700 40px ' + FONT; c.letterSpacing = '-.8px'; c.fillText(BACK[0], 34, 116); c.letterSpacing = '0px'; c.font = '500 21px ' + FONT; c.textAlign = 'left'; const y = lines(c, BACK[1], 34, 164, 222, 31);
-      c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '500 15px ' + FONT; lines(c, BACK[2], 34, 374, 200, 22);
+      c.fillStyle = '#fff'; c.font = '700 36px ' + FONT; c.letterSpacing = '-.7px'; c.fillText('Hi, I’m IQ.', 33, 108); c.letterSpacing = '0px';
+      BACK.forEach(([f, h, t], i) => { const y = 158 + i * 68; c.fillStyle = f; c.font = '700 19px ' + FONT; c.fillText(h, 34, y); c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '500 14px ' + FONT; c.fillText(t, 34, y + 23); });
     } else {
       shiba(c, 15, 46, 258, 191);
       c.font = '700 122px ' + FONT; c.letterSpacing = '-5px'; c.fillStyle = '#101322'; c.fillText('IQ', 29, 356); c.letterSpacing = '0px'; c.font = '600 18px ' + FONT; c.fillText('Designer of', 36, 393); c.fillText('Kippu and Swipe', 36, 416);
