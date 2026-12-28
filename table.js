@@ -417,8 +417,9 @@
   const drawn = {};
   function lay(i) {
     surface = i; const [, , base, iq, ink, draw, under] = SURFACES[i], st = world.style; st.setProperty('--mat', i ? base : clips[phone ? phone.i : 0][1]); st.setProperty('--iq', iq); table.style.setProperty('--ink', ink); table.style.setProperty('--mat', base);
-    const print = (draw, type) => { const c = sheet(W, H); draw(c.getContext('2d')); return new Promise(r => c.toBlob(b => r(`url(${URL.createObjectURL(b)})`), type, .9)); };
-    if (draw && !drawn[i]) drawn[i] = under ? Promise.all([print(under, 'image/jpeg'), print(draw, 'image/png')]) : print(draw, 'image/jpeg');
+    const sharp = innerWidth > 900 ? Math.min(2, Math.max(1, Math.max(innerWidth / W, innerHeight / H) * devicePixelRatio)) : 1; // drawn finer for a 4K screen
+    const print = (draw, type, k = 1) => { const c = sheet(W * k, H * k), g = c.getContext('2d'); g.scale(k, k); draw(g); return new Promise(r => c.toBlob(b => r(`url(${URL.createObjectURL(b)})`), type, .9)); };
+    if (draw && !drawn[i]) drawn[i] = under ? Promise.all([print(under, 'image/jpeg'), print(draw, 'image/png', sharp)]) : print(draw, 'image/jpeg', sharp);
     root.classList.toggle('clear', !!under); deepEl.className = under ? 'on' : ''; see();
     if (bits) { const [n, f] = BITS.tile[SURFACES[i][0]] || [16, b => b.r(0, 0, 16, 16, base)], b = BITS.brush(n, n); f(b); st.setProperty('--tile', `url(${b.cv.toDataURL()})`); st.setProperty('--tw', n); }
     Promise.resolve(draw ? drawn[i] : 'none').then(v => { if (surface !== i) return; st.setProperty('--top', under ? 'none' : v); if (under) { st.setProperty('--under', v[0]); st.setProperty('--shine', v[1]); } }); [...$('#tops').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));

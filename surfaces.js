@@ -33,7 +33,7 @@ const SURFACES = (() => {
     board(90, 70, 800, 520); wires(130, 110, 720, 440, 46); parts(130, 110, 720, 440, 34); chip(330, 210, 190, 190); chip(640, 150, 120, 80); chip(180, 440, 130, 74);
     board(1130, 610, 790, 560); wires(1170, 650, 710, 480, 46); parts(1170, 650, 710, 480, 34); chip(1480, 800, 210, 150); chip(1240, 1000, 110, 90); chip(1740, 690, 100, 100);
     ribbon(780, 560, 1200, 660);
-    box(1010, 90, 420, 330, 34, 'rgba(40,55,75,.25)'); box(1000, 76, 420, 330, 34, '#e9edf2'); box(1000, 76, 420, 66, 34, '#f28b4b'); c.fillStyle = '#e9edf2'; c.fillRect(1000, 122, 420, 26); c.fillStyle = '#aeb8c4'; c.font = '700 40px "Instrument Sans",Arial'; c.fillText('3.7 V', 1040, 232); c.fillRect(1040, 262, 230, 9); c.fillRect(1040, 286, 160, 9); // battery
+    box(1010, 90, 420, 330, 34, 'rgba(40,55,75,.25)'); box(1000, 76, 420, 330, 34, '#e9edf2'); box(1000, 76, 420, 66, 34, '#f28b4b'); c.fillStyle = '#e9edf2'; c.fillRect(1000, 122, 420, 26); // battery, left blank: Swipe's name lies on it when everything is tidy
     const disc = (x, y, R) => { c.fillStyle = 'rgba(40,55,75,.25)'; c.beginPath(); c.arc(x + 8, y + 14, R, 0, 7); c.fill(); for (const [q, f] of [[1, '#8f9aa8'], [.93, '#dfe5ec'], [.8, '#39424f'], [.42, '#525d6c'], [.36, '#697585']]) { c.fillStyle = f; c.beginPath(); c.arc(x, y, R * q, 0, 7); c.fill(); } }; // speakers
     disc(1700, 270, 165); disc(330, 910, 210); disc(830, 1010, 120);
     c.lineCap = 'round'; for (const [f, d] of [['#e4574c', 0], ['#2f3640', 16]]) { c.strokeStyle = f; c.lineWidth = 8; c.beginPath(); c.moveTo(500, 850 + d); c.bezierCurveTo(640, 700 + d, 640, 1130 + d, 740, 960 + d); c.stroke(); c.beginPath(); c.moveTo(1420, 180 + d); c.bezierCurveTo(1500, 120 + d, 1490, 330 + d, 1560, 300 + d); c.stroke(); }
@@ -46,12 +46,11 @@ const SURFACES = (() => {
   function shine(c) {
     const line = (f, w, x1, y1, x2, y2) => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
     const g = c.createLinearGradient(0, 0, 2400, 1250); [[0, .5], [.16, .06], [.3, .3], [.301, .04], [.46, .02], [.52, .34], [.62, .3], [.621, .03], [.8, .02], [1, .26]].forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`)); c.fillStyle = g; c.fillRect(0, 0, 2400, 1250); // a window mirrored in it
-    for (const x of [600, 1200, 1800]) { line('rgba(70,90,115,.2)', 3, x + 3, 40, x + 3, 1210); line('rgba(255,255,255,.85)', 3, x, 40, x, 1210); } // moulded ribs
-    line('rgba(70,90,115,.2)', 3, 40, 628, 2360, 628); line('rgba(255,255,255,.85)', 3, 40, 625, 2360, 625);
-    for (const [o, w, f] of [[26, 3, 'rgba(255,255,255,.95)'], [31, 3, 'rgba(70,90,115,.3)'], [10, 14, 'rgba(255,255,255,.4)']]) { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.roundRect(o, o, 2400 - 2 * o, 1250 - 2 * o, 60 - o * .5); c.stroke(); } // the polished edge
-    for (const [x, y] of [[84, 84], [2316, 84], [84, 1166], [2316, 1166], [1200, 625]]) { // screws in their posts
-      const p = c.createRadialGradient(x, y, 20, x, y, 46); p.addColorStop(0, 'rgba(255,255,255,.75)'); p.addColorStop(.8, 'rgba(255,255,255,.35)'); p.addColorStop(1, 'rgba(70,90,115,.32)'); c.fillStyle = p; c.beginPath(); c.arc(x, y, 46, 0, 7); c.fill();
-      const m = c.createLinearGradient(x - 24, y - 24, x + 24, y + 24); m.addColorStop(0, '#f6f8fa'); m.addColorStop(.5, '#a9b2bd'); m.addColorStop(1, '#dfe4ea'); c.fillStyle = m; c.beginPath(); c.arc(x, y, 25, 0, 7); c.fill(); c.strokeStyle = 'rgba(60,72,90,.5)'; c.lineWidth = 2; c.stroke(); c.lineCap = 'butt'; line('#4e5866', 7, x - 13, y - 9, x + 13, y + 9); line('#4e5866', 7, x + 9, y - 13, x - 9, y + 13);
+    line('rgba(70,90,115,.2)', 3, 40, 628, 2360, 628); line('rgba(255,255,255,.85)', 3, 40, 625, 2360, 625); // one moulded rib, between the rows. No upright ones: they ran behind the names
+    for (const [o, w, f] of [[7, 14, 'rgba(255,255,255,.4)'], [15, 2.5, 'rgba(255,255,255,.95)']]) { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.roundRect(o, o, 2400 - 2 * o, 1250 - 2 * o, 44 - o); c.stroke(); } // the polished edge
+    for (const [x, y] of [[33, 33], [2367, 33], [33, 1217], [2367, 1217]]) { // small bolts, inside the margin: names and pieces start at 52, so nothing ever lies on one
+      c.fillStyle = 'rgba(70,90,115,.3)'; c.beginPath(); c.arc(x, y + 1.5, 16, 0, 7); c.fill();
+      const m = c.createLinearGradient(x - 14, y - 14, x + 14, y + 14); m.addColorStop(0, '#f6f8fa'); m.addColorStop(.5, '#a9b2bd'); m.addColorStop(1, '#dfe4ea'); c.fillStyle = m; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); c.strokeStyle = 'rgba(60,72,90,.5)'; c.lineWidth = 1.3; c.stroke(); c.lineCap = 'butt'; line('#4e5866', 4, x - 7, y - 5, x + 7, y + 5); line('#4e5866', 4, x + 5, y - 7, x - 5, y + 7);
     }
     const r = rnd(8); for (let i = 0; i < 46; i++) { const x = r() * 2400, y = r() * 1250, a = r() * 6.28, l = 14 + r() * 60; line(`rgba(255,255,255,${.15 + r() * .35})`, 1.2, x, y, x + Math.cos(a) * l, y + Math.sin(a) * l); } // hairline scratches
   }
