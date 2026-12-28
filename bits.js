@@ -114,8 +114,18 @@ const BITS = (() => {
 
   // ---------- Cards ----------
   const CHIP = '.11111111111./1111211121111/1111211121111/2222211122222/1111211121111/2222211122222/1111211121111/1111211121111/.11111111111.';
-  function card(b, n, side, words, mood) {
-    b.pic('c-' + n, 0, 0); const light = n === 'silk' || n === 'glacier', lab = light ? 'DEBIT' : 'CREDIT';
+  // The moving light of a card, in a handful of colours and with an even pattern of dots, like the drawn cards
+  const PAL = {'prism': '0b0b12 1c1c28 2f1c50 5a2bb0 2458e0 1fa0c0 30c060 c8d040 f0a030 e04030', 'akai': '0b0b10 17171d 26262e 5a1410 a01c14 e03020 ff6038', 'silk': '04102c 0a2a78 1048b8 2878f0 60a8ff a8d4ff', 'underglow': '16161e 24242e 34343f 30c060 20b0c0 3060f0 a040f0 f04090 f07030 e0c040', 'titanium': '34353b 4a4b52 65666e 84858e a8a9b2 d0d1d8', 'chrome': '08080c 1c1c26 3a3a4a 68687c a4a4b8 ececf6', 'glacier': '0c1424 1c3050 34587c 5c88b0 94bcdc e0f2ff'}, tint = {}, near = {}, BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function few(d, n) {
+    const p = tint[n] = tint[n] || PAL[n].split(' ').map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16))), known = near[n] = near[n] || new Int8Array(32768).fill(-1), a = d.data, fit = v => v < 0 ? 0 : v > 255 ? 31 : v >> 3;
+    for (let y = 0, i = 0; y < d.height; y++) for (let x = 0; x < d.width; x++, i += 4) {
+      const t = (BAY[(y & 3) * 4 + (x & 3)] / 15 - .5) * 46, r = fit(a[i] + t), g = fit(a[i + 1] + t), b = fit(a[i + 2] + t), k = r << 10 | g << 5 | b; let q = known[k];
+      if (q < 0) { let best = 1e9; p.forEach((c, j) => { const e = 2 * (c[0] - r * 8 - 4) ** 2 + 4 * (c[1] - g * 8 - 4) ** 2 + 3 * (c[2] - b * 8 - 4) ** 2; if (e < best) { best = e; q = j; } }); known[k] = q; }
+      [a[i], a[i + 1], a[i + 2]] = p[q]; a[i + 3] = 255;
+    } return d;
+  }
+  function card(b, n, side, words, mood, dots) {
+    if (dots) b.c.putImageData(dots, 0, 0); else b.pic('c-' + n, 0, 0); const light = n === 'silk' || n === 'glacier', lab = light ? 'DEBIT' : 'CREDIT';
     if (side) { b.r(0, 0, 97, 61, 'rgba(8,8,18,.55)').r(0, 6, 97, 12, '#050510').r(6, 23, 62, 9, '#f2efe4').t('Swipe', 9, 25, K).t('888', 66, 25, K, 1); const long = Wide(words[0]) > 88; if (long) { const [p, q] = words[0].split(' '); b.T(p, 5, 36, W).T(q, 5 + p.length * 8 + 2, 36, W); } else b.T(words[0], 6, 35, W); b.rows2(words[1], 6, 46, '#d4d6e6', 86); }
     else {
       const s = (f, x, y) => { b[f](f === 'T' ? lab : '** 1234', x + 1, y + 1, 'rgba(0,0,0,.6)', f === 'T' ? 0 : 1); b[f](f === 'T' ? lab : '** 1234', x, y, W, f === 'T' ? 0 : 1); }; s('T', 6, 6); s('t', 91, 7);
@@ -124,7 +134,7 @@ const BITS = (() => {
     b.r(0, 0, 97, 1, 'rgba(255,255,255,.35)').r(0, 0, 1, 61, 'rgba(255,255,255,.16)').r(0, 60, 97, 1, 'rgba(0,0,0,.5)').r(96, 0, 1, 61, 'rgba(0,0,0,.4)').step(0, 0, 97, 61, 3);
   }
   function face(b, m) { // the same face as the smooth card, in big dots
-    const f = m.feel === 'dizzy' ? '#ff8d5c' : m.feel ? '#8df0c8' : W, d = (x, y) => b.r(48 + x * 2, 34 + y * 2, 2, 2, f);
+    const f = m.feel === 'dizzy' ? '#ff8d5c' : m.feel ? '#8df0c8' : W, [gx, gy] = m.feel ? [0, 0] : m.gaze || [0, 0], d = (x, y) => b.r(48 + (x + gx) * 2, 34 + (y + gy) * 2, 2, 2, f);
     for (const q of [-8, 7]) { if (m.feel === 'dizzy') for (let i = -2; i <= 2; i++) { d(q + i, i - 1); if (i) d(q + i, -i - 1); } else if (m.feel === 'happy') { d(q - 2, 0); d(q - 1, -1); d(q, -2); d(q + 1, -1); d(q + 2, 0); } else for (let x = -1; x < 2; x++) for (let y = m.blink ? 0 : m.feel === 'oh' ? -4 : -3; y <= (m.blink ? 0 : 1); y++) d(q + x, y); }
     if (m.feel === 'oh') { for (let x = -1; x < 1; x++) for (let y = 5; y < 8; y++) d(x, y); } else if (m.feel === 'dizzy') for (let x = -5; x < 5; x++) d(x, 6 + (x & 1)); else for (let x = -4; x < 4; x++) d(x, x < -3 || x > 2 ? 6 : 7); if (m.feel === 'happy') for (let x = -2; x < 2; x++) d(x, 8);
   }
@@ -186,11 +196,11 @@ const BITS = (() => {
   };
 
   return {
-    size, ready, dots, brush, tile, theme,
+    size, ready, dots, brush, tile, theme, few,
     paint(o, s) { // s: what table.js knows and the picture needs
       const [w, h] = size[o.kind], b = brush(w, h); b.rows2 = (t, x, y, f, max) => { let row = ''; for (const q of t.split(' ')) { const n = row ? row + ' ' + q : q; if (row && wide(n) > max) { b.t(row, x, y, f); y += 8; row = q; } else row = n; } b.t(row, x, y, f); };
       const k = o.kind; if (k === 'ticket') { o.side ? ticketBack(b, o.name, s.story) : ticketFace(b, o.name); ticketShape(b); }
-      if (k === 'card') card(b, o.name, o.side, s.words, s.mood); if (k === 'phone') phone(b, o.i); if (k === 'pad') pad(b, s); if (k === 'reader') reader(b, s); if (k === 'slip') slip(b, o.name); if (k === 'coin') coin(b, o.name); if (k === 'punch') b.pic(s.hit ? 'shut' : 'open', 0, 0);
+      if (k === 'card') card(b, o.name, o.side, s.words, s.mood, s.dots); if (k === 'phone') phone(b, o.i); if (k === 'pad') pad(b, s); if (k === 'reader') reader(b, s); if (k === 'slip') slip(b, o.name); if (k === 'coin') coin(b, o.name); if (k === 'punch') b.pic(s.hit ? 'shut' : 'open', 0, 0);
       if (k === 'sticker') { b.pic('s-' + o.name, 0, 0); if (o.side) { b.c.save(); b.c.globalCompositeOperation = 'source-atop'; b.r(1, 0, 38, 39, '#f6efdf'); b.c.restore(); const t = s.word.toUpperCase().split(' '), y = 20 - t.length * 3.5; t.forEach((q, i) => b.r(20 - wide(q) / 2 - 2, y + i * 7 - 1, wide(q) + 4, 8, '#f6efdf').t(q, 20, Math.round(y + i * 7), K, .5)); } }
       if (k === 'pass') o.side ? passBack(b) : passFace(b);
       if (k === 'bitp') b.c.drawImage(s.shape, 0, 0);

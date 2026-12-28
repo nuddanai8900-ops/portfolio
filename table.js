@@ -45,6 +45,7 @@
   // ---------- Pictures are drawn on canvases, so a hole is a real hole ----------
   // Swipe's categories, and a made-up month
   const CAT = {Food: '#b3331f', Groceries: '#3a7d3f', Transport: '#2b6cb0', Shopping: '#1f7a78'}, SPENT = {Food: 31240, Groceries: 14820, Transport: 9600, Shopping: 23000}, LIMIT = 200000;
+  const CELL = [640, 404]; // the size of one card in the film of all cards
   const FONT = '"Instrument Sans","Helvetica Neue",Arial,sans-serif';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
@@ -55,7 +56,7 @@
     const art = o.side ? o.rear : o.art; if (!o.cv || !art) return; o.cv.width = art.width; o.cv.height = art.height; o.cv.getContext('2d').drawImage(art, 0, 0);
   }
   function paintBits(o) {
-    const know = {ticket: () => ({story: story[o.name]}), card: () => ({words: metal[o.name], mood: {feel, blink}}), sticker: () => ({word: word[o.name][1]}), pad: () => ({...till(), dn: o.dn, black: o.e.classList.contains('black')}), punch: () => ({hit: o.hit}), bitp: () => ({shape: BITS.dots((c, n) => stamp(c, o.name, n / 2, n / 2, n * .96, 0), 11, rgb(BITS.theme[o.name][0]))}),
+    const know = {ticket: () => ({story: story[o.name]}), card: () => ({words: metal[o.name], mood: {feel, blink, gaze}, dots: o.dots}), sticker: () => ({word: word[o.name][1]}), pad: () => ({...till(), dn: o.dn, black: o.e.classList.contains('black')}), punch: () => ({hit: o.hit}), bitp: () => ({shape: BITS.dots((c, n) => stamp(c, o.name, n / 2, n / 2, n * .96, 0), 11, rgb(BITS.theme[o.name][0]))}),
       reader: () => ({top: $('.c', o.e).textContent, sum: $('b', o.e).textContent.slice(3), state: $('.s', o.e).textContent, ok: o.e.classList.contains('ok'), near: o.e.classList.contains('near')})}[o.kind];
     const b = BITS.paint(o, know ? know() : {}), c = b.c; for (const [x, y, name] of o.holes || []) { c.globalCompositeOperation = 'destination-out'; c.save(); if (o.side) { c.translate(b.w, 0); c.scale(-1, 1); } c.drawImage(BITS.dots((c, n) => stamp(c, name, n / 2, n / 2, n * .98, 0), 21, [0, 0, 0]), Math.round(x * b.w - 10.5), Math.round(y * b.h - 10.5)); c.restore(); }
     let t = o.cv; if (!t) { t = o.bc = o.bc || document.createElement('canvas'); if (!t.parentNode) { t.className = 'bc'; o.e.prepend(t); } } t.width = b.w; t.height = b.h; t.getContext('2d').drawImage(b.cv, 0, 0);
@@ -65,15 +66,14 @@
     let row = ''; for (const t of text.split(' ')) { if (row && c.measureText(row + ' ' + t).width > w) { c.fillText(row, x, y); y += lh; row = t; } else row = row ? row + ' ' + t : t; } c.fillText(row, x, y); return y + lh;
   }
   function cardArt(img, name) {
-    const a = sheet(1000, 631), c = a.getContext('2d'); c.beginPath(); c.roundRect(0, 0, 1000, 631, 45); c.clip(); c.fillStyle = '#0c0d13'; c.fillRect(0, 0, 1000, 631);
-    if (img) c.drawImage(img, -5, -5, 1010, 641); c.fillStyle = '#fff'; c.font = '600 62px ' + FONT; c.textBaseline = 'top';
+    const a = sheet(1000, 631), c = a.getContext('2d'); c.beginPath(); c.roundRect(0, 0, 1000, 631, 45); c.clip(); if (name === 'face') { c.fillStyle = '#0c0d13'; c.fillRect(0, 0, 1000, 631); if (img) c.drawImage(img, -5, -5, 1010, 641); } c.fillStyle = '#fff'; c.font = '600 62px ' + FONT; c.textBaseline = 'top';
     c.fillText(name === 'silk' || name === 'glacier' ? 'Debit' : 'Credit', 62, 58); c.textAlign = 'right'; c.fillText('•••• 1234', 938, 58);
     if (name !== 'face') { c.translate(62, 172); c.scale(1.72, 1.72); c.fillStyle = '#c3c8d6'; c.beginPath(); c.roundRect(0, 0, 74, 57, 12); c.fill(); c.strokeStyle = '#5b6072'; c.lineWidth = 2.6; c.stroke(new Path2D('M0 19h24v19H0M74 19H50v19h24M24 0v57M50 0v57')); }
     return a;
   }
   function cardRear(img, name) {
-    const a = sheet(1000, 631), c = a.getContext('2d'); c.beginPath(); c.roundRect(0, 0, 1000, 631, 45); c.clip(); c.fillStyle = '#0c0d13'; c.fillRect(0, 0, 1000, 631);
-    if (img) { c.save(); c.translate(1000, 0); c.scale(-1, 1); c.drawImage(img, -5, -5, 1010, 641); c.restore(); } c.fillStyle = 'rgba(8,9,14,.5)'; c.fillRect(0, 0, 1000, 631);
+    const a = sheet(1000, 631), c = a.getContext('2d'); c.beginPath(); c.roundRect(0, 0, 1000, 631, 45); c.clip(); if (name === 'face') { c.fillStyle = '#0c0d13'; c.fillRect(0, 0, 1000, 631); }
+    if (img && name === 'face') { c.save(); c.translate(1000, 0); c.scale(-1, 1); c.drawImage(img, -5, -5, 1010, 641); c.restore(); } c.fillStyle = 'rgba(8,9,14,.5)'; c.fillRect(0, 0, 1000, 631);
     c.fillStyle = '#050609'; c.fillRect(0, 62, 1000, 128); c.fillStyle = '#eef0f8'; c.fillRect(62, 240, 640, 92); c.fillStyle = '#15172e'; c.font = 'italic 600 44px ' + FONT; c.textBaseline = 'middle'; c.fillText('Swipe', 86, 288); c.textAlign = 'right'; c.font = '600 40px ' + FONT; c.fillText('888', 680, 288);
     c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; c.font = '700 74px ' + FONT; c.fillText(metal[name][0], 60, 460); c.font = '500 38px ' + FONT; c.fillText(metal[name][1], 62, 528); return a;
   }
@@ -150,7 +150,7 @@
   const paperText = p => `<span>${p.food}</span><b>RM ${p.sum}</b><span>Credit •••• 1234</span><span>${p.day}, ${p.time}</span><span>Thank you</span>`;
   const build = {
     ticket(o) { canvas(o); Promise.all([load(`img/t-${o.name}.webp`), font]).then(([i]) => { if (i) { o.art = copy(i); paint(o); } }); },
-    card(o) { canvas(o); Promise.all([load(`img/${o.name === 'face' ? 'display' : o.name}.webp`), font]).then(([i]) => { o.art = cardArt(i, o.name); o.rear = cardRear(i, o.name); if (o.name === 'face') { o.plain = o.art; o.art = sheet(1000, 631); face = o; look(); } paint(o); }); },
+    card(o) { if (o.name !== 'face') { o.lv = sheet(CELL[0], CELL[1]); o.lv.className = 'lv'; o.e.append(o.lv); } canvas(o); Promise.all([load(`img/${o.name === 'face' ? 'display' : o.name}.webp`), font]).then(([i]) => { if (i && o.lv && !o.lit) o.lv.getContext('2d').drawImage(i, 0, 0, ...CELL); o.art = cardArt(i, o.name); o.rear = cardRear(i, o.name); if (o.name === 'face') { o.plain = o.art; o.art = sheet(1000, 631); face = o; look(); } paint(o); }); },
     sticker(o) { canvas(o); Promise.all([load(`img/s-${o.name}.webp`), font]).then(([i]) => { if (!i) return; o.art = copy(i); o.rear = stickerRear(o); o.nh = o.nw * i.height / i.width; if (!bits) { o.h = o.nh; fitOne(o); } paint(o); }); },
     phone(o) { phone = o; o.i = 0; canvas(o); const v = o.v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'none'; o.e.append(v); v.addEventListener('playing', () => { if (lifted === o) v.classList.add('on'); }); screen(0); },
     coin(o) {
@@ -181,6 +181,27 @@
     bitp(o) { canvas(o); o.art = sheet(80, 80); const c = o.art.getContext('2d'); c.fillStyle = paper[o.name]; stamp(c, o.name, 40, 40, 76, 0); paint(o); }
   };
 
+  // ---------- Living cards ----------
+  // One film holds the moving light of all seven cards, side by side. Every card shows its own piece of it.
+  // Pick a card up and it gets its own, sharper film, at the same moment of the loop
+  const REEL = ['titanium', 'silk', 'glacier', 'chrome', 'underglow', 'akai', 'prism'], reel = document.createElement('video'), hd = document.createElement('video'), small = sheet(97, 61);
+  for (const v of [reel, hd]) { v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.setAttribute('aria-hidden', 'true'); } reel.id = 'reel'; hd.className = 'hd'; reel.src = 'film/cards.mp4'; document.body.append(reel); // a film outside the page may be put to sleep
+  const seen = o => { const x = cam.x + o.x * u, y = cam.y + o.y * u, r = 200 * u * o.s; return x > -r && y > -r && x < innerWidth + r && y < innerHeight + r; };
+  function light() {
+    if (reel.readyState < 2) return; for (const o of things) if (o.lv && (seen(o) || o === lifted)) {
+      const i = REEL.indexOf(o.name), at = [i % 4 * CELL[0], Math.floor(i / 4) * CELL[1], ...CELL]; o.lit = true;
+      if (bits) { const c = small.getContext('2d', {willReadFrequently: true}); c.drawImage(reel, ...at, 0, 0, 97, 61); o.dots = BITS.few(c.getImageData(0, 0, 97, 61), o.name); paint(o); } else if (!(o === lifted && hd.classList.contains('on'))) o.lv.getContext('2d').drawImage(reel, ...at, 0, 0, ...CELL);
+    }
+  }
+  const awake = () => !calm && !document.hidden && !sheetEl.classList.contains('on');
+  let drawnAt = 0; const every = f => reel.requestVideoFrameCallback ? reel.requestVideoFrameCallback(f) : requestAnimationFrame(f);
+  function beat() { const t = performance.now(); if (t - drawnAt > (bits ? 118 : 30) && !turning) { drawnAt = t; light(); } if (!reel.paused) every(beat); }
+  function wake() { if (awake()) { if (reel.paused) reel.play().then(() => every(beat)).catch(() => {}); if (lifted && hd.isConnected) hd.play().catch(() => {}); } else { reel.pause(); hd.pause(); } } // asleep when nobody can see it; a phone that saves power keeps the still picture
+  addEventListener('visibilitychange', wake); addEventListener('pointerup', wake); setInterval(wake, 1500);
+  function sharp(o) { // the film of the card in your hand
+    hd.classList.remove('on'); hd.pause(); hd.remove(); if (!o?.lv || bits || calm) return; hd.src = `film/c-${o.name}.mp4`; o.lv.after(hd); hd.onplaying = () => { hd.currentTime = (reel.currentTime + .05) % (reel.duration || 1); hd.onplaying = null; hd.onseeked = () => { if (lifted === o) hd.classList.add('on'); }; }; hd.play().catch(() => {});
+  }
+
   // ---------- Pick a thing up and look at it ----------
   function lift(o) {
     if (lifted || o.busy) return; lifted = o; o.on = false; o.from = tidy ? o.slot : [o.x, o.y, o.r, 1]; o.oldZ = o.e.style.zIndex; o.e.style.zIndex = 900001; world.classList.add('held'); $('#bar').hidden = $('#tops').hidden = true; $('#hand').hidden = false;
@@ -188,9 +209,9 @@
     const app = ['card', 'slip'].includes(o.kind) ? 'swipe' : 'kippu'; $('#see').textContent = app === 'kippu' ? 'See Kippu' : 'See Swipe'; $('#see').dataset.see = app;
     const vw = innerWidth / u, vh = (innerHeight - 90) / u, max = {sticker: 380, slip: 420, card: 720}[o.kind] || 1e4, fits = Math.min(.86 * vw / o.w, .9 * vh / o.h, max / u / Math.max(o.w, o.h)) * (o === pass ? .88 : 1), s = bits ? Math.max(1, Math.floor(fits * dot)) / dot : fits;
     glide(o, -cam.x / u + innerWidth / u / 2, -cam.y / u + vh / 2 + (o === pass ? vh * .05 : 4 / u), 0, s, 520);
-    if (o === phone) { screen(o.i, true); done('phone'); } if (o === pass) done('pass'); if (o === face) mood('happy');
+    if (o === phone) { screen(o.i, true); done('phone'); } if (o === pass) done('pass'); if (o === face) mood('happy'); if (o.lv) sharp(o);
   }
-  function letGo(o) { lifted = null; world.classList.remove('held'); $('#bar').hidden = $('#tops').hidden = false; $('#hand').hidden = true; if (o === phone) { o.v.pause(); o.v.classList.remove('on'); } if (o === face) mood(''); }
+  function letGo(o) { lifted = null; sharp(); world.classList.remove('held'); $('#bar').hidden = $('#tops').hidden = false; $('#hand').hidden = true; if (o === phone) { o.v.pause(); o.v.classList.remove('on'); } if (o === face) mood(''); }
   function putBack() { const o = lifted; if (!o) return; letGo(o); if (o === pass && o.side) { o.side = 0; paint(o); } const [x, y, r, s] = o.from; o.busy = true; glide(o, x, y, r, s, 420).then(() => { o.busy = false; o.e.style.zIndex = o.oldZ; if (o === pass) strap(); }); }
   function turn(o) {
     if (o === phone) return screen((o.i + 1) % clips.length, true);
@@ -327,10 +348,10 @@
   }
 
   // ---------- The face card watches you ----------
-  let feel = '', blink = false, moodT;
+  let feel = '', blink = false, gaze = [0, 0], moodT;
   function mood(m, ms) { feel = m; look(); clearTimeout(moodT); if (ms) moodT = setTimeout(() => mood(''), ms); }
   function look() {
-    if (!face) return; if (bits) { if (!face.side) paint(face); return; } const c = face.art.getContext('2d'), X = 500, Y = 338, s = 17; c.clearRect(0, 0, 1000, 631); c.drawImage(face.plain, 0, 0); c.fillStyle = feel === 'dizzy' ? '#ff8d5c' : feel ? '#8df0c8' : '#f2f3f8'; const dot = (x, y) => c.fillRect(X + x * s - 7, Y + y * s - 7, 14, 14);
+    if (!face) return; if (bits) { if (!face.side) paint(face); return; } const c = face.art.getContext('2d'), s = 17, X = 500 + (feel ? 0 : gaze[0] * s), Y = 338 + (feel ? 0 : gaze[1] * s); c.clearRect(0, 0, 1000, 631); c.drawImage(face.plain, 0, 0); const g = (performance.now() / 1000 % 14) / 14 * 1900 - 450, band = c.createLinearGradient(g - 210, 0, g + 210, 170); band.addColorStop(0, '#fff0'); band.addColorStop(.5, '#ffffff14'); band.addColorStop(1, '#fff0'); c.fillStyle = band; c.beginPath(); c.roundRect(0, 0, 1000, 631, 45); c.fill(); c.fillStyle = feel === 'dizzy' ? '#ff8d5c' : feel ? '#8df0c8' : '#f2f3f8'; const dot = (x, y) => c.fillRect(X + x * s - 7, Y + y * s - 7, 14, 14);
     for (const q of [-7, 7]) {
       if (feel === 'dizzy') for (let i = -2; i <= 2; i++) { dot(q + i, i); if (i) dot(q + i, -i); }
       else if (feel === 'happy') { dot(q - 2, 1); dot(q - 1, 0); dot(q, -1); dot(q + 1, 0); dot(q + 2, 1); }
@@ -339,6 +360,7 @@
     if (feel === 'oh') { for (let x = -1; x < 2; x++) for (const y of [6, 7, 8]) if (x || y !== 7) dot(x, y); } else if (feel === 'dizzy') for (let x = -4; x < 5; x++) dot(x, 7 + (x & 1)); else for (let x = -3; x < 4; x++) dot(x, Math.abs(x) > 2 ? 6 : 7);
     if (feel === 'happy') for (let x = -2; x < 3; x++) dot(x, 8); if (!face.side) paint(face);
   }
+  if (!calm) { const spots = [[0, 0], [-2, 0], [0, 0], [2, 0], [1, -1], [0, 0], [-1, 1]]; let n = 0; setInterval(() => { if (!feel && awake()) { gaze = spots[++n % spots.length]; look(); } }, 2300); setInterval(() => { if (!bits && awake() && face && (seen(face) || face === lifted)) look(); }, 66); }
   if (!calm) setInterval(() => { if (feel || document.hidden) return; blink = true; look(); setTimeout(() => { blink = false; look(); }, 140); }, 3600);
 
   // ---------- Tidy up: a place for everything, nothing on top of anything ----------

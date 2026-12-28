@@ -42,6 +42,8 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 .bits #strap{filter:drop-shadow(calc(6*var(--u)) calc(6*var(--u)) 0 rgba(5,5,20,.36))}.bits #strap path{fill:revert-layer}
 .bitp{filter:drop-shadow(0 calc(2*var(--u)) calc(2*var(--u)) rgba(30,15,0,.3))}
 
+.card .lv,.card .hd{position:absolute;inset:0;width:100%;height:100%;border-radius:4.4%/7%;pointer-events:none;background:#0c0d13}.card .hd{object-fit:cover;opacity:0;transition:opacity .3s}.card .hd.on{opacity:1}.card>canvas:not(.lv,.bc){position:relative}
+#reel{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 .phone{border-radius:13.5%/6.2%;border:calc(7*var(--u)) solid #0a0a0c;background:#0a0a0c;box-shadow:0 calc(16*var(--u)) calc(28*var(--u)) rgba(30,15,0,.45)}
 .phone canvas,.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:11%/5%}
 .phone video{opacity:0}.phone video.on{opacity:1}
@@ -130,7 +132,7 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 /* Everything is redrawn on a grid (bits.js). One dot is always 3 units, so there is one dot size */
 #blocks{position:fixed;left:0;top:0;width:100%;z-index:9;image-rendering:pixelated}
 .it>.bc{display:none}
-.bits .it>canvas,.bits .roll canvas{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:0;image-rendering:pixelated}
+.bits .card .lv{display:none}.bits .it>canvas:not(.lv),.bits .roll canvas{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:0;image-rendering:pixelated}
 .bits #ghost{width:calc(63*var(--u));height:calc(63*var(--u));image-rendering:pixelated;opacity:.6}
 .bits .it{transform-origin:0 0;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(calc(6*var(--u)) calc(6*var(--u)) 0 rgba(5,5,20,.36))}
 .bits .it .it{filter:none}
