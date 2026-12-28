@@ -347,8 +347,8 @@
   const shape = () => tall = bits ? !!bitPlan().stack : innerWidth / innerHeight < 1.2;
   function sort() {
     tidy = !tidy; shape(); table.classList.toggle('tidy', tidy); $('#sort').textContent = tidy ? 'Mess it up' : 'Tidy up';
-    if (tidy) { things.forEach(o => { if (!o.host) o.mess = [o.x, o.y, bits ? o.tilt || 0 : o.r, 1]; }); if (!tall) { cam.x = clampX((innerWidth - W * u) / 2); cam.y = clampY((innerHeight - H * u) / 2); } else { cam.x = cam.y = 0; } see(); slots(); }
-    else { world.style.setProperty('--h', H); deep = H; cam.x = clampX(innerWidth < 700 ? innerWidth / 2 - 1760 * u : cam.x); cam.y = clampY(cam.y); see(); }
+    if (tidy) { things.forEach(o => { if (!o.host) o.mess = [o.x, o.y, bits ? o.tilt || 0 : o.r, 1]; }); if (!tall) { cam.x = clampX((innerWidth - W * u) / 2); cam.y = 0; } else { cam.x = cam.y = 0; } ground(); see(); slots(); }
+    else { world.style.setProperty('--h', H); deep = H; cam.x = clampX(innerWidth < 700 ? innerWidth / 2 - 1760 * u : cam.x); cam.y = homeY(); cam.y = clampY(cam.y); ground(); see(); }
     things.forEach((o, i) => {
       if (o.on || o.busy || o.host) return; // paper made while it was tidy has no old place, so it lands near where it came from
       const near = o.kind === 'slip' ? [2030 + i % 3 * 50, 420 + i % 4 * 40, i % 5 * 8 - 16, 1] : o.kind === 'bitp' ? [820 + i * 71 % 300, 740 + i * 37 % 60, i * 50, 1] : o.home;
@@ -392,7 +392,12 @@
   }
 
   // ---------- Look around: drag the table itself ----------
-  const clampX = x => bits && W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => bits && !tidy && H * u < innerHeight ? (innerHeight - H * u) / 2 : Math.min(0, Math.max(innerHeight - (tidy ? Math.max(deep, innerHeight / u) : H) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, Math.round(cam.y * d) / d] : [cam.x, cam.y]; world.style.transform = `translate(${x}px,${y}px)`; if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
+  // The pieces lie between y 22 and 1205. They stay clear of the buttons below and, on narrow screens, of the row above.
+  const room = () => { const up = innerWidth > 900 ? 16 : 84; return [up, innerHeight - up - 84]; };
+  const homeY = () => { const [up, high] = room(); return up - 22 * u + (high - 1183 * u) / 2; };
+  const messY = y => { const [up, high] = room(), a = up - 22 * u, b = up + high - 1205 * u; return b >= a - 1 ? homeY() : Math.min(a, Math.max(b, y)); };
+  const ground = () => { const g = Math.max(innerWidth / W, innerHeight / H, u), y = tidy ? 0 : homeY(), st = world.style; st.setProperty('--g', g + 'px'); st.setProperty('--gx', (u - g) * W / 2 + 'px'); st.setProperty('--gy', Math.min(0, (innerHeight - H * g) / 2) - Math.max(0, y) + 'px'); };
+  const clampX = x => W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => !tidy ? messY(y) : Math.min(0, Math.max(innerHeight - Math.max(deep, innerHeight / u) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, Math.round(cam.y * d) / d] : [cam.x, cam.y]; world.style.transform = `translate(${x}px,${y}px)`; if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
   function pan(x, y) { x = limX(x); y = clampY(y); return new Promise(r => { const step = () => { cam.x += (x - cam.x) * (calm ? 1 : .16); cam.y += (y - cam.y) * (calm ? 1 : .16); see(); if (Math.abs(cam.x - x) + Math.abs(cam.y - y) > .6) requestAnimationFrame(step); else r(); }; step(); }); }
   let flick = 0;
   table.addEventListener('pointerdown', d => {
@@ -404,7 +409,7 @@
   table.addEventListener('wheel', e => { if (lifted) return; flick++; cam.x = limX(cam.x - e.deltaX); cam.y = clampY(cam.y - e.deltaY); see(); }, {passive: true});
   function fit() {
     const mid = cam.set ? (innerWidth / 2 - cam.x) / u : innerWidth < 700 ? 1760 : W / 2; if (lifted) { const o = lifted; letGo(o); [o.x, o.y, o.r, o.s] = o.from; o.e.style.zIndex = o.oldZ; }
-    u = Math.max(innerWidth / W, innerHeight / H); if (bits) { const d = devicePixelRatio, k = 3 * u * d; dot = Math.max(Math.round(k), Math.ceil(1.6 * d)); if (dot < k * .87) dot++; u = dot / 3 / d; } world.style.setProperty('--u', u + 'px'); shape(); cam.x = limX(innerWidth / 2 - mid * u); cam.y = clampY(tidy && tall ? cam.y : (innerHeight - H * u) / 2); cam.set = true;
+    u = Math.min(Math.max(innerWidth / W, innerHeight / H), room()[1] / 1183); if (bits) { const d = devicePixelRatio, k = 3 * u * d; dot = Math.max(Math.floor(k) >= k * .84 ? Math.floor(k) : Math.round(k), Math.ceil(1.6 * d)); u = dot / 3 / d; } world.style.setProperty('--u', u + 'px'); shape(); cam.x = limX(innerWidth / 2 - mid * u); cam.y = clampY(tidy && tall ? cam.y : tidy ? 0 : homeY()); cam.set = true; ground();
     if (tidy) { slots(); things.forEach(o => { if (!o.on && !o.host && !o.busy) [o.x, o.y, o.r, o.s] = o.slot; }); } see(); things.forEach(fitOne);
   }
 

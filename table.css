@@ -11,11 +11,14 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 
 /* Everything on the table is measured in table units; --u is one unit */
 #table{position:fixed;inset:0;overflow:hidden;background:var(--mat,#0d5c4d);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
-#world{position:absolute;left:0;top:0;width:calc(2400*var(--u));height:calc(var(--h,1250)*var(--u));font-size:calc(16*var(--u));background:var(--mat) var(--top) 0 0/calc(2400*var(--u)) calc(1250*var(--u)) repeat;transition:background-color .6s}
+#world{position:absolute;left:0;top:0;width:calc(2400*var(--u));height:calc(var(--h,1250)*var(--u));font-size:calc(16*var(--u));}
+/* The table top fills the window on its own scale (--g), so the pieces can stay clear of the buttons */
+#world::before,#under{position:absolute;left:var(--gx,0);top:var(--gy,0);width:calc(2400*var(--g));height:max(1250*var(--g),var(--h,1250)*var(--u) + 200px);z-index:-1}
+#world::before{content:"";background:var(--mat) var(--top) 0 0/calc(2400*var(--g)) calc(1250*var(--g)) repeat;transition:background-color .6s}
 /* Clear plastic: the insides move slower than the table, the shine lies on top, and shadows fall further down */
-#under{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden}
-.clear #under{display:block}.clear #under::after,#deep{content:"";position:absolute;inset:0;background:var(--shine) 0 0/calc(2400*var(--u)) calc(1250*var(--u))}
-#deep{inset:calc(-90*var(--u));background-image:var(--under);background-size:calc(2580*var(--u)) calc(1343.75*var(--u));will-change:transform}
+#under{display:none;overflow:hidden}
+.clear #under{display:block}.clear #under::after,#deep{content:"";position:absolute;inset:0;background:var(--shine) 0 0/calc(2400*var(--g)) calc(1250*var(--g))}
+#deep{inset:calc(-90*var(--g));background-image:var(--under);background-size:calc(2580*var(--g)) calc(1343.75*var(--g));will-change:transform}
 .clear #iq{text-shadow:0 calc(26*var(--u)) calc(20*var(--u)) rgba(30,45,70,.2)}
 .clear .ticket{filter:drop-shadow(0 calc(3*var(--u)) calc(3*var(--u)) rgba(20,30,50,.3)) drop-shadow(0 calc(24*var(--u)) calc(16*var(--u)) rgba(25,38,60,.26))}
 .clear .card{box-shadow:0 calc(3*var(--u)) calc(6*var(--u)) rgba(20,30,50,.35),0 calc(30*var(--u)) calc(34*var(--u)) rgba(25,38,60,.34)}
@@ -109,7 +112,7 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 #bar>*,#hand>*{height:50px;padding:0 22px;border-radius:25px;white-space:nowrap;box-shadow:0 6px 18px rgba(30,15,0,.3);pointer-events:auto;background:#fff}
 #sort,#back{background:#0b0b0c!important;color:#fff}
 #hand #back{background:#fff!important;color:#0b0b0c}#hand #turn{background:#2f3140;color:#fff}
-#tops{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:18px;display:flex;align-items:center;height:50px;padding:0 10px;gap:6px;border-radius:25px;background:#fff;box-shadow:0 6px 18px rgba(30,15,0,.3)}
+#tops{display:flex;align-items:center;height:50px;padding:0 10px;gap:6px;border-radius:25px;background:#fff;box-shadow:0 6px 18px rgba(30,15,0,.3)}
 #tops button{width:40px;height:44px;display:grid;place-items:center}
 #tops button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--s);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 #tops button[aria-pressed=true]::before{box-shadow:0 0 0 2px #fff,0 0 0 4px #0b0b0c}
@@ -139,9 +142,9 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 .bits .roll .slip{background:none;font-size:0}
 .bits .coin.flip .bc{animation:toss .8s steps(10)}
 @keyframes toss{50%{transform:translateY(-90%) scaleX(.1)}}
-.bits #world{background:none}
+
 .bits #under{display:none}.bits #iq{text-shadow:calc(24*var(--u)) calc(24*var(--u)) 0 rgba(5,5,20,.28)}
-.bits #world::before{content:"";position:absolute;inset:calc(-600*var(--u));z-index:-1;background:var(--tile) 0 0/calc(var(--tw)*3*var(--u)) auto;image-rendering:pixelated}
+.bits #world::before{inset:calc(-600*var(--u));width:auto;height:auto;background:var(--tile) 0 0/calc(var(--tw)*3*var(--u)) auto;image-rendering:pixelated}
 .bits #dim{background:#0d0b1e}
 .bits #iq{font:calc(768*var(--u))/1 "Press Start",monospace;letter-spacing:0;padding-left:calc(96*var(--u));text-shadow:calc(24*var(--u)) calc(24*var(--u)) 0 rgba(5,5,20,.28)}
 .bits .name{font:calc(16*var(--n))/1 "Press Start",monospace;letter-spacing:0;text-shadow:calc(2*var(--n)) calc(2*var(--n)) 0 rgba(5,5,20,.35);text-transform:uppercase}
@@ -155,10 +158,10 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 .bits #sort,.bits #hand #turn{background:#ffec27!important;color:#0d0b1e}
 .bits #hand #back{background:#ff004d!important;color:#fff}
 .bits #bar,.bits #hand{gap:26px;bottom:22px}
-.bits #tops{height:44px;bottom:22px}
+.bits #tops{height:44px}
 .bits #tops button::before{border-radius:0;box-shadow:0 0 0 2px #0d0b1e}
 .bits #tops button[aria-pressed=true]::before{box-shadow:0 0 0 3px #fff,0 0 0 6px #0d0b1e}
 
-@media(max-width:900px){#tops{bottom:auto;top:max(18px,env(safe-area-inset-top));right:50%;transform:translateX(50%)}.bits #tops{bottom:auto;top:22px}}
-@media(max-width:700px){#bar>*,#hand>*{padding:0 16px;font-size:16px}#tops button{width:38px}.bits :is(#bar,#hand)>*{font-size:10.667px;padding:0 12px}.bits #tops{bottom:auto;top:22px}}
+@media(max-width:900px){#tops{position:fixed;top:max(18px,env(safe-area-inset-top));right:50%;transform:translateX(50%)}.bits #tops{top:22px}}
+@media(max-width:700px){#bar>*,#hand>*{padding:0 16px;font-size:16px}#tops button{width:38px}.bits :is(#bar,#hand)>*{font-size:10.667px;padding:0 12px}#bar>#tops{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
