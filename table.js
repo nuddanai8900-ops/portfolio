@@ -3,8 +3,6 @@
   const root = document.documentElement, table = $('#table'), world = $('#world'), ghost = $('#ghost'), W = 2664, H = 1388, TOP = [2400, 1250]; // the size of the table, and of the pictures of its top
   let surface = 1, u = 1, cam = {x: 0, y: 0}, deep = H, tall = false, top = 100, bits = false, tidy = false, lifted = null;
   const coarse = matchMedia('(pointer:coarse)').matches; // a phone or tablet
-  // While something moves, the films and the face wait, so a phone has only the move to do
-  let restTill = 0; const stir = (ms = 160) => restTill = Math.max(restTill, performance.now() + ms), resting = () => !coarse || performance.now() > restTill;
   const deepEl = $('#deep'); let phone, pad, reader, punch, face, dot = 3; // dot: in 8-bit, how many screen dots one picture dot takes
   const things = [], FIRST = 1; // the table top visitors see first: its place in surfaces.js, counted from 0
 
@@ -48,7 +46,7 @@
   // ---------- Pictures are drawn on canvases, so a hole is a real hole ----------
   // Swipe's categories, and a made-up month
   const CAT = {Food: '#b3331f', Groceries: '#3a7d3f', Transport: '#2b6cb0', Shopping: '#1f7a78'}, SPENT = {Food: 31240, Groceries: 14820, Transport: 9600, Shopping: 23000}, LIMIT = 200000;
-  const CELL = [640, 404]; // the size of one card in the film of all cards
+  const CELL = coarse ? [384, 243] : [640, 404]; // the size of one card in the film of all cards. Phones get a smaller film
   const FONT = '"Instrument Sans","Helvetica Neue",Arial,sans-serif';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
@@ -166,7 +164,7 @@
   function move(o) { o.e.style.transform = at(o); if (o === pass) follow(); if (o === reader) things.forEach(s => s.on && ride(s)); }
   function fitOne(o) { o.e.style.width = o.w * u + 'px'; o.e.style.height = o.h * u + 'px'; move(o); if (!bits && o.art && o.seen !== u) { o.seen = u; paint(o); } }
   function glide(o, x, y, r, s, ms = 480, ease = 'cubic-bezier(.2,.8,.2,1)') {
-    if (bits) { r = 0; ease = 'steps(9)'; } Object.assign(o, {x, y, r, s, vx: 0, vy: 0, vr: 0}); stir(ms + 60); clearTimeout(o.gl); if (!calm) o.e.style.transition = `transform ${ms}ms ${ease}`; move(o); if (o === pass) follow(calm ? 0 : ms + 60); o.gl = setTimeout(() => o.e.style.transition = '', ms + 20); return new Promise(r => setTimeout(r, calm ? 0 : ms));
+    if (bits) { r = 0; ease = 'steps(9)'; } Object.assign(o, {x, y, r, s, vx: 0, vy: 0, vr: 0}); clearTimeout(o.gl); if (!calm) o.e.style.transition = `transform ${ms}ms ${ease}`; move(o); if (o === pass) follow(calm ? 0 : ms + 60); o.gl = setTimeout(() => o.e.style.transition = '', ms + 20); return new Promise(r => setTimeout(r, calm ? 0 : ms));
   }
   const canvas = o => o.e.append(o.cv = document.createElement('canvas'));
   const font = document.fonts.load('600 36px "Instrument Sans"').catch(() => {});
@@ -210,7 +208,7 @@
   // One film holds the moving light of all seven cards, side by side. Every card shows its own piece of it.
   // Pick a card up and it gets its own, sharper film, at the same moment of the loop
   const REEL = ['titanium', 'silk', 'glacier', 'chrome', 'underglow', 'akai', 'prism'], reel = document.createElement('video'), hd = document.createElement('video'), small = sheet(97, 61);
-  for (const v of [reel, hd]) { v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.setAttribute('aria-hidden', 'true'); } reel.id = 'reel'; hd.id = 'hd'; reel.src = 'film/cards.mp4'; document.body.append(reel, hd); // a film outside the page may be put to sleep
+  for (const v of [reel, hd]) { v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.setAttribute('aria-hidden', 'true'); } reel.id = 'reel'; hd.id = 'hd'; reel.src = coarse ? 'film/cards-s.mp4' : 'film/cards.mp4'; document.body.append(reel, hd); // a film outside the page may be put to sleep
   const seen = o => { const x = cam.x + o.x * u, y = cam.y + o.y * u, r = 200 * u * o.s; return x > -r && y > -r && x < innerWidth + r && y < innerHeight + r; };
   function light() {
     if (reel.readyState < 2) return; for (const o of things) if (o.live && (seen(o) || o === lifted)) {
@@ -220,7 +218,7 @@
   }
   const awake = () => !calm && !document.hidden && !sheetEl.classList.contains('on');
   let drawnAt = 0; const every = f => reel.requestVideoFrameCallback ? reel.requestVideoFrameCallback(f) : requestAnimationFrame(f);
-  function beat() { const t = performance.now(); if (t - drawnAt > (bits ? 118 : coarse ? 45 : 30) && !turning && resting()) { drawnAt = t; light(); } if (!reel.paused) every(beat); }
+  function beat() { const t = performance.now(); if (t - drawnAt > (bits ? 118 : coarse ? 45 : 30) && !turning) { drawnAt = t; light(); } if (!reel.paused) every(beat); }
   function wake() { if (awake()) { if (reel.paused) reel.play().then(() => every(beat)).catch(() => {}); if (lifted?.live && !bits) hd.play().catch(() => {}); } else { reel.pause(); hd.pause(); } } // asleep when nobody can see it; a phone that saves power keeps the still picture
   addEventListener('visibilitychange', wake); addEventListener('pointerup', wake); setInterval(wake, 1500);
   function sharp(o) { // the film of the card in your hand
@@ -240,7 +238,7 @@
   function putBack() { const o = lifted; if (!o) return; letGo(o); if (o === pass && o.side) { o.side = 0; paint(o); } const [x, y, r, s] = o.from; o.busy = true; glide(o, x, y, r, s, 420).then(() => { o.busy = false; o.e.style.zIndex = o.oldZ; if (o.cv && o !== phone) paint(o); if (o === pass) strap(); }); }
   function turn(o) {
     if (o === phone) return screen((o.i + 1) % clips.length, true);
-    if (o.turning || !o.back) return; if (o.kind === 'ticket' && !o.side) o.rear = ticketRear(o); stir(420);
+    if (o.turning || !o.back) return; if (o.kind === 'ticket' && !o.side) o.rear = ticketRear(o);
     o.turning = true; const T = at(o), pose = d => bits ? `${T} translateX(50%) scaleX(${1 - Math.abs(d) / 91}) translateX(-50%)` : `${T} perspective(1400px) rotateY(${d}deg)`, a = (from, to, ease) => o.e.animate([{transform: pose(from)}, {transform: pose(to)}], {duration: calm ? 1 : 190, easing: bits ? 'steps(4)' : ease}).finished;
     a(0, 90, 'ease-in').then(() => { o.side = 1 - o.side; paint(o); return a(-90, 0, 'ease-out'); }).finally(() => o.turning = false);
   }
@@ -278,7 +276,7 @@
         if (lifted === o) { if (far < 8) return; letGo(o); raise(o); o.e.style.transition = ''; o.s = 1; [o.x, o.y] = point(m); ax = ay = 0; if (o.cv && o !== phone) paint(o); }
         if (far < 4) return; o.on = false; if (o.host) { peel(o); [px, py] = point(m); ax = px - o.x; ay = py - o.y; }
         o.vx = .6 * o.vx + .4 * dx / dt * 16; o.vy = .6 * o.vy + .4 * dy / dt * 16; const t = (ax * dy - ay * dx) * (o.w > 200 ? .0009 : .002); if (!bits && !tidy && o !== punch && o !== pad && o !== reader) { o.r += t; o.vr = .6 * o.vr + .4 * t; }
-        o.x += dx; o.y += dy; move(o); stir(); if (o.kind === 'card' && reader.e.classList.contains('near') !== onReader(o)) { reader.e.classList.toggle('near'); if (bits) paint(reader); } if (o === punch) aim();
+        o.x += dx; o.y += dy; move(o); if (o.kind === 'card' && reader.e.classList.contains('near') !== onReader(o)) { reader.e.classList.toggle('near'); if (bits) paint(reader); } if (o === punch) aim();
       };
       const up = e => {
         if (e.pointerId !== d.pointerId) return; o.held = false; if (bits) move(o); for (const [n, f] of on) removeEventListener(n, f); if (reader.e.classList.contains('near')) { reader.e.classList.remove('near'); if (bits) paint(reader); } ghost.hidden = true;
@@ -384,8 +382,8 @@
     if (feel === 'oh') { for (let x = -1; x < 2; x++) for (const y of [6, 7, 8]) if (x || y !== 7) dot(x, y); } else if (feel === 'dizzy') for (let x = -4; x < 5; x++) dot(x, 7 + (x & 1)); else for (let x = -3; x < 4; x++) dot(x, Math.abs(x) > 2 ? 6 : 7);
     if (feel === 'happy') for (let x = -2; x < 3; x++) dot(x, 8); if (!face.side) paint(face);
   }
-  if (!calm) { const spots = [[0, 0], [-2, 0], [0, 0], [2, 0], [1, -1], [0, 0], [-1, 1]]; let n = 0; setInterval(() => { if (!feel && awake()) { gaze = spots[++n % spots.length]; look(); } }, 2300); setInterval(() => { if (!bits && awake() && face && (seen(face) || face === lifted) && resting()) look(); }, coarse ? 150 : 66); }
-  if (!calm) setInterval(() => { if (feel || document.hidden || !resting() || !awake()) return; blink = true; look(); setTimeout(() => { blink = false; look(); }, 140); }, 3600);
+  if (!calm) { const spots = [[0, 0], [-2, 0], [0, 0], [2, 0], [1, -1], [0, 0], [-1, 1]]; let n = 0; setInterval(() => { if (!feel && awake()) { gaze = spots[++n % spots.length]; look(); } }, 2300); setInterval(() => { if (!bits && awake() && face && (seen(face) || face === lifted)) look(); }, coarse ? 150 : 66); }
+  if (!calm) setInterval(() => { if (feel || document.hidden || !awake()) return; blink = true; look(); setTimeout(() => { blink = false; look(); }, 140); }, 3600);
 
   // ---------- Tidy up: a place for everything, nothing on top of anything ----------
   function slots() {
@@ -482,7 +480,7 @@
   const homeY = () => { const [up, high] = room(); return up - 24 * u + (high - 1316 * u) / 2; };
   const messY = y => { const [up, high] = room(), a = up - 24 * u, b = up + high - 1340 * u; return b >= a - 1 ? homeY() : Math.min(a, Math.max(b, y)); };
   const ground = () => { const g = Math.max(innerWidth / TOP[0], innerHeight / TOP[1], W * u / TOP[0]), y = tidy ? 0 : homeY(), st = world.style; st.setProperty('--g', g + 'px'); st.setProperty('--gx', (W * u - TOP[0] * g) / 2 + 'px'); st.setProperty('--gy', Math.min(0, (innerHeight - TOP[1] * g) / 2) - Math.max(0, y) + 'px'); };
-  const clampX = x => W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => !tidy ? messY(y) : Math.min(0, Math.max(innerHeight - Math.max(deep, innerHeight / u) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, Math.round(cam.y * d) / d] : [cam.x, cam.y]; world.style.transform = `translate3d(${x}px,${y}px,0)`; stir(); if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
+  const clampX = x => W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => !tidy ? messY(y) : Math.min(0, Math.max(innerHeight - Math.max(deep, innerHeight / u) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, Math.round(cam.y * d) / d] : [cam.x, cam.y]; world.style.transform = `translate3d(${x}px,${y}px,0)`; if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
   function pan(x, y) { x = limX(x); y = clampY(y); return new Promise(r => { const step = () => { cam.x += (x - cam.x) * (calm ? 1 : .16); cam.y += (y - cam.y) * (calm ? 1 : .16); see(); if (Math.abs(cam.x - x) + Math.abs(cam.y - y) > .6) requestAnimationFrame(step); else r(); }; step(); }); }
   let flick = 0;
   table.addEventListener('pointerdown', d => {
@@ -511,6 +509,7 @@
   }
   $('#tops').innerHTML = SURFACES.map(s => `<button aria-label="${s[0]}" title="${s[0]}" style="--s:${s[1]}"></button>`).join(''); [...$('#tops').children].forEach((b, i) => b.addEventListener('click', () => lay(i)));
 
+  addEventListener('gesturestart', e => e.preventDefault()); // iPhone: no pinch either
   fit(); plan.forEach(p => add(...p)); hint(); lay(FIRST); addEventListener('resize', fit);
   window.things = things; // lets the check scripts find things
 }

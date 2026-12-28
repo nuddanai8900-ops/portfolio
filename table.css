@@ -10,6 +10,7 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 :focus-visible{outline:3px solid #2a62ff;outline-offset:3px}
 
 /* Everything on the table is measured in table units; --u is one unit */
+*{touch-action:pan-x pan-y} /* no zooming by double tap or pinch: the table is moved by hand */
 #table{position:fixed;inset:0;overflow:hidden;background:var(--mat,#0d5c4d);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 #world{will-change:transform;position:absolute;left:0;top:0;width:calc(2664*var(--u));height:calc(var(--h,1388)*var(--u));font-size:calc(16*var(--u));}
 /* The table top fills the window on its own scale (--g), so the pieces can stay clear of the buttons */

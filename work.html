@@ -5,7 +5,7 @@
 <title>Kippu and Swipe</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex">
 <style>
 @font-face{font-family:"Instrument Sans";src:url(InstrumentSans.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -25,6 +25,7 @@ img,video,canvas{display:block}
    --t is one unit of the drawing: a ticket is 2160 x 1090 of them, or 350 x 640 on a phone.
    Only transforms and opacity ever move here. The paper of each ticket is drawn once, on a canvas */
 html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
+*{touch-action:pan-x pan-y} /* no zooming by double tap or pinch */
 .kippu{--v:100vh;--t:min(100vw/2380,(var(--v) - 148px)/1184);--w:2160;--h:1090;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;contain:strict}
 @supports(height:1svh){.kippu{--v:100svh}}
 .bg{position:absolute;inset:0;opacity:0;transition:opacity .45s;will-change:opacity}.bg.on{opacity:1}
@@ -215,6 +216,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const swipe = location.hash === '#swipe'; $(swipe ? '#kippu' : '#swipe').remove(); $('main').hidden = false; document.title = swipe ? 'Swipe' : 'Kippu';
+  addEventListener('gesturestart', e => e.preventDefault()); // iPhone: no pinch either
   if (top === self) $('#home').hidden = false; // inside the table, the table has its own button
 
   // A barcode of thick and thin lines
@@ -279,9 +281,9 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     function rest(ms = 0) { cards.forEach((e, i) => { put(e, i < at ? gone(i) : under(i - at), ms); e.classList.toggle('away', i < at - 1 || i > at + 3); }); floor(at, ms); if (!ms) cards[at - 1]?.classList.add('away'); }
     const bg = all('.bg', main); let lit = 0; const page = () => { const c = colour(at); if (bg[lit].dataset.c !== c[7]) { lit ^= 1; bg[lit].dataset.c = c[7]; bg[lit].style.background = c[7]; bg[lit].classList.add('on'); bg[lit ^ 1].classList.remove('on'); } $('#at').style.setProperty('--k', c[1] === 'Yakei' ? '#fff' : c[5]); };
 
-    // Films wait until a ticket has landed: starting one in the middle of a swipe would make it stutter
-    let calmDown; const hush = () => { clearTimeout(calmDown); all('video', pile).forEach(v => v.pause()); };
-    const roll = ms => { hush(); if (calm) return; calmDown = setTimeout(() => { const k = TICKETS[at], box = $('.ph', cards[at]); if (!k.film) return; let v = $('video', box); if (!v) { v = document.createElement('video'); v.src = `film/${k.film}.mp4`; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), {once: true}); box.append(v); } film(v, true); }, ms); };
+    // A film keeps running while its ticket moves. The next one starts when its ticket has landed: starting one in the middle of a swipe would make it stutter
+    let calmDown; const hush = but => { clearTimeout(calmDown); all('video', pile).forEach(v => v === but || v.pause()); };
+    const roll = ms => { clearTimeout(calmDown); if (calm) return; calmDown = setTimeout(() => { const k = TICKETS[at], box = $('.ph', cards[at]); let v = $('video', box); hush(v); if (!k.film) return; if (!v) { v = document.createElement('video'); v.src = `film/${k.film}.mp4`; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), {once: true}); box.append(v); } film(v, true); }, ms); };
     let tidy; function show(n, ms = 520) {
       n = clamp(n, 0, last); const from = at; at = n; page(); clearTimeout(tidy);
       cards.forEach((e, i) => { e.inert = i !== at; e.classList.toggle('dim', i === at + 1 && !!TICKETS[at].punch); if (i >= at - 1 && i <= at + 3 || i === from) e.classList.remove('away'); });
@@ -303,11 +305,11 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
       else { put(cards[0], x ? `translate3d(${d * .22}px,0,0)` : `translate3d(0,${d * .22}px,0)`); me.p = 0; } };
     pile.addEventListener('pointerdown', e => { if (me || e.button || e.target.closest('.dots')) return; me = {id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, L: [], way: ''}; });
     const move = e => { if (e.pointerId !== me?.id) return; const x = e.clientX - me.x, y = e.clientY - me.y;
-      if (!me.way) { if (Math.hypot(x, y) < 8) return; me.way = Math.abs(x) >= Math.abs(y) ? 'x' : 'y'; me.off = (me.way === 'x' ? x : y) > 0 ? 8 : -8; me.L.push([0, me.at]); clearTimeout(tidy); hush(); if (me.off < 0) cards[at + 1]?.classList.remove('dim'); try { pile.setPointerCapture(e.pointerId); } catch {} }
+      if (!me.way) { if (Math.hypot(x, y) < 8) return; me.way = Math.abs(x) >= Math.abs(y) ? 'x' : 'y'; me.off = (me.way === 'x' ? x : y) > 0 ? 8 : -8; me.L.push([0, me.at]); clearTimeout(tidy); if (me.off < 0) cards[at + 1]?.classList.remove('dim'); try { pile.setPointerCapture(e.pointerId); } catch {} }
       const v = me.way === 'x' ? x : y; me.L.push([v, e.timeStamp]); if (me.L.length > 12) me.L.shift(); d = v - me.off; frame ||= requestAnimationFrame(paint); }; addEventListener('pointermove', move);
     const lift = e => { if (e.pointerId !== me?.id) return; if (e.type === 'pointerup') move(e); // a slow phone may report a quick flick only now
       const m = me; if (!m.way) { me = null; if (e.type === 'pointerup') tap(); return; } if (frame) { cancelAnimationFrame(frame); paint(); } me = null; const v = e.type === 'pointerup' ? speed(m.L) : 0, L = m.way === 'x' ? Math.min(W, innerWidth) : innerHeight;
-      const on = at < last && d < 0 && (v < -.35 || d < -L * .22 && v < .2), off = at && d > 0 && (v > .35 || d > L * .22 && v > -.2), ms = clamp(520 - Math.abs(v) * 90, 300, 520); d = 0; show(at + (on ? 1 : off ? -1 : 0), on || off ? ms : 380); if (!on && !off) roll(420); };
+      const on = at < last && d < 0 && (v < -.35 || d < -L * .22 && v < .2), off = at && d > 0 && (v > .35 || d > L * .22 && v > -.2), ms = clamp(520 - Math.abs(v) * 90, 300, 520); d = 0; show(at + (on ? 1 : off ? -1 : 0), on || off ? ms : 380); };
     addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
     const tap = () => { if (at < last) { side[at] = 'x'; show(at + 1); } else wear((TICKETS[last].theme + 1) % 9); };
     // Mouse wheel and trackpad: one ticket for each push. Keys: the arrows
@@ -327,14 +329,11 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
       const reel = document.createElement('video'); reel.src = 'film/cards.mp4'; reel.muted = reel.loop = reel.playsInline = true; let seen = -1; reel.play().catch(() => {});
       const paint = () => { if (reel.readyState > 1 && reel.currentTime !== seen) { seen = reel.currentTime; for (const [c, i] of beside) c.drawImage(reel, i % 4 * 640, (i >> 2) * 404, 640, 404, 0, 0, 640, 404); } (reel.requestVideoFrameCallback || requestAnimationFrame).call(reel.requestVideoFrameCallback ? reel : window, paint); }; paint();
     }
-    // Films run while they are on screen; the lights of the machine run while it prints
-    // On a phone only the one nearest the middle runs, chosen when the finger rests, so scrolling has the phone to itself
-    const near = new Set(), touch = matchMedia('(pointer:coarse)').matches; let pick;
-    const one = () => { const mid = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }, best = [...near].sort((a, b) => mid(a) - mid(b))[0]; near.forEach(v => film(v, v === best)); };
-    const soon = () => { clearTimeout(pick); pick = setTimeout(one, 140); }; if (touch) addEventListener('scroll', soon, {passive: true});
-    const see = new IntersectionObserver(L => { L.forEach(e => { if (!touch) return film(e.target, e.isIntersecting); if (e.isIntersecting) near.add(e.target); else { near.delete(e.target); film(e.target, false); } }); if (touch) soon(); }, {threshold: .15}); all('#paper video').forEach(v => { v.preload = 'none'; see.observe(v); });
+    // A film runs from the moment any of it shows until all of it is gone, so scrolling never stops or restarts one in sight
+    const see = new IntersectionObserver(L => L.forEach(e => film(e.target, e.isIntersecting))); all('#paper video').forEach(v => { v.preload = 'none'; see.observe(v); });
     const box = $('.notes'); if (!calm) { box.classList.add('wait'); new IntersectionObserver((L, o) => { if (L.some(e => e.isIntersecting)) { box.classList.remove('wait'); o.disconnect(); } }, {threshold: .3}).observe(box); }
-    let off; const lights = () => { $('#machine').classList.add('on'); clearTimeout(off); off = setTimeout(() => $('#machine').classList.remove('on'), 260); }; addEventListener('scroll', lights, {passive: true}); lights(); clearTimeout(off); off = setTimeout(() => $('#machine').classList.remove('on'), 1500);
+    // The lights of the machine run once, while it prints. Never while you scroll
+    $('#machine').classList.add('on'); setTimeout(() => $('#machine').classList.remove('on'), 1700); $('#paper').addEventListener('animationend', () => root.classList.remove('fresh'), {once: true});
   }
 }
 </script>
