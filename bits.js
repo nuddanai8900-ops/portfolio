@@ -55,57 +55,59 @@ const BITS = (() => {
   }
 
   // ---------- The name pass ----------
-  // Half a shiba, from its left ear to the middle of its nose. The other half is the same, mirrored
-  const DOG = `......DD..............
-.....DDDD.............
-.....DPPDD............
-....DDPPPDD...........
-....DPPPPPDD..........
-....DPPPPPPDDOOOOOOOOO
-....DPPPPPDOOOOOOOOOOO
-....DPPPPDOOOOOOOOOOOO
-....DPPPDOOOOOOOOOOOOO
-....DDPDOOOOOOOOOOOOOO
-....DDDOOOOOOOOOOOOOOO
-...DDDOOOOOOOOOOOOOOOO
-...DDOOOOOOCCCCOOOOOOO
-...DOOOOOOCCCCCCOOOOOO
-..DDOOOOOOCCCCCOOOOOOO
-..DOOOOOOOOCCOOOOOOOOO
-..DOOOOOOOOOOOOOOOOOOO
-..DOOOOCCCCCCCCCCOOOOO
-..DOOOCCCCKKKKCCCCOOOO
-..DOOCCCCKKKKKKCCCOOOO
-..DOCCCCCKKKKKKCCCCOOO
-..DOCCCCCKKKKKKCCCCOOO
-..DCCCCCCKKKKKKCCCCCOO
-..DCCCCCCKKKKKKCCCCCOO
-..DCCBBBBCKKKKCCCCCKKK
-...CCBBBBCCCCCCCCCKKKK
-...CCBBBBCCCCCCCCCKKKK
-...CCCCCCCCCCCCCCCCKKK
-....CCCCCCCCCCCCCCCCCK
-....CCCCCCCCCCCKCCCCCK
-.....CCCCCCCCCCKKCCCKK
-......CCCCCCCCCCKKKKTT
-........CCCCCCCCCCCCTT
-..........CCCCCCCCCCTT
-........RRRRCCCCCCCCCC
-......RRRRRRRRRRRRRRRR
-......RRRRRRRRRRRRRRRR
-.......SSRRRRRRRRRRSRR
-......DDDSSSSSSSSSSRRR
-.....DDDDDDCCCCCCCSRRR
-....DDDDDDDCCCCCCCSRRR
-....DDDDDDDCCCCCCCCSRR`.split('\n').map(r => r + [...r].reverse().join('')).join('/');
+  // Half a shiba with a paw up on the edge, from its left ear to the middle of its nose. The other half is the same, mirrored and in the shade
+  const DOG = `...........OO.....................
+..........OOOO....................
+..........OOOOO...................
+.........OOOOOOO..................
+.........OOOOOOOO.................
+.........OOOPOOOOO................
+.........OOOPPOOOOO.......OOOOOOOO
+.........OOOPPPOOOOOOOOOOOOOOOOOOO
+........OOOOPPPPOOOOOOOOOOOOOOOOOO
+........OOOPPPPPOOOOOOOOOOOOOOOOOO
+........OOOPPPPOOOOOOOOOOOOOOOOOOO
+........OOOPPPOOOOOOOOOOOOOOOOOOOO
+........OOOPPPOOOOOOOOOOOOOOOOOOOO
+.......OOOOPPOOOOOOOOOOOOOOOOOOOOO
+.......OOOOPPOOOOOOCCCOOOOOOOOOOOO
+.......OOOOPOOOOOOCCCCCOOOOOOOOOOO
+.......OOOOOOOOOOOCCCCCOOOOOOOOOOO
+.......OOOOOOOOOOOCCCCCOOOOOOOOOOO
+......OOOOOOOOOOOOOCCCOOOOOOOOOOOO
+......OOOOOOOOOOOOOOOOOOOOOOOOOOOO
+......OOOOOOOOOOOOOOOOOOOOOOOOOOOO
+......OOOOOOOOOOOOCCCCCOOOOOOOOOOO
+......OOOOOOOOOCCCCCCCCCCCOOOOOOOO
+.....OOOOOOOOCCCCCCCCCCCCCCCOOOOOO
+.....OOOOOOCCCCCCCKKKKCCCCCCCOOOOO
+.....OOOOOCCCCCCCKKKKKKCCCCCCCOOOO
+.....OOOOCCCCCCCCKKKKKKCCCCCCCCOOO
+.....OOOCCCCCCCCCKKKKKKCCCCCCCCCOO
+.....OOCCCCCCCCCCKKKKKKCCCCCCCCCOO
+.....OOCCCCCCCCCCCKKKKCCCCCCCCCCCO
+......OCCCCCCCCCCCCCCCCCCCCCCCCCCC
+...SSSSSSSSSCCCCCCCCCCCCCCCCCCCCCC
+..WWWWWWWWWSSCCCCCCCCCCCCCCCCCCCCC
+.WWWWWWWWWWWSSCCCCCCCCCCCCCCCCKKKK
+.WWWWWWWWWWWWSCCCCCCCCCCCCCCCKKKKK
+WWWWWWWWWWWWWSSCCCCCCCCCCCCCCKKKKK
+WWWWWWWWWWWWWWSCCCCCCCCCCCCCCKKKKK
+WWWWWWWWWWWWWWSCCCCCCCCCCCCCCCKKKK
+WWWWWWWWWWWWWWSCCCCCCCCCCCCCCCCKKK
+WWWWWWWWWWWWWWSCCCCCCCCCCCCCCCCCCK
+WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC
+WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC
+WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC
+WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC
+WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC
+WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC`.split('\n').map(r => r + [...r].reverse().join('').replace(/O/g, 'o').replace(/C/g, 'c')).join('/');
   const holder = (b, f) => b.box(0, 0, 96, 150, '#8fa0b5', 3).box(1, 1, 94, 148, '#ffffff', 3).box(2, 2, 92, 146, '#dce6ef', 3).cut(38, 5, 20, 5).r(37, 4, 22, 1, '#8fa0b5').r(37, 10, 22, 1, '#8fa0b5').r(37, 4, 1, 7, '#8fa0b5').r(58, 4, 1, 7, '#8fa0b5').box(5, 16, 86, 129, f, 2);
   const nine = (b, y) => ['#c7252b', '#e07b1f', '#3d8b37', '#15808a', '#2f6fb0', '#3f4bb5', '#c23a78', '#d6218f', '#22211f'].forEach((f, i) => b.r(5 + Math.round(i * 86 / 9), y, Math.round((i + 1) * 86 / 9) - Math.round(i * 86 / 9), 4, f));
   function passFace(b) {
     holder(b, '#fff8e8'); const disc = (x, y, R, f) => { for (let j = -R; j < R; j++) { const w = Math.round(Math.sqrt(R * R - (j + .5) ** 2)); const a = Math.max(5, x - w), z = Math.min(91, x + w); if (y + j > 15 && y + j < 80) b.r(a, y + j, z - a, 1, f); } };
-    b.box(5, 16, 86, 64, '#262d5c', 2).r(5, 76, 86, 4, '#262d5c'); disc(48, 50, 34, '#333d7c'); disc(48, 50, 27, '#ffe3b0'); for (const [x, y] of [[10, 24], [16, 40], [9, 55], [22, 19], [74, 20], [85, 30], [80, 43], [87, 60]]) b.r(x, y, 1, 1, '#ffe3b0');
-    b.r(5, 73, 86, 7, '#1b2147').r(5, 71, 22, 2, '#1b2147').r(66, 71, 25, 2, '#1b2147').r(8, 70, 12, 1, '#1b2147').r(74, 70, 14, 1, '#1b2147');
-    b.spr(DOG, 26, 38, {D: '#d67a30', O: '#eb9648', C: '#fff3e0', P: '#ffb9a0', K: '#2a1a18', B: '#ff9f8d', T: '#f0766a', R: '#e2413f', S: '#a01b22'});
-    for (const x of [36, 56]) b.r(x, 57, 2, 2, W).r(x + 3, 61, 1, 1, W); b.r(46, 63, 2, 1, '#7a6460'); // light in both eyes comes from the same side
+    b.box(5, 16, 86, 64, '#2a9489', 2).r(5, 76, 86, 4, '#2a9489'); disc(48, 56, 31, '#35a89c');
+    b.spr(DOG, 14, 34, {O: '#f3a552', o: '#e58f38', C: '#fffaf0', c: '#efe3cd', W: '#fffaf0', P: '#f7c9a8', K: '#231a17', S: '#cdb68e'});
     nine(b, 80); b.T('IQ', 12, 90, '#101322', 0, 4, 4).t('Designer of', 12, 127, '#101322').t('Kippu and Swipe', 12, 135, '#101322');
   }
   function passBack(b) {
