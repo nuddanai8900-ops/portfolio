@@ -112,7 +112,7 @@ WWWWSWWWWSWWWWSCCCCCCCCCCCCCCCCCCC`.split('\n').map(r => r + [...r].reverse().jo
   }
   function passBack(b) {
     holder(b, '#101322'); nine(b, 141); b.T("Hi, I'm IQ.", 11, 26, W);
-    [['#ff8f7d', 'Not a programmer', 'Made 2 apps anyway'], ['#ffc65c', 'Left thumb only', 'So buttons sit low'], ['#74d9b4', 'Wants mock-ups', 'Steel? Walnut? No.'], ['#a5b2ff', 'Hides things', 'Press 8, 8 times']].forEach(([f, h, t], i) => b.t(h, 11, 45 + i * 23, f).t(t, 11, 54 + i * 23, '#e9ecff'));
+    [['#ff8f7d', 'Not a programmer', 'Made 2 apps anyway'], ['#ffc65c', 'App for one trip', 'Others just pack'], ['#74d9b4', 'Made a card cry', 'Gave one fish too'], ['#a5b2ff', 'Hides things', 'Press 8, 8 times']].forEach(([f, h, t], i) => b.t(h, 11, 45 + i * 23, f).t(t, 11, 54 + i * 23, '#e9ecff'));
   }
 
   // ---------- Cards ----------

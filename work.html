@@ -7,129 +7,243 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
 <style>
 @font-face{font-family:"Instrument Sans";src:url(InstrumentSans.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{color-scheme:light;--ink:#0b0b0c;--soft:#66666b;--pad:clamp(20px,4vw,56px);--glide:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.5 "Instrument Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-img,video{display:block;max-width:100%}
-h1,h2,h3,p{margin:0}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:3px solid #2a62ff;outline-offset:6px;border-radius:8px}
+@font-face{font-family:Anton;src:url(fonts/anton.woff2) format("woff2");font-display:block}
+@font-face{font-family:Pixel;src:url(fonts/press-start.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{color:#101322;font:500 16px/1.45 "Instrument Sans","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,canvas{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+#home{position:fixed;z-index:50;left:20px;top:18px;height:46px;padding:0 20px;border-radius:23px;background:#fff;color:#101322;font-weight:600;text-decoration:none;display:flex;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ph{position:relative;aspect-ratio:562/1222;border-radius:13.5%/6.2%;background:#0a0a0c;overflow:hidden}
+.ph video,.ph img{width:100%;height:100%;object-fit:cover}
 
-/* Kippu: the page takes the colour of the theme */
-.kippu{--bg:#edd7cd;--fg:#3a1014;background:var(--bg);color:var(--fg);transition:background-color .6s,color .6s}
-.name{font-size:clamp(88px,21vw,340px);line-height:.95;font-weight:700;letter-spacing:-.035em;margin-left:-.05em}
-.lead{font-size:clamp(22px,2.6vw,36px);line-height:1.4;letter-spacing:-.005em;font-weight:500;max-width:22em}
-.head{padding:clamp(72px,10vw,150px) var(--pad) clamp(64px,8vw,120px);display:grid;gap:clamp(32px,4.4vw,68px)}
-.themes{display:grid;justify-items:center;gap:40px;padding:0 var(--pad) clamp(96px,11vw,170px)}
-.phone{width:min(100%,360px);aspect-ratio:402/874;border-radius:13.5% / 6.2%;border:9px solid #0a0a0c;background:#0a0a0c;overflow:hidden;position:relative;box-shadow:0 40px 70px -20px rgba(20,8,10,.42)}
-.phone img{width:100%;height:100%;object-fit:cover}
-.themes .phone img{position:absolute;inset:0;opacity:0;transition:opacity .45s}
-.themes .phone img.on{opacity:1}
-.dots{display:flex;width:min(100%,396px)}
-.dots button{flex:1;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
-.dots button::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 30%,transparent);transition:transform .3s var(--glide),box-shadow .3s}
-.dots button[aria-pressed=true]::before{transform:scale(1.15);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--fg)}
-.themes h3{font-size:clamp(28px,3.4vw,44px);line-height:1.2;letter-spacing:-.015em}
+/* ---------- Kippu: a pile of tickets. Scrolling deals the top one off ----------
+   --t is one unit of the drawing: a ticket is 2160 x 1090 of them, or 350 x 640 on a phone */
+.kippu{--t:min(100vw/2380,(100vh - 126px)/1184);--w:2160;--h:1090;background:var(--page);transition:background-color .5s}
+.step{height:100vh;scroll-snap-align:start;scroll-snap-stop:always}
+html.deal{scroll-snap-type:y mandatory}
+#pile{position:fixed;left:50%;top:92px;width:calc(var(--w)*var(--t));height:calc(var(--h)*var(--t));margin-left:calc(var(--w)*var(--t)/-2)}
+#pile::before{content:"";position:absolute;left:6%;right:6%;top:50%;bottom:calc(var(--t)*(20 - var(--deep,3)*30));border-radius:calc(var(--t)*60);box-shadow:0 calc(var(--t)*30) calc(var(--t)*60) rgba(50,10,10,.34)}
+.tk{position:absolute;inset:0;transform-origin:72.2% 100%;will-change:transform;color:#fff;cursor:pointer}
+.paper{position:absolute;inset:0;background:var(--p);transition:background-color .5s}
+.main{position:absolute;inset:0 27.8% 0 0;background:var(--m);transition:background-color .5s}
+.main::before,.chad::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='42'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.075' stroke-width='3'%3E%3Ccircle cx='42' cy='42' r='40'/%3E%3Ccircle cx='42' cy='42' r='27'/%3E%3Ccircle cx='42' cy='42' r='14'/%3E%3Ccircle cx='0' cy='63' r='40'/%3E%3Ccircle cx='84' cy='63' r='40'/%3E%3C/g%3E%3C/svg%3E") 0 0/calc(var(--t)*84)}
+.tk>*{position:absolute}
+.tag{left:calc(var(--t)*96);top:calc(var(--t)*74);font-size:calc(var(--t)*34);font-weight:600;color:var(--a);transition:color .5s}
+.tk h1,.tk h2{left:calc(var(--t)*90);top:calc(var(--t)*150);font:400 calc(var(--t)*var(--f,200))/1.09 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
+.big{left:calc(var(--t)*96);top:calc(var(--t)*600);font:400 calc(var(--t)*112)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--a);transition:color .5s;white-space:nowrap}.big br.x{display:none}
+.tk .say{left:calc(var(--t)*98);bottom:calc(var(--t)*74);width:calc(var(--t)*720);font-size:calc(var(--t)*32);line-height:1.45;color:rgba(255,255,255,.88)}
+.tk .ph{left:calc(var(--t)*1066);top:calc(var(--t)*44);width:calc(var(--t)*460);box-shadow:0 0 0 calc(var(--t)*12) #0a0a0c,0 calc(var(--t)*24) calc(var(--t)*50) rgba(0,0,0,.35)}
+.under>:not(.paper){visibility:hidden}
+.stub{left:72.2%;right:0;top:0;bottom:0;padding:calc(var(--t)*84) calc(var(--t)*78);color:#2a1012;font-size:calc(var(--t)*26)}
+.stub dl{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--t)*42) calc(var(--t)*40)}
+.stub dd{margin:0;font:400 calc(var(--t)*54)/1.25 Anton,Impact,sans-serif;white-space:nowrap}
+.stamp{position:absolute;left:calc(var(--t)*76);top:calc(var(--t)*470);width:calc(var(--t)*230);transform:rotate(-10deg);color:var(--m);transition:color .5s}
+.bar{position:absolute;left:calc(var(--t)*78);bottom:calc(var(--t)*150);width:calc(var(--t)*330);height:calc(var(--t)*120)}
+.stub p{position:absolute;left:calc(var(--t)*78);right:calc(var(--t)*60);bottom:calc(var(--t)*84)}
+.chad{left:calc(var(--t)*96);top:calc(var(--t)*604);width:calc(var(--t)*260);height:calc(var(--t)*260);background:var(--m)}
+.punched .chad{animation:fall .95s cubic-bezier(.5,0,.9,.6) .12s forwards}
+.punched{animation:none}
+@keyframes fall{to{transform:translate(calc(var(--t)*-60),110vh) rotate(-200deg)}}
+.cut{left:calc(var(--t)*96);top:calc(var(--t)*604);width:calc(var(--t)*260);height:calc(var(--t)*260);overflow:visible;opacity:0}
+.punched .cut{opacity:1;transition:opacity 0s .14s}
+.dots{left:calc(var(--t)*84);top:calc(var(--t)*778);display:flex;gap:calc(var(--t)*8)}
+.dots button{width:calc(var(--t)*88);height:calc(var(--t)*88);padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dots button::before{content:"";width:62%;height:62%;border-radius:50%;background:var(--c);box-shadow:0 0 0 calc(var(--t)*4) rgba(255,255,255,.28);transition:transform .25s,box-shadow .25s}
+.dots button[aria-pressed=true]::before{transform:scale(1.18);box-shadow:0 0 0 calc(var(--t)*7) #fff}
 
-/* Swipe: black, and the films do the talking */
-.swipe{background:#07080e;color:#f5f6fc}
-.film{position:relative;overflow:hidden;background:#07080e}
-.film video{width:100%;height:min(56.25vw,100vh);object-fit:cover;object-position:80% 50%}
-.film h3{position:absolute;left:6.67%;top:50%;transform:translateY(-50%);font-size:clamp(34px,5.6vw,104px);line-height:1.16;font-weight:700;letter-spacing:-.02em;word-spacing:.04em}
-.film .up{top:32%}
-.kippu .film{background:none}
-.kippu .film h3{top:33%;color:var(--ink)}
-.say span{display:block;opacity:.28;transition:opacity .35s}.say .on{opacity:1}
-.stop{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(10,12,24,.55);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
-.stop svg{width:16px;height:16px;fill:currentColor}
-.stop .go,.off .stop .hold{display:none}.off .stop .go{display:block}
+/* ---------- Swipe: a receipt that comes up out of the slot while you scroll ----------
+   --s is one unit: the paper is 1120 of them wide */
+.swipe{--s:clamp(.54px,100vw/2560,1.15px);background:#1b1d28;color:#101322}
+.swipe{display:flow-root}
+.night{position:fixed;inset:0;background:linear-gradient(#454b62,#1b1d28 80%)}
+#paper{position:relative;z-index:2;width:calc(var(--s)*1120);margin:calc(var(--s)*104) auto 0;padding:calc(var(--s)*110) calc(var(--s)*90) calc(var(--s)*130);background:#fff;margin-bottom:calc(var(--s)*240)}
+#paper::before,#paper::after{content:"";position:absolute;left:0;right:0;height:calc(var(--s)*24);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h30L15 24z'/%3E%3C/svg%3E") 0 0/calc(100%/36) 100% repeat-x}
+#paper::after{top:calc(100% - .5px)}#paper::before{bottom:calc(100% - .5px);transform:scaleY(-1)}
+#paper h1{font-size:calc(var(--s)*250);line-height:1;letter-spacing:-.04em;text-align:center}
+#paper>p{font-size:calc(var(--s)*32);text-align:center;color:#555a6b;margin:calc(var(--s)*14) 0 calc(var(--s)*56)}
+.row{border-top:max(2px,calc(var(--s)*4)) dashed #cfd2da;padding:calc(var(--s)*60) 0;display:grid;grid-template-columns:1fr auto;column-gap:calc(var(--s)*50);grid-template-rows:auto 1fr}
+.row h2{display:flex;align-items:flex-start;gap:calc(var(--s)*24);font-size:calc(var(--s)*62);line-height:1.15;letter-spacing:-.02em}
+.row h2::before{content:"";flex:none;width:calc(var(--s)*30);height:calc(var(--s)*30);margin-top:calc(var(--s)*22);border-radius:50%;background:var(--c)}
+.row p{font-size:calc(var(--s)*28);color:#5d6171;margin:calc(var(--s)*18) 0 0 calc(var(--s)*54);max-width:15em}
+.row b{align-self:end;font-size:calc(var(--s)*118);line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.row .ph{grid-area:1/2/3/3;width:calc(var(--s)*372);margin:calc(var(--s)*12);box-shadow:0 0 0 calc(var(--s)*11) #0a0a0c,0 calc(var(--s)*26) calc(var(--s)*46) rgba(16,19,34,.24)}
+.pic{border-radius:calc(var(--s)*40);overflow:hidden;background:#07080e}
+.pic video{width:100%;height:100%;object-fit:cover}
+.wide .pic{grid-column:1/3;aspect-ratio:16/10;margin-top:calc(var(--s)*44)}.wide .pic video{object-position:100% 50%}
+.wide b{align-self:start;font-size:calc(var(--s)*62);line-height:1.15;letter-spacing:-.02em}
+.side .pic{grid-area:1/2/3/3;width:calc(var(--s)*540);aspect-ratio:8/7}.side .pic video{object-position:92% 50%}.side p{max-width:11em}
+.bits h2,.bits b{font-family:Pixel,monospace;font-weight:400;letter-spacing:-.04em}.bits h2{font-size:calc(var(--s)*36);line-height:1.5}.bits h2::before{border-radius:0;margin-top:calc(var(--s)*8)}.bits b{font-size:calc(var(--s)*56)}
+.end{border-top:max(2px,calc(var(--s)*4)) dashed #cfd2da;padding-top:calc(var(--s)*80);text-align:center;font-size:max(13px,calc(var(--s)*26));color:#5d6171;text-wrap:balance}
+.end strong{display:block;font-size:calc(var(--s)*110);line-height:1.1;letter-spacing:-.04em;color:#101322}
+.end svg{display:block;width:calc(var(--s)*560);height:calc(var(--s)*130);margin:calc(var(--s)*60) auto calc(var(--s)*40)}
+#machine{position:fixed;z-index:3;left:50%;bottom:0;width:calc(var(--s)*1360);height:calc(var(--s)*112);margin-left:calc(var(--s)*-680);border-radius:calc(var(--s)*56) calc(var(--s)*56) 0 0;background:linear-gradient(#3b4055,#222532);box-shadow:inset 0 max(1px,calc(var(--s)*2)) 0 #6a7190,0 calc(var(--s)*-10) calc(var(--s)*40) rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:calc(var(--s)*26);padding-top:calc(var(--s)*20)}
+#slot{position:fixed;z-index:1;left:50%;bottom:calc(var(--s)*92);width:calc(var(--s)*1240);height:calc(var(--s)*44);margin-left:calc(var(--s)*-620);border-radius:calc(var(--s)*22);background:#05060a}
+#machine::before{content:"";position:absolute;left:calc(var(--s)*60);right:calc(var(--s)*60);top:0;height:calc(var(--s)*16);border-radius:0 0 calc(var(--s)*16) calc(var(--s)*16);background:#05060a}
+#machine i{width:calc(var(--s)*60);height:calc(var(--s)*14);border-radius:calc(var(--s)*7);background:#4a5068;transition:background-color .5s}
+#machine.on i{background:#3ddc84;transition-duration:.05s}
+#machine.on i:nth-child(2){transition-delay:.05s}#machine.on i:nth-child(3){transition-delay:.1s}#machine.on i:nth-child(4){transition-delay:.15s}
+.cd{position:fixed;z-index:1;width:calc(var(--s)*400);aspect-ratio:1.584;border-radius:calc(var(--s)*20);overflow:hidden;color:#fff;font-weight:600;font-size:calc(var(--s)*24);left:calc(50% + var(--s)*var(--x));top:var(--y);transform:rotate(var(--r));box-shadow:0 calc(var(--s)*16) calc(var(--s)*30) rgba(0,0,0,.35);background:#15161f center/cover}
+.cd canvas{position:absolute;inset:0;width:100%;height:100%}
+.cd span{position:absolute;top:8%;left:6.5%}.cd span+span{left:auto;right:6.5%}
+.cd svg{position:absolute;left:6.5%;top:27%;width:13%}
+@media(max-width:900px){.cd{display:none}}
+@media(prefers-reduced-motion:no-preference){.fresh #paper{animation:print 1.5s cubic-bezier(.3,.6,.3,1) both}}
+@keyframes print{from{transform:translateY(calc(100vh - var(--s)*200))}}
 
-footer{background:#07080e;color:#a9adc0;padding:clamp(64px,8vw,120px) var(--pad) 110px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:15px;text-wrap:balance}
-footer a{color:#f5f6fc;padding-block:10px;margin-block:-10px}
-
-@media(max-width:700px){
-  .film{padding-top:80px}
-  .film video{height:auto;aspect-ratio:var(--cut,4/5);object-position:var(--at,88%) 50%}
-  .film h3,.film .up{position:static;transform:none;padding:0 var(--pad) 40px;font-size:40px}
-  .kippu .film h3{color:inherit}
-  .kippu .film{--at:87%}
+/* ---------- On a phone, or any upright window ---------- */
+@media(max-aspect-ratio:1/1){
+  .kippu{--t:min(100vw/382,(100vh - 122px)/676);--w:350;--h:640}
+  #pile{top:86px}
+  #pile::before{bottom:calc(var(--t)*(10 - var(--deep,3)*11));border-radius:calc(var(--t)*20);box-shadow:0 calc(var(--t)*10) calc(var(--t)*22) rgba(50,10,10,.34)}
+  .tk{transform-origin:50% 100%}
+  .main{inset:0 0 25% 0}
+  .main::before,.chad::before{background-size:calc(var(--t)*30)}
+  .tag{left:calc(var(--t)*24);top:calc(var(--t)*20);font-size:calc(var(--t)*14)}
+  .tk h1,.tk h2{left:calc(var(--t)*22);top:calc(var(--t)*44);font-size:calc(var(--t)*var(--g,54))}
+  .big{left:calc(var(--t)*24);top:calc(var(--t)*196);font-size:calc(var(--t)*31)}
+  .big br.x{display:inline}
+  .tk .say{left:calc(var(--t)*24);bottom:auto;top:calc(var(--t)*330);width:calc(var(--t)*120);font-size:calc(var(--t)*14)}
+  .tk .ph{left:calc(var(--t)*160);top:calc(var(--t)*176);width:calc(var(--t)*164);box-shadow:0 0 0 calc(var(--t)*5) #0a0a0c;clip-path:inset(calc(var(--t)*-5) calc(var(--t)*-5) calc(var(--t)*52.600) calc(var(--t)*-5))}
+  .stub{left:0;top:75%;padding:calc(var(--t)*24) calc(var(--t)*24);font-size:calc(var(--t)*12)}
+  .stub dl{grid-template-columns:auto auto;justify-content:start;gap:calc(var(--t)*10) calc(var(--t)*28)}
+  .stub dd{font-size:calc(var(--t)*20)}
+  .stamp{left:auto;right:calc(var(--t)*22);top:calc(var(--t)*20);width:calc(var(--t)*88)}
+  .bar{display:none}
+  .stub p{left:calc(var(--t)*24);right:calc(var(--t)*20);bottom:calc(var(--t)*14)}
+  .chad,.cut{left:calc(var(--t)*24);top:calc(var(--t)*194);width:calc(var(--t)*108);height:calc(var(--t)*108)}
+  #which{top:calc(var(--t)*182);font-size:calc(var(--t)*28)}.dots~.say{top:calc(var(--t)*370)}
+  .dots{left:calc(var(--t)*17);top:calc(var(--t)*226);display:grid;grid-template-columns:repeat(3,auto);gap:0}
+  .dots button{width:calc(var(--t)*42);height:calc(var(--t)*42)}
+  .dots button::before{box-shadow:0 0 0 2px rgba(255,255,255,.28)}.dots button[aria-pressed=true]::before{box-shadow:0 0 0 3px #fff}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:700px){
+  #home{height:48px}
+  .swipe{--s:calc((100vw - 40px)/1120)}
+  body:has(.swipe) #home{left:50%;top:auto;bottom:10px;transform:translateX(-50%);box-shadow:none}
+  #paper{margin-top:36px;margin-bottom:134px;padding:44px 24px 48px}
+  #paper::before,#paper::after{height:10px;background-size:calc(100%/22) 100%}
+  #paper h1{font-size:23vw}
+  #paper>p{font-size:16px;margin:6px 0 30px}
+  .row{padding:30px 0;column-gap:16px}
+  .row h2{font-size:26px;gap:10px}.row h2::before{width:12px;height:12px;margin-top:9px}
+  .row p{font-size:15px;margin:8px 0 0 22px}
+  .row b{font-size:32px}
+  .row .ph{width:41vw;margin:5px;box-shadow:0 0 0 5px #0a0a0c,0 10px 20px rgba(16,19,34,.22)}
+  .pic{border-radius:16px}
+  .wide .pic{margin-top:20px;aspect-ratio:4/3}.wide b{font-size:26px}
+  .side .pic{grid-area:3/1/4/3;width:100%;margin-top:20px}.side p{max-width:none;grid-column:1/3}.side h2{grid-column:1/3}
+  .bits h2{font-size:14px}.bits h2::before{margin-top:4px}.bits b{font-size:15px}
+  .end{padding-top:34px;font-size:14px}.end strong{font-size:44px}.end svg{width:70%;height:54px;margin:24px auto 18px}
+  #machine{width:100vw;margin-left:-50vw;height:76px;border-radius:30px 30px 0 0;gap:10px;padding-top:8px}#machine i:nth-child(3){margin-left:172px}
+  #machine::before{left:14px;right:14px;height:7px;border-radius:0 0 8px 8px}
+  #machine i{width:26px;height:6px}
+  #slot{width:calc(100vw - 28px);margin-left:calc(-50vw + 14px);bottom:68px;height:18px}
+}
 </style>
 </head>
 <body>
-<main>
-<section class="kippu" id="kippu">
-  <div class="head"><h2 class="name">Kippu</h2><p class="lead">A trip app. Every booking becomes a ticket, and the ticket gets punched when you’ve been.</p></div>
-  <div class="themes">
-    <div class="phone" id="screens"></div>
-    <div class="dots" id="dots" role="group" aria-label="Theme"></div>
-    <h3 id="which" aria-live="polite">Momiji</h3>
-  </div>
-  <div class="film" style="--ink:#4a0f14"><h3>Every booking,<br>a ticket.</h3><video src="film/k-pile.mp4" poster="film/k-pile.jpg" aria-label="Tickets are swiped off a pile one by one, in front of a red maple"></video></div>
-  <div class="film" style="--ink:#4a1a3c"><h3>Been there?<br>Punched.</h3><video src="film/k-ticket.mp4" poster="film/k-ticket.jpg" aria-label="A used ticket is opened and turned over by hand; a blossom-shaped hole goes right through it"></video></div>
-  <div class="film" style="--ink:#26221d"><h3>The day,<br>stop by stop.</h3><video src="film/k-route.mp4" poster="film/k-route.jpg" aria-label="A list of the day's stops scrolls, then another day is chosen"></video></div>
-  <div class="film" style="--ink:#ffffff"><h3>What’s that<br>in ringgit?</h3><video src="film/k-yen.mp4" poster="film/k-yen.jpg" aria-label="The yen converter: 1,980 yen is typed and the ringgit follows"></video></div>
-</section>
-<section class="swipe" id="swipe">
-  <div class="head"><h2 class="name">Swipe</h2><p class="lead">The spending tracker that feels like paying.</p></div>
-  <div class="film" style="--at:93%"><h3 class="say"><span class="on">Type it.</span><span>Tap it.</span><span>See it.</span></h3><video src="film/how.mp4" poster="film/how.jpg" aria-label="An amount is typed, the card is dragged to the reader, and the purchase shows in the log"></video></div>
-  <div class="film"><h3>20 designs.<br>All alive.</h3><video src="film/wall.mp4" poster="film/wall.jpg" aria-label="A wall of twenty card designs sliding past"></video></div>
-  <div class="film" style="--at:92%;--cut:8/7"><h3>A card<br>with<br>feelings.</h3><video src="film/face.mp4" poster="film/face.jpg" aria-label="Four cards with pixel faces: happy, winking, crying and cross"></video></div>
-  <div class="film" style="--at:95%"><h3 class="up">Press 8<br>eight times.</h3><video src="film/bit.mp4" poster="film/bit.jpg" aria-label="The 8 key is tapped eight times and the whole app turns 8-bit"></video></div>
-</section>
+<a id="home" href="./" hidden>← Table</a>
+
+<main class="kippu" id="kippu" hidden>
+  <div id="pile"></div>
 </main>
-<footer><span>Every trip, purchase and card shown here is made up.</span></footer>
+
+<main class="swipe" id="swipe" hidden>
+  <div class="night"></div>
+  <div id="slot"></div>
+  <article id="paper">
+    <h1>Swipe</h1><p>A spending tracker that feels like paying</p>
+    <section class="row" style="--c:#7f52c5"><h2>Type it</h2><p>The keypad glows under every key you press.</p><b>64.90</b><div class="ph"><video src="film/s-type.mp4" poster="film/s-type.jpg" aria-label="64.90 is typed on the keypad"></video></div></section>
+    <section class="row" style="--c:#0f7a4c"><h2>Tap it</h2><p>Drag up the card you used. The reader takes it and prints a receipt.</p><b style="color:#0f7a4c">Paid</b><div class="ph"><video src="film/s-tap.mp4" poster="film/s-tap.jpg" aria-label="A card is dragged onto the reader, which turns green and prints a receipt"></video></div></section>
+    <section class="row" style="--c:#cb4a2c"><h2>See it</h2><p>A receipt for the month, one colour for each kind of spending.</p><b>1,050.70</b><div class="ph"><video src="film/s-see.mp4" poster="film/s-see.jpg" aria-label="The log scrolls from the week to the list of purchases"></video></div></section>
+    <section class="row wide" style="--c:#2f6fe0"><h2>Cards, all alive</h2><b>20</b><div class="pic"><video src="film/wall.mp4" poster="film/wall.jpg" aria-label="A wall of twenty card designs sliding past"></video></div></section>
+    <section class="row side" style="--c:#101322"><h2>A card with feelings</h2><p>Its face reacts to your spending.</p><div class="pic"><video src="film/face.mp4" poster="film/face.jpg" aria-label="Four cards with pixel faces: happy, winking, crying and cross"></video></div></section>
+    <section class="row bits" style="--c:#6d5bd0"><h2>Press 8<br>eight times</h2><p>The whole app turns <span style="white-space:nowrap">8-bit</span>.</p><b>8,888.88</b><div class="ph"><video src="film/s-bit.mp4" poster="film/s-bit.jpg" aria-label="The 8 key is pressed eight times and the whole app turns 8-bit"></video></div></section>
+    <div class="end"><strong>Thank you</strong><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.</div>
+  </article>
+  <div id="machine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</main>
+
 <script>
 {
-  const $=(s,r=document)=>r.querySelector(s), all=s=>[...document.querySelectorAll(s)];
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const swipe = location.hash === '#swipe'; $(swipe ? '#kippu' : '#swipe').remove(); $('main').hidden = false; document.title = swipe ? 'Swipe' : 'Kippu';
+  if (top === self) $('#home').hidden = false; // inside the table, the table has its own button
 
-  // Kippu themes: file name, page colour, text colour, dot colour
-  const themes=[
-    ['momiji','#edd7cd','#3a1014','#c3242b'],['matsuri','#201110','#ffe9d2','#e8801f'],['take','#e0e9d5','#16331a','#3f7d3a'],
-    ['umi','#d5e9eb','#0c3640','#12798a'],['yuki','#d2e1eb','#142c46','#2a6ca8'],['indigo','#d8dcf0','#1b2660','#3d4fb4'],
-    ['sakura','#f2dde2','#43203a','#c93f70'],['neon','#140e28','#f3e6ff','#d42f8e'],['sumi','#e9e1d3','#26221d','#26221d']];
-  const cap=s=>s==='yuki'?'Yukimi':s[0].toUpperCase()+s.slice(1), box=$('#screens'), dots=$('#dots'), kippu=$('.kippu');
-  function show(i){
-    const [n,bg,fg]=themes[i]; let im=box.querySelector(`[data-n=${n}]`);
-    if(!im){im=new Image();im.dataset.n=n;im.src=`img/home-${n}.webp`;box.append(im)}
-    im.alt=`Kippu's home screen in the ${cap(n)} theme`;
-    const on=()=>{if(+box.dataset.i!==i)return;box.querySelectorAll('img').forEach(x=>{x.classList.toggle('on',x===im);x.setAttribute('aria-hidden',x!==im)})};
-    box.dataset.i=i; im.decode().then(on,on);
-    kippu.style.setProperty('--bg',bg); kippu.style.setProperty('--fg',fg); $('#which').textContent=cap(n);
-    [...dots.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  // A barcode of thick and thin lines
+  const code = e => { let x = 0, d = ''; [7, 3, 5, 11, 3, 7, 4, 12, 3, 6, 9, 3, 5, 11, 4, 7, 3, 9, 5, 12, 3, 7].forEach((w, i) => { d += `M${x} 0h${w}v60h${-w}z`; x += w + [4, 5, 3, 4, 6, 3][i % 6]; }); e.setAttribute('viewBox', `0 0 ${x - 4} 60`); e.setAttribute('preserveAspectRatio', 'none'); e.innerHTML = `<path fill="#1f1c19" d="${d}"/>`; };
+  const film = (v, on) => { v.muted = v.loop = v.playsInline = true; if (on && !calm) v.play().catch(() => {}); else v.pause(); };
+
+  if (!swipe) {
+    // Kippu's nine themes: colour of the ticket, its accent, the page behind it, the dot, the paper
+    const THEMES = [['momiji', '#5e1319', '#ff9a78', '#f0d9ce', '#c3242b', '#fffaf2'], ['matsuri', '#7a2f0c', '#ffbe6b', '#f3dcc2', '#e8801f', '#ffeed9'], ['take', '#1f4a2a', '#a9e08f', '#dbe7cf', '#4b9a45', '#eaf3dc'], ['umi', '#0d5a68', '#8ce6ea', '#cfe6e9', '#17a0b4', '#d8f0f1'], ['yukimi', '#17406f', '#a6d5ff', '#d2e1eb', '#3b8ad8', '#e2effb'], ['indigo', '#2a3488', '#bcc5ff', '#d8dcf0', '#5566e0', '#e6e9ff'], ['sakura', '#56234b', '#ffa5ca', '#f2d3df', '#e0588a', '#ffe3ed'], ['neon', '#24124f', '#ff74c8', '#3c2374', '#e23aa0', '#ebe2ff'], ['sumi', '#28231e', '#ff7355', '#e6dccb', '#0f0d0b', '#f1e7d4']];
+    const file = n => `img/home-${n === 'yukimi' ? 'yuki' : n}.webp`;
+    // One line per ticket: theme, words, film, what the stub says
+    const TICKETS = [
+      {theme: 0, tag: 'Trip app', head: '<h1 style="--f:372;--g:104">Kippu</h1><div class="big">Every <br class="x">booking,<br>a ticket.</div>', say: 'Trains, flights, dinners and theme parks, in one pile you deal like cards.', film: 'p-pile', alt: 'Tickets are swiped off a pile one by one', facts: [['Made for', 'Trips'], ['Works', 'Offline'], ['Themes', '9'], ['Tickets', 'Punched']], foot: 'Scroll to deal the next one'},
+      {theme: 8, tag: 'Route', head: '<h2 style="--f:212;--g:50">The day,<br>stop by<br>stop.</h2>', say: 'Every stop in order, with the walk or the train in between.', film: 'p-route', alt: 'The stops of a day scroll by, then another day is chosen', facts: [['Stops', 'In order'], ['Walks', 'Timed'], ['Map', 'Built in'], ['Days', 'One tap']]},
+      {theme: 7, tag: 'Yen converter', head: '<h2 style="--f:184;--g:56">What’s that<br>in ringgit?</h2>', say: 'Type the price on the menu. Tap the arrows to turn it around.', film: 'p-yen', alt: '1,980 yen is typed and the ringgit follows', facts: [['From', 'Yen'], ['To', 'Ringgit'], ['Swap', 'One tap'], ['Rate', 'On show']]},
+      {theme: 6, tag: 'Collection', head: '<h2 style="--f:186;--g:56">Been there?<br>Punched.</h2>', say: 'Used tickets are stamped and kept. Turn one over: the hole goes right through.', film: 'p-ticket', alt: 'A used ticket is turned over by hand, with a blossom-shaped hole right through it', punch: true, facts: [['Used', 'Kept'], ['Holes', 'Real'], ['Shapes', '9'], ['Back', 'Stamped']]},
+      {theme: 3, tag: 'Themes', head: '<h2 style="--f:190;--g:52">Nine<br>themes.</h2><div class="big" id="which">Umi</div>', say: 'Each one has its own art, tickets and punch.', pick: true, facts: [['Themes', '9'], ['Banner', 'Its own'], ['Punch', 'Its own'], ['Tickets', 'Its own']], foot: 'Every trip shown here is made up'}];
+    // The blossom of the punch, in a box of 100: one petal, turned five times
+    const petal = [['M', 50, 49], ['C', 42, 40, 25, 22, 41, 4], ['L', 50, 13], ['L', 59, 4], ['C', 75, 22, 58, 40, 50, 49]];
+    const blossom = (x, y, s) => [0, 1, 2, 3, 4].map(k => { const a = k * Math.PI * .4, c = Math.cos(a), n = Math.sin(a); return petal.map(([o, ...p]) => o + p.map((v, i) => i % 2 ? '' : [x + (50 + (v - 50) * c - (p[i + 1] - 50) * n) * s, y + (50 + (v - 50) * n + (p[i + 1] - 50) * c) * s].map(q => q.toFixed(2)).join(' ')).filter(Boolean).join(' ')).join('') + 'Z'; }).join('');
+    // The outline of a ticket: round corners, two notches, a line of holes, and the punch. All of them are real holes
+    const outline = (w, h, t, up, punch) => {
+      const r = (up ? 18 : 44) * t, n = (up ? 13 : 46) * t, at = up ? h * .75 : w * .722, e = (up ? 2 : 6.500) * t, dot = (x, y) => `M${x - e} ${y}a${e} ${e} 0 1 0 ${2 * e} 0a${e} ${e} 0 1 0 ${-2 * e} 0Z`; let d;
+      if (up) d = `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${at - n}A${n} ${n} 0 0 0 ${w} ${at + n}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${at + n}A${n} ${n} 0 0 0 0 ${at - n}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+      else d = `M${r} 0H${at - n}A${n} ${n} 0 0 0 ${at + n} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${at + n}A${n} ${n} 0 0 0 ${at - n} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+      const long = up ? w : h, room = long - 2 * n - 8 * e, k = Math.round(room / (e * 4.4)); for (let i = 0; i <= k; i++) { const p = n + 4 * e + room * i / k; d += up ? dot(p, at) : dot(at, p); }
+      return punch ? d + (up ? blossom(24 * t, 194 * t, 1.08 * t) : blossom(96 * t, 604 * t, 2.6 * t)) : d;
+    };
+    const pile = $('#pile'), cards = TICKETS.map((k, i) => {
+      const [, m, a, , , p] = THEMES[k.theme], e = document.createElement('section'); e.className = 'tk'; e.style.cssText = `z-index:${20 - i};--m:${m};--a:${a};--p:${p}`;
+      e.innerHTML = `<div class="paper"><div class="main"></div></div>${k.punch ? `<div class="chad"></div><svg class="cut" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="edge" x2="0" y2="1"><stop stop-color="#1b0716"/><stop offset="1" stop-color="#e9b9d2"/></linearGradient></defs><path fill="none" stroke="url(#edge)" stroke-width="1.5" d="${blossom(0, 0, 1)}"/></svg>` : ''}
+        <div class="tag">${k.tag}</div>${k.head}${k.pick ? '<div class="dots" role="group" aria-label="Theme"></div>' : ''}<p class="say">${k.say}</p>
+        <div class="ph">${k.film ? `<video src="film/${k.film}.mp4" poster="film/${k.film}.jpg" preload="${i < 2 ? 'auto' : 'none'}" aria-label="${k.alt}"></video>` : '<img alt="">'}</div>
+        <div class="stub"><dl>${k.facts.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl><svg class="stamp" viewBox="0 0 230 230" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="115" cy="115" r="108" stroke-width="5"/><circle cx="115" cy="115" r="94" stroke-width="2.500"/></g><g fill="currentColor" text-anchor="middle"><text x="115" y="${k.foot ? 112 : 112}" font-family="Anton" font-size="52">KIPPU</text><text x="115" y="152" font-weight="700" font-size="22" letter-spacing="1">${k.tag === 'Trip app' ? 'TRIP APP' : k.tag.split(' ')[0].toUpperCase()}</text></g></svg><svg class="bar" aria-hidden="true"></svg>${k.foot ? `<p>${k.foot}</p>` : ''}</div>`;
+      pile.append(e); code($('.bar', e)); e.addEventListener('click', () => go(i + 1)); const s = document.createElement('div'); s.className = 'step'; $('main').append(s); return e;
+    });
+    root.classList.add('deal');
+    const go = i => { if (i < cards.length) scrollTo({top: i * innerHeight, behavior: calm ? 'auto' : 'smooth'}); };
+
+    // The last ticket wears any of the nine themes
+    const last = cards.at(-1), dots = $('.dots'), im = $('.ph img', last); let worn = 3;
+    const wear = i => { const [n, m, a, , , p] = THEMES[worn = i], N = n[0].toUpperCase() + n.slice(1), pre = new Image(); last.style.setProperty('--m', m); last.style.setProperty('--a', a); last.style.setProperty('--p', p); $('#which').textContent = N; pre.src = file(n); const put = () => { if (worn === i) { im.src = pre.src; im.alt = `Kippu's home screen in the ${N} theme`; } }; pre.decode().then(put, put); [...dots.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); page(); };
+    dots.innerHTML = THEMES.map(t => `<button type="button" aria-label="${t[0]}" style="--c:${t[4]}"></button>`).join(''); [...dots.children].forEach((b, i) => b.addEventListener('click', () => wear(i))); last.addEventListener('click', e => { if (!e.target.closest('.dots')) wear((worn + 1) % 9); });
+
+    let front = -1; const main = $('main'), page = () => main.style.setProperty('--page', THEMES[front === cards.length - 1 ? worn : TICKETS[Math.max(0, front)].theme][3]);
+    function size() { const up = matchMedia('(max-aspect-ratio:1/1)').matches, w = pile.clientWidth, h = pile.clientHeight, t = w / (up ? 350 : 2160); cards.forEach((e, i) => { $('.paper', e).style.clipPath = `path(evenodd,"${outline(w, h, t, up, TICKETS[i].punch)}")`; const c = $('.chad', e); if (c) c.style.clipPath = `path("${blossom(0, 0, (up ? 1.08 : 2.6) * t)}")`; }); pile.t = t; pile.up = up; draw(); }
+    function draw() {
+      const at = clamp(scrollY / innerHeight, 0, cards.length - 1), t = pile.t, step = pile.up ? 11 : 30;
+      pile.style.setProperty('--deep', Math.min(3, cards.length - 1 - at)); cards.forEach((e, i) => {
+        const gone = clamp(at - i, 0, 1), d = Math.max(0, i - at); e.style.visibility = gone >= 1 || d > 3.6 ? 'hidden' : ''; e.classList.toggle('under', d > .995);
+        e.style.transform = gone ? calm ? gone > .5 ? 'translateX(-120vw)' : '' : `translate(${-gone * 112}vw,${-Math.sin(gone * Math.PI) * 3}vh) rotate(${-gone * 11}deg)` : `translateY(${Math.min(d, 3) * step * t}px) scale(${1 - Math.min(d, 3) * .021})`;
+      });
+      const n = Math.round(at); if (n !== front) { front = n; page(); cards.forEach((e, i) => { const v = $('video', e); if (v) film(v, i === n); e.classList.toggle('punched', !!TICKETS[i].punch && i <= n); e.inert = i !== n; }); }
+    }
+    addEventListener('scroll', draw, {passive: true}); let was = 0; addEventListener('resize', () => { was = front; size(); scrollTo({top: was * innerHeight, behavior: 'instant'}); }); size(); wear(3); document.fonts?.ready.then(size);
+  } else {
+    code($('.code')); if (scrollY < 9) root.classList.add('fresh');
+    // The cards beside the receipt: one film with the light of seven designs, side by side
+    const REEL = ['titanium', 'silk', 'glacier', 'chrome', 'underglow', 'akai', 'prism'], chip = '<svg viewBox="0 0 44 34"><rect width="44" height="34" rx="8" fill="#c9ccd4"/><path d="M15 0v34M29 0v34M0 12h15M0 22h15M29 12h15M29 22h15" stroke="#7d818c" stroke-width="1.6"/></svg>';
+    const beside = [['silk', -1100, '21%', -7], ['underglow', -1040, '46%', 5], ['chrome', -1110, '71%', -3], ['titanium', 720, '17%', 6], ['akai', 670, '43%', -5], ['prism', 730, '68%', 4]].map(([n, x, y, r]) => {
+      const e = document.createElement('div'); e.className = 'cd'; e.style.cssText = `--x:${x};--y:${y};--r:${r}deg;background-image:url(img/${n}.webp)`; e.innerHTML = `<canvas width="640" height="404"></canvas><span>${n === 'silk' ? 'Debit' : 'Credit'}</span><span>•••• ${n === 'silk' ? 5678 : 1234}</span>${chip}`; $('main').append(e); return [e.firstChild.getContext('2d'), REEL.indexOf(n)];
+    });
+    if (!calm && innerWidth > 900) {
+      const reel = document.createElement('video'); reel.src = 'film/cards.mp4'; reel.muted = reel.loop = reel.playsInline = true; let seen = -1; reel.play().catch(() => {});
+      const paint = () => { if (reel.readyState > 1 && reel.currentTime !== seen) { seen = reel.currentTime; for (const [c, i] of beside) c.drawImage(reel, i % 4 * 640, (i >> 2) * 404, 640, 404, 0, 0, 640, 404); } (reel.requestVideoFrameCallback || requestAnimationFrame).call(reel.requestVideoFrameCallback ? reel : window, paint); }; paint();
+    }
+    // Films run while they are on screen; the lights of the machine run while it prints
+    const see = new IntersectionObserver(L => L.forEach(e => film(e.target, e.isIntersecting)), {threshold: .15}); all('#paper video').forEach(v => { v.preload = 'none'; see.observe(v); });
+    let off; const lights = () => { $('#machine').classList.add('on'); clearTimeout(off); off = setTimeout(() => $('#machine').classList.remove('on'), 260); }; addEventListener('scroll', lights, {passive: true}); lights(); clearTimeout(off); off = setTimeout(() => $('#machine').classList.remove('on'), 1500);
   }
-  dots.innerHTML=themes.map(t=>`<button type="button" aria-label="${cap(t[0])}" style="--c:${t[3]}"></button>`).join('');
-  [...dots.children].forEach((b,i)=>b.addEventListener('click',()=>show(i)));
-  box.addEventListener('click',()=>show((+box.dataset.i+1)%themes.length));
-  show(0);
-
-  // Opened from the table: show one project
-  const one=location.hash.slice(1); if(one==='kippu'||one==='swipe'){$(one==='kippu'?'#swipe':'#kippu').remove();scrollTo(0,0)}
-
-  // Films play only while they are on screen
-  const see=new IntersectionObserver(L=>L.forEach(e=>{
-    const v=e.target; v.seen=e.isIntersecting;
-    if(v.seen&&!v.held)v.play().catch(()=>v.parentNode.classList.add('off')); else v.pause();
-  }),{threshold:.35});
-  all('.film video').forEach(v=>{
-    v.muted=v.loop=v.playsInline=true; v.preload='none'; v.held=calm;
-    const b=document.createElement('button'); b.type='button'; b.className='stop'; b.setAttribute('aria-label','Pause or play the film');
-    b.innerHTML='<svg class="hold" viewBox="0 0 16 16"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg><svg class="go" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
-    v.after(b); v.parentNode.classList.toggle('off',calm);
-    b.addEventListener('click',()=>{v.held=!v.paused; v.held?v.pause():v.play()});
-    v.addEventListener('play',()=>v.parentNode.classList.remove('off'));
-    v.addEventListener('pause',()=>{if(v.held)v.parentNode.classList.add('off')});
-    see.observe(v);
-  });
-  // The words light up with what happens in the film
-  const say=$('.say'); say?.nextElementSibling.addEventListener('timeupdate',e=>{const t=e.target.currentTime,k=t<2.35||t>10.7?0:t<7.35?1:2;[...say.children].forEach((s,i)=>s.classList.toggle('on',i===k))});
-
 }
 </script>
 </body>

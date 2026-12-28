@@ -87,8 +87,8 @@
   }
   // The name pass: a card in a see-through holder
   const STRIPES = ['#c7252b', '#e07b1f', '#3d8b37', '#15808a', '#2f6fb0', '#3f4bb5', '#c23a78', '#d6218f', '#22211f'], BACK = [ // fun facts: colour, headline, the line under it. bits.js has them shorter
-    ['#ff8f7d', 'Not a programmer', 'Made two apps anyway.'], ['#ffc65c', 'Left thumb only', 'So Swipe’s buttons sit down low.'],
-    ['#74d9b4', 'Always wants mock-ups', 'Said no to walnut and steel tables.'], ['#a5b2ff', 'Hides things', 'Press 8 on the keypad, 8 times.']];
+    ['#ff8f7d', 'Not a programmer', 'Made two apps anyway.'], ['#ffc65c', 'Built an app for one trip', 'Most people just pack a bag.'],
+    ['#74d9b4', 'Made a bank card cry', 'Another one has fish in it.'], ['#a5b2ff', 'Hides things', 'Press 8 on the keypad, 8 times.']];
   function passArt(rear) {
     const a = sheet(1152, 1800), c = a.getContext('2d'), box = (x, y, w, h, q) => { c.beginPath(); c.roundRect(x, y, w, h, q); }; c.scale(4, 4); c.textBaseline = 'alphabetic';
     c.save(); c.beginPath(); c.roundRect(1, 1, 286, 448, 28); c.roundRect(113, 15, 62, 16, 8); c.clip('evenodd'); c.fillStyle = 'rgba(240,245,250,.66)'; c.fillRect(0, 0, 288, 450); c.restore(); // the holder, with a real slot for the clip
@@ -230,7 +230,7 @@
 
   // ---------- The page of a project, over the table ----------
   const sheetEl = $('#sheet'); let from;
-  document.querySelectorAll('[data-see],#see').forEach(b => b.addEventListener('click', () => { const f = document.createElement('iframe'); f.src = 'work.html#' + b.dataset.see; f.title = b.textContent; $('iframe', sheetEl)?.remove(); sheetEl.prepend(f); sheetEl.inert = false; sheetEl.classList.add('on'); from = b; $('#close').focus({preventScroll: true}); }));
+  document.querySelectorAll('[data-see],#see').forEach(b => b.addEventListener('click', () => { const f = document.createElement('iframe'); f.src = 'work.html#' + b.dataset.see; f.title = b.textContent; $('iframe', sheetEl)?.remove(); sheetEl.prepend(f); sheetEl.dataset.see = b.dataset.see; sheetEl.inert = false; sheetEl.classList.add('on'); from = b; $('#close').focus({preventScroll: true}); }));
   function shut() { if (!sheetEl.classList.contains('on')) return false; sheetEl.classList.remove('on'); sheetEl.inert = true; const f = $('iframe', sheetEl); setTimeout(() => f?.remove(), calm ? 0 : 600); from?.focus({preventScroll: true}); return true; }
   $('#close').addEventListener('click', shut);
 

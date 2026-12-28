@@ -7,7 +7,7 @@ Plain pages, no build step. Open `index.html` to see it.
 - `shiba.js`: the shiba icon on the name pass. `icon.svg` and `icon-180.png` are the same drawing, for the browser tab
 - `surfaces.js`: the four table tops. `FIRST` in `table.js` says which one visitors see first.
 - `bits.js`: the 8-bit look (press 8 eight times on the keypad). Every piece is drawn on a small grid where one dot is always 3 table units. `img/8bit.png` holds the small pictures.
-- `work.html`: the pages of Kippu and Swipe. The table opens it with `#kippu` or `#swipe`.
+- `work.html`: the pages of Kippu and Swipe. The table opens it with `#kippu` or `#swipe`. Kippu is a pile of tickets (the list `TICKETS`) that scrolling deals off one by one. Swipe is a receipt that comes up out of a slot while you scroll. `film/s-*.mp4` and `film/p-*.mp4` are what the phones play.
 - `img/` pictures, `film/` short films. Everything shown uses made-up trips, shops, amounts and cards. Keep it that way.
 - `<meta name="robots" content="noindex">` asks search engines not to list the pages. Remove it to be found.
-- `fonts/`: Press Start 2P and VT323, both under the SIL Open Font License. The Malaysian flag is from [circle-flags](https://github.com/HatScripts/circle-flags) (MIT).
+- `fonts/`: Anton, Press Start 2P and VT323, all under the SIL Open Font License. The Malaysian flag is from [circle-flags](https://github.com/HatScripts/circle-flags) (MIT).

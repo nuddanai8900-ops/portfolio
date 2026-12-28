@@ -124,9 +124,12 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 
 /* A project page slides up over the table */
 #sheet{position:fixed;inset:0;z-index:5;background:#07080e;transform:translateY(100%);visibility:hidden;transition:transform .6s var(--glide),visibility .6s}
+#sheet[data-see=kippu]{background:#f0d9ce}#sheet[data-see=swipe]{background:#2c3040}
 #sheet.on{transform:none;visibility:visible}
 #sheet iframe{display:block;border:0;width:100%;height:100%}
-#close{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);height:50px;padding:0 22px;border-radius:25px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap}
+#close{position:absolute;left:20px;top:18px;height:46px;padding:0 20px;border-radius:23px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap}
+/* on a phone the receipt fills the width, so the button sits in the machine that prints it */
+@media(max-width:700px){#sheet[data-see=swipe] #close{left:50%;top:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);height:48px;box-shadow:none}}
 
 /* ---------- Press 8 eight times ---------- */
 /* Everything is redrawn on a grid (bits.js). One dot is always 3 units, so there is one dot size */
