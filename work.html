@@ -328,7 +328,11 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
       const paint = () => { if (reel.readyState > 1 && reel.currentTime !== seen) { seen = reel.currentTime; for (const [c, i] of beside) c.drawImage(reel, i % 4 * 640, (i >> 2) * 404, 640, 404, 0, 0, 640, 404); } (reel.requestVideoFrameCallback || requestAnimationFrame).call(reel.requestVideoFrameCallback ? reel : window, paint); }; paint();
     }
     // Films run while they are on screen; the lights of the machine run while it prints
-    const see = new IntersectionObserver(L => L.forEach(e => film(e.target, e.isIntersecting)), {threshold: .15}); all('#paper video').forEach(v => { v.preload = 'none'; see.observe(v); });
+    // On a phone only the one nearest the middle runs, chosen when the finger rests, so scrolling has the phone to itself
+    const near = new Set(), touch = matchMedia('(pointer:coarse)').matches; let pick;
+    const one = () => { const mid = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }, best = [...near].sort((a, b) => mid(a) - mid(b))[0]; near.forEach(v => film(v, v === best)); };
+    const soon = () => { clearTimeout(pick); pick = setTimeout(one, 140); }; if (touch) addEventListener('scroll', soon, {passive: true});
+    const see = new IntersectionObserver(L => { L.forEach(e => { if (!touch) return film(e.target, e.isIntersecting); if (e.isIntersecting) near.add(e.target); else { near.delete(e.target); film(e.target, false); } }); if (touch) soon(); }, {threshold: .15}); all('#paper video').forEach(v => { v.preload = 'none'; see.observe(v); });
     const box = $('.notes'); if (!calm) { box.classList.add('wait'); new IntersectionObserver((L, o) => { if (L.some(e => e.isIntersecting)) { box.classList.remove('wait'); o.disconnect(); } }, {threshold: .3}).observe(box); }
     let off; const lights = () => { $('#machine').classList.add('on'); clearTimeout(off); off = setTimeout(() => $('#machine').classList.remove('on'), 260); }; addEventListener('scroll', lights, {passive: true}); lights(); clearTimeout(off); off = setTimeout(() => $('#machine').classList.remove('on'), 1500);
   }
