@@ -1,21 +1,20 @@
 {
   const $ = (s, r = document) => r.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const root = document.documentElement, table = $('#table'), world = $('#world'), ghost = $('#ghost'), W = 2000, H = 1250;
+  const root = document.documentElement, table = $('#table'), world = $('#world'), ghost = $('#ghost'), W = 2400, H = 1250;
   let surface = 1, u = 1, cam = {x: 0, y: 0}, deep = H, tall = false, top = 100, bits = false, tidy = false, lifted = null;
-  let phone, pad, reader, punch, face, dot = 3; // dot: in 8-bit, how many screen dots one picture dot takes
+  const deepEl = $('#deep'); let phone, pad, reader, punch, face, dot = 3; // dot: in 8-bit, how many screen dots one picture dot takes
   const things = [], FIRST = 1; // the table top visitors see first: its place in surfaces.js, counted from 0
 
   // ---------- What lies on the table: kind, name, x, y, tilt ----------
   const plan = [
-    ['sticker', 'torii', 78, 100, -10], ['sticker', 'shink', 700, 92, 9], ['sticker', 'sushi', 1192, 372, -12], ['sticker', 'onigiri', 490, 130, 12],
-    ['sticker', 'ferris', 1935, 1040, 10], ['sticker', 'maple', 75, 1130, -18], ['sticker', 'kakigori', 1085, 1130, 8], ['sticker', 'lantern', 1925, 230, 8],
-    ['sticker', 'ramen', 842, 905, -8], ['sticker', 'castle', 428, 1150, 6], ['sticker', 'sake', 1500, 650, 12], ['sticker', 'dice', 1330, 1165, 14],
-    ['card', 'titanium', 165, 605, 14], ['card', 'silk', 1845, 735, -15], ['card', 'glacier', 1590, 1135, 9], ['card', 'chrome', 1035, 125, -7],
-    ['ticket', 'sumi', 1790, 985, 11], ['ticket', 'take', 960, 960, -9], ['ticket', 'sakura', 190, 905, -8], ['ticket', 'neon', 985, 410, 8],
-    ['card', 'underglow', 640, 1120, -9], ['reader', '', 1690, 470, 5],
-    ['ticket', 'momiji', 245, 310, -9], ['phone', '', 610, 560, -6], ['pad', '', 1300, 845, -5],
-    ['card', 'akai', 1345, 205, 10], ['card', 'face', 905, 690, -6], ['card', 'prism', 1400, 492, -13],
-    ['punch', '', 405, 880, 24], ['coin', '5', 1115, 650, 0], ['coin', '100', 440, 470, 20], ['coin', '50', 1575, 900, -14]
+    ['sticker', 'torii', 1927, 1059, -9], ['sticker', 'shink', 2085, 1145, 7], ['sticker', 'sushi', 1434, 972, -10], ['sticker', 'onigiri', 509, 95, 10],
+    ['sticker', 'ferris', 748, 1133, 8], ['sticker', 'maple', 99, 1116, -14], ['sticker', 'kakigori', 591, 1133, 6], ['sticker', 'lantern', 1759, 1110, 8],
+    ['sticker', 'ramen', 1264, 979, -7], ['sticker', 'castle', 271, 1120, 6], ['sticker', 'sake', 1600, 1039, -6], ['sticker', 'dice', 432, 1125, 11],
+    ['card', 'titanium', 190, 523, 6], ['card', 'silk', 2198, 711, -7], ['card', 'glacier', 2181, 958, 5], ['card', 'chrome', 1336, 132, -6],
+    ['ticket', 'sumi', 1336, 701, 6], ['ticket', 'take', 964, 954, -5], ['ticket', 'sakura', 202, 837, -6], ['ticket', 'neon', 966, 215, 5],
+    ['card', 'underglow', 591, 927, -6], ['reader', '', 2191, 387, 4], ['ticket', 'momiji', 204, 201, -7], ['phone', '', 591, 485, -4],
+    ['pad', '', 1754, 492, -4], ['card', 'akai', 1760, 147, 6], ['card', 'face', 1339, 392, -4], ['card', 'prism', 1756, 839, 7],
+    ['punch', '', 984, 587, 12], ['coin', '5', 1324, 1117, 0], ['coin', '100', 670, 90, 14], ['coin', '50', 1994, 243, -10]
   ];
   const size = {ticket: [240, 323.5], card: [290, 183], phone: [262, 560], reader: [238, 352], pad: [324, 383], punch: [196, 280], coin: [84, 84], sticker: [118, 118], slip: [172, 190], bitp: [34, 34]};
 
@@ -309,41 +308,39 @@
     const grid = (list, x, y, w, cols, gap, h) => { if (!list.length) return y; const cw = (w - gap * (cols - 1)) / cols, s = cw / list[0].w, rh = (h || list[0].h * s) + gap; list.forEach((o, i) => put(o, x + (i % cols) * (cw + gap) + cw / 2, y + Math.floor(i / cols) * rh + (rh - gap) / 2, Math.min(s, (rh - gap) / o.h))); return y + Math.ceil(list.length / cols) * rh; };
     const name = (id, x, y) => $(id).style.transform = `translate(${x * u}px,${y * u}px)`, five = pick('ticket'), cards = pick('card'), stick = pick('sticker').filter(o => !o.host), coins = pick('coin'), slips = pick('slip').filter(s => !s.on), dots = pick('bitp');
     if (tall) {
-      const m = 34, w = V - m * 2, col = V > 900 ? 5 : 3; let y = 74 / u; name('#kippu', m - 8, y); y = grid(five, m, y + 230, w, col, 18) + 26;
-      const ph = Math.min(1.05, w * .46 / phone.w); put(phone, m + phone.w * ph / 2, y + phone.h * ph / 2, ph); const rx = m + phone.w * ph + 30, rw = w - phone.w * ph - 30; const sc = [3, 4, 6].find(n => 12 / n * rw / n < phone.h * ph * .64) || 6; grid(stick, rx, y, rw, sc, 16, rw / sc - 16); const ry = y + 12 / sc * (rw / sc) + 6, left = phone.h * ph - (ry - y), ps = Math.min(.8, left / punch.h);
-      put(punch, rx + rw * .42, ry + punch.h * ps / 2, ps); coins.forEach((o, i) => put(o, rx + rw - 34, ry + 40 + i * 72, .72)); dots.forEach((o, i) => put(o, rx + rw - 100 + (i % 2) * 30, ry + 10 + Math.floor(i / 2) * 32, .8));
-      y += phone.h * ph + 70; name('#swipe', m - 8, y); y = grid(cards, m, y + 230, w, V > 900 ? 4 : 2, 20) + 190; const rs = Math.min(1, (w - 26) / (reader.w + pad.w)); put(reader, m + reader.w * rs / 2, y + reader.h * rs / 2, rs); put(pad, V - m - pad.w * rs / 2, y + pad.h * rs / 2 - 40, rs);
+      const m = 34, w = V - m * 2, col = V > 900 ? 5 : 3; let y = 74 / u; name('#kippu', m - 8, y); y = grid(five, m, y + 250, w, col, 28) + 34;
+      const ph = Math.min(1.05, w * .46 / phone.w); put(phone, m + phone.w * ph / 2, y + phone.h * ph / 2, ph); const rx = m + phone.w * ph + 44, rw = w - phone.w * ph - 44; const sc = [3, 4, 6].find(n => 12 / n * rw / n < phone.h * ph * .64) || 6; grid(stick, rx, y, rw, sc, 24, rw / sc - 24); const ry = y + 12 / sc * (rw / sc) + 6, left = phone.h * ph - (ry - y) - 10, ps = Math.min(.8, left / punch.h);
+      put(punch, rx + rw * .4, ry + punch.h * ps / 2, ps); coins.forEach((o, i) => put(o, rx + rw - 30, ry + 32 + i * 86, .7)); dots.forEach((o, i) => put(o, rx + 14 + (i % 6) * 34, y + phone.h * ph + 34 + Math.floor(i / 6) * 34, .8));
+      y += phone.h * ph + 110; name('#swipe', m - 8, y); y = grid(cards, m, y + 250, w, V > 900 ? 4 : 2, 28) + 200; const rs = Math.min(1, (w - 44) / (reader.w + pad.w)); put(reader, m + reader.w * rs / 2, y + reader.h * rs / 2, rs); put(pad, V - m - pad.w * rs / 2, y + pad.h * rs / 2 - 40, rs);
       y += pad.h * rs; slips.forEach((o, i) => put(o, m + 80 + i * (w - 160) / 3, y + 80, .85)); y += slips.length ? 190 : 0; deep = y + 110 / u;
     } else {
-      const B = innerHeight / u - 92 / u, m = Math.max(40, V * .025), wide = V - m * 2, K = wide * .535, S = wide - K - 60, sx = x0 + m + K + 60, t = y0 + 60; name('#kippu', x0 + m - 8, t); name('#swipe', sx - 8, t);
-      const r1 = t + 225, a = grid(five, x0 + m, r1, K, 5, 16), r2 = a + 34, h2 = y0 + B - r2, ps = h2 / phone.h; put(phone, x0 + m + phone.w * ps / 2, r2 + h2 / 2, ps);
-      const bx = x0 + m + phone.w * ps + 24, us = Math.min(.92, (h2 - 124) / punch.h); put(punch, bx + 112 * us + 14, r2 + punch.h * us / 2, us); coins.forEach((o, i) => put(o, bx + 40 + i * 78, y0 + B - 42, .85)); dots.forEach((o, i) => put(o, bx + 16 + (i % 7) * 34, y0 + B - 104 + Math.floor(i / 7) * 30 - (dots.length > 7 ? 14 : 0), .8));
-      const gx = bx + 260, gw = x0 + m + K - gx, gh = (h2 - 32) / 3; grid(stick, gx, r2, gw, 4, 16, gh);
-      grid(cards, sx, r1, S, 4, 14); const c2 = r1 + 2 * ((S - 42) / 4 * cards[0].h / cards[0].w + 14), full = y0 + B - c2 - 10, qs = Math.min(1.05, full / (reader.h + 172)); put(reader, sx + reader.w * qs / 2, y0 + B - reader.h * qs / 2, qs);
-      const as = Math.min(full / pad.h, 1.08, (S - reader.w * qs - 130) / pad.w); put(pad, sx + reader.w * qs + 28 + pad.w * as / 2, y0 + B - pad.h * as / 2, as); slips.forEach((o, i) => put(o, x0 + V - m - o.w * .31, y0 + B - 70 - i * 132, .62)); deep = H;
+      const B = innerHeight / u - 92 / u, m = Math.max(40, V * .025), wide = V - m * 2, K = wide * .525, S = wide - K - 90, sx = x0 + m + K + 90, t = y0 + 50; name('#kippu', x0 + m - 8, t); name('#swipe', sx - 8, t);
+      const r1 = t + 245, a = grid(five, x0 + m, r1, K, 5, 28), r2 = a + 26, h2 = y0 + B - r2, ps = h2 / phone.h; put(phone, x0 + m + phone.w * ps / 2, r2 + h2 / 2, ps);
+      const bx = x0 + m + phone.w * ps + 48, us = Math.min(.92, (h2 - 124) / punch.h); put(punch, bx + 112 * us + 14, r2 + punch.h * us / 2, us); coins.forEach((o, i) => put(o, bx + 40 + i * 92, y0 + B - 42, .85)); dots.forEach((o, i) => put(o, bx + 16 + (i % 7) * 34, y0 + B - 104 + Math.floor(i / 7) * 30 - (dots.length > 7 ? 14 : 0), .8));
+      const gx = bx + 300, gw = x0 + m + K - gx, gh = (h2 - 52) / 3; grid(stick, gx, r2, gw, 4, 26, gh);
+      grid(cards, sx, r1, S, 4, 28); const c2 = r1 + 2 * ((S - 84) / 4 * cards[0].h / cards[0].w + 28), full = y0 + B - c2 - 22, qs = Math.min(1.05, full / (reader.h + 172)); put(reader, sx + reader.w * qs / 2, y0 + B - reader.h * qs / 2, qs);
+      const as = Math.min(full / pad.h, 1.08, (S - reader.w * qs - 172) / pad.w); put(pad, sx + reader.w * qs + 50 + pad.w * as / 2, y0 + B - pad.h * as / 2, as); slips.forEach((o, i) => put(o, x0 + V - m - o.w * .31, y0 + B - 70 - i * 132, .62)); deep = H;
     }
     world.style.setProperty('--h', Math.max(tidy ? deep : H, H));
   }
   // The same in 8-bit, counted in dots. Every thing gets the same dot size; the largest one that fits
   function bitPlan() {
-    const d = devicePixelRatio, least = Math.ceil(1.6 * d); for (let q = Math.floor(6 * d); q >= least; q--) { const V = innerWidth * d / q, B = (innerHeight - 80) * d / q; if (B >= 379 && V >= 717) return {q, V, B, wide: V >= 770}; }
+    const d = devicePixelRatio, least = Math.ceil(1.6 * d); for (let q = Math.floor(6 * d); q >= least; q--) { const V = innerWidth * d / q, B = (innerHeight - 80) * d / q; if (B >= 404 && V >= 826) return {q, V, B}; }
     const q = Math.max(1, Math.min(Math.floor(innerWidth * d / 226), Math.round(2.2 * d))); return {q, V: innerWidth * d / q, stack: true};
   }
   function bitSlots() {
-    const {q, V, B, wide, stack} = bitPlan(), s = q / dot, k = 3 * s, x0 = tall ? 0 : -cam.x / u, y0 = tall ? 0 : -cam.y / u, pick = n => things.filter(o => o.kind === n), D = o => BITS.size[o.kind];
+    const {q, V, B, stack} = bitPlan(), s = q / dot, k = 3 * s, x0 = tall ? 0 : -cam.x / u, y0 = tall ? 0 : -cam.y / u, pick = n => things.filter(o => o.kind === n), D = o => BITS.size[o.kind];
     const put = (o, x, y) => o.slot = [x0 + (Math.round(x) + D(o)[0] / 2) * k, y0 + (Math.round(y) + D(o)[1] / 2) * k, 0, s], name = (id, x, y) => $(id).style.transform = `translate(${snap(x0 + x * k, {})}px,${snap(y0 + y * k, {})}px)`;
     const five = pick('ticket'), cards = pick('card'), stick = pick('sticker').filter(o => !o.host), coins = pick('coin'), slips = pick('slip').filter(s => !s.on), dots = pick('bitp'); world.style.setProperty('--n', q / devicePixelRatio + 'px'); world.style.setProperty('--m', Math.min(q, Math.floor((innerWidth - 24) * devicePixelRatio / 272)) / devicePixelRatio + 'px');
     const flow = (list, x, y, w, gap) => { let X = x, h = 0; for (const o of list) { const [a, b] = D(o); if (X > x && X + a > x + w) { X = x; y += h + gap; h = 0; } put(o, X, y); X += a + gap; h = Math.max(h, b); } return y + h; };
     if (stack) {
-      const m = Math.max(6, Math.floor((V - Math.min(V - 12, 640)) / 2)), w = V - m * 2; let y = Math.ceil((innerWidth > 900 ? 24 : 82) * devicePixelRatio / q); name('#kippu', m, y); y = flow(five, m, y + 46, w, 5) + 8; put(phone, m, y); const x = m + 93; put(punch, x, y); coins.forEach((o, i) => put(o, x + 73, y + 2 + i * 31)); dots.forEach((o, i) => put(o, x + 73 + (i % 2) * 14, y + 97 + Math.floor(i / 2) * 13));
-      if (w > 330) y = Math.max(y + 187, flow(stick, x + 108, y, w - 201, 4)); else { stick.slice(0, 2).forEach((o, i) => put(o, x + i * 0 + 8, y + 101 + i * 44)); y = flow(stick.slice(2), m, y + 193, w, 4); }
-      y += 18; name('#swipe', m, y); y = flow(cards, m, y + 46, w, 5) + 66; put(pad, m, y); put(reader, m + 114, y); if (w > 260) slips.forEach((o, i) => put(o, m + 201, y + i * 26)); y += 128; if (w <= 260 && slips.length) { slips.forEach((o, i) => put(o, m + i * 62, y + 8)); y += 71; } deep = (y + 14) * k + 90 / u;
+      const m = Math.max(8, Math.floor((V - Math.min(V - 16, 620)) / 2)), w = V - m * 2, big = w > 330; let y = Math.ceil((innerWidth > 900 ? 40 : 90) * devicePixelRatio / q); name('#kippu', m, y); y = flow(five, m, y + 54, w, 10) + 18; put(phone, m, y); const x = m + 100;
+      put(punch, x, y); coins.forEach((o, i) => put(o, x + 80, y + 2 + i * 40)); dots.forEach((o, i) => put(o, x + (i % 6) * 18, y + 126 + Math.floor(i / 6) * 18)); y = big ? Math.max(y + 187, flow(stick, x + 132, y, w - 232, 14)) : flow(stick, m, y + 205, w, 14);
+      y += 40; name('#swipe', m, y); y = flow(cards, m, y + 54, w, 10) + 76; put(pad, m, y); put(reader, m + 108 + (big ? 24 : 12), y); if (big) slips.forEach((o, i) => put(o, m + 236 + i * 72, y)); y += 128; if (!big && slips.length) { slips.forEach((o, i) => put(o, m + i * 70, y + 14)); y += 77; } deep = (y + 20) * k + 90 / u;
     } else {
-      const K = wide ? 424 : 372, free = V - K - 303, m = Math.min(free / 3, 60), x = Math.floor(Math.max(m, (V - K - 303 - m) / 2)), X = Math.floor(x + K + (free - 2 * x)), t = Math.floor(Math.min(16, 6 + (B - 379) / 3)), a = t + 44, foot = Math.floor(B - 4), low = foot - 187; name('#kippu', x, t); name('#swipe', X, t);
-      put(phone, x, low); const g = wide ? 6 : 4; five.forEach((o, i) => !wide && i === 4 ? put(o, x + 92, low) : put(o, x + i * (80 + g), a));
-      if (wide) { put(punch, x + 98, low); coins.forEach((o, i) => put(o, x + 93 + i * 31, low + 105)); dots.forEach((o, i) => put(o, x + 95 + (i % 6) * 14, low + 142 + Math.floor(i / 6) * 14)); stick.forEach((o, i) => put(o, x + 196 + (i % 5) * 47, low + Math.floor(i / 5) * 48)); }
-      else { put(punch, x + 177, low); coins.forEach((o, i) => put(o, x + 179 + (i % 2) * 32, low + 100 + Math.floor(i / 2) * 32)); dots.forEach((o, i) => put(o, x + 94 + (i % 6) * 13, low + 116 + Math.floor(i / 6) * 14)); stick.forEach((o, i) => put(o, x + 249 + (i % 3) * 42, low + Math.floor(i / 3) * 48)); }
-      cards.forEach((o, i) => put(o, X + (i % 3) * 103, a + Math.floor(i / 3) * 66)); put(pad, X, foot - 128); put(reader, X + 224, foot - 117); slips.forEach((o, i) => put(o, X + 138, foot - 128 + i * 26)); deep = H;
+      const K = 440, S = 311, free = V - K - S, x = Math.floor(Math.max(18, (free - 60) / 2)), X = V - x - S, t = Math.floor(Math.min(20, 8 + (B - 404) / 3)), a = t + 50, foot = Math.floor(B - 5), low = foot - 187; name('#kippu', x, t); name('#swipe', X, t);
+      five.forEach((o, i) => put(o, x + i * 90, a)); put(phone, x, low); put(punch, x + 112, low); coins.forEach((o, i) => put(o, x + 102 + i * 38, low + 159)); dots.forEach((o, i) => put(o, x + 102 + (i % 6) * 18, low + 106 + Math.floor(i / 6) * 18)); stick.forEach((o, i) => put(o, x + 236 + (i % 4) * 55, low + Math.floor(i / 4) * 66));
+      cards.forEach((o, i) => put(o, X + (i % 3) * 107, a + Math.floor(i / 3) * 71)); put(pad, X, foot - 128); put(reader, X + 232, foot - 117); slips.forEach((o, i) => put(o, X + 142, foot - 128 + i * 26)); deep = H;
     }
     world.style.setProperty('--h', Math.max(tidy ? deep : H, H));
   }
@@ -351,10 +348,10 @@
   function sort() {
     tidy = !tidy; shape(); table.classList.toggle('tidy', tidy); $('#sort').textContent = tidy ? 'Mess it up' : 'Tidy up';
     if (tidy) { things.forEach(o => { if (!o.host) o.mess = [o.x, o.y, bits ? o.tilt || 0 : o.r, 1]; }); if (!tall) { cam.x = clampX((innerWidth - W * u) / 2); cam.y = clampY((innerHeight - H * u) / 2); } else { cam.x = cam.y = 0; } see(); slots(); }
-    else { world.style.setProperty('--h', H); deep = H; cam.x = clampX(innerWidth < 700 ? innerWidth / 2 - 1480 * u : cam.x); cam.y = clampY(cam.y); see(); }
+    else { world.style.setProperty('--h', H); deep = H; cam.x = clampX(innerWidth < 700 ? innerWidth / 2 - 1760 * u : cam.x); cam.y = clampY(cam.y); see(); }
     things.forEach((o, i) => {
       if (o.on || o.busy || o.host) return; // paper made while it was tidy has no old place, so it lands near where it came from
-      const near = o.kind === 'slip' ? [1500 + i % 3 * 60, 300 + i % 4 * 40, i % 5 * 8 - 16, 1] : o.kind === 'bitp' ? [330 + i * 71 % 300, 1010 + i * 37 % 120, i * 50, 1] : o.home;
+      const near = o.kind === 'slip' ? [2030 + i % 3 * 50, 420 + i % 4 * 40, i % 5 * 8 - 16, 1] : o.kind === 'bitp' ? [820 + i * 71 % 300, 740 + i * 37 % 60, i * 50, 1] : o.home;
       glide(o, ...(tidy ? o.slot : o.mess || near), 800);
     });
   }
@@ -395,7 +392,7 @@
   }
 
   // ---------- Look around: drag the table itself ----------
-  const clampX = x => bits && W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => bits && !tidy && H * u < innerHeight ? (innerHeight - H * u) / 2 : Math.min(0, Math.max(innerHeight - (tidy ? Math.max(deep, innerHeight / u) : H) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, Math.round(cam.y * d) / d] : [cam.x, cam.y]; world.style.transform = `translate(${x}px,${y}px)`; };
+  const clampX = x => bits && W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => bits && !tidy && H * u < innerHeight ? (innerHeight - H * u) / 2 : Math.min(0, Math.max(innerHeight - (tidy ? Math.max(deep, innerHeight / u) : H) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, Math.round(cam.y * d) / d] : [cam.x, cam.y]; world.style.transform = `translate(${x}px,${y}px)`; if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
   function pan(x, y) { x = limX(x); y = clampY(y); return new Promise(r => { const step = () => { cam.x += (x - cam.x) * (calm ? 1 : .16); cam.y += (y - cam.y) * (calm ? 1 : .16); see(); if (Math.abs(cam.x - x) + Math.abs(cam.y - y) > .6) requestAnimationFrame(step); else r(); }; step(); }); }
   let flick = 0;
   table.addEventListener('pointerdown', d => {
@@ -406,7 +403,7 @@
   });
   table.addEventListener('wheel', e => { if (lifted) return; flick++; cam.x = limX(cam.x - e.deltaX); cam.y = clampY(cam.y - e.deltaY); see(); }, {passive: true});
   function fit() {
-    const mid = cam.set ? (innerWidth / 2 - cam.x) / u : innerWidth < 700 ? 1480 : W / 2; if (lifted) { const o = lifted; letGo(o); [o.x, o.y, o.r, o.s] = o.from; o.e.style.zIndex = o.oldZ; }
+    const mid = cam.set ? (innerWidth / 2 - cam.x) / u : innerWidth < 700 ? 1760 : W / 2; if (lifted) { const o = lifted; letGo(o); [o.x, o.y, o.r, o.s] = o.from; o.e.style.zIndex = o.oldZ; }
     u = Math.max(innerWidth / W, innerHeight / H); if (bits) { const d = devicePixelRatio, k = 3 * u * d; dot = Math.max(Math.round(k), Math.ceil(1.6 * d)); if (dot < k * .87) dot++; u = dot / 3 / d; } world.style.setProperty('--u', u + 'px'); shape(); cam.x = limX(innerWidth / 2 - mid * u); cam.y = clampY(tidy && tall ? cam.y : (innerHeight - H * u) / 2); cam.set = true;
     if (tidy) { slots(); things.forEach(o => { if (!o.on && !o.host && !o.busy) [o.x, o.y, o.r, o.s] = o.slot; }); } see(); things.forEach(fitOne);
   }
@@ -414,10 +411,12 @@
   // ---------- Table tops ----------
   const drawn = {};
   function lay(i) {
-    surface = i; const [, , base, iq, ink, draw] = SURFACES[i], st = world.style; st.setProperty('--mat', i ? base : clips[phone ? phone.i : 0][1]); st.setProperty('--iq', iq); table.style.setProperty('--ink', ink); table.style.setProperty('--mat', base);
-    if (draw && !drawn[i]) { const c = sheet(W, H); draw(c.getContext('2d')); drawn[i] = new Promise(r => c.toBlob(b => r(`url(${URL.createObjectURL(b)})`), 'image/jpeg', .9)); }
+    surface = i; const [, , base, iq, ink, draw, under] = SURFACES[i], st = world.style; st.setProperty('--mat', i ? base : clips[phone ? phone.i : 0][1]); st.setProperty('--iq', iq); table.style.setProperty('--ink', ink); table.style.setProperty('--mat', base);
+    const print = (draw, type) => { const c = sheet(W, H); draw(c.getContext('2d')); return new Promise(r => c.toBlob(b => r(`url(${URL.createObjectURL(b)})`), type, .9)); };
+    if (draw && !drawn[i]) drawn[i] = under ? Promise.all([print(under, 'image/jpeg'), print(draw, 'image/png')]) : print(draw, 'image/jpeg');
+    root.classList.toggle('clear', !!under); deepEl.className = under ? 'on' : ''; see();
     if (bits) { const [n, f] = BITS.tile[SURFACES[i][0]] || [16, b => b.r(0, 0, 16, 16, base)], b = BITS.brush(n, n); f(b); st.setProperty('--tile', `url(${b.cv.toDataURL()})`); st.setProperty('--tw', n); }
-    Promise.resolve(draw ? drawn[i] : 'none').then(v => { if (surface === i) st.setProperty('--top', v); }); [...$('#tops').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    Promise.resolve(draw ? drawn[i] : 'none').then(v => { if (surface !== i) return; st.setProperty('--top', under ? 'none' : v); if (under) { st.setProperty('--under', v[0]); st.setProperty('--shine', v[1]); } }); [...$('#tops').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   }
   $('#tops').innerHTML = SURFACES.map(s => `<button aria-label="${s[0]}" title="${s[0]}" style="--s:${s[1]}"></button>`).join(''); [...$('#tops').children].forEach((b, i) => b.addEventListener('click', () => lay(i)));
 

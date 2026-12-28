@@ -19,10 +19,10 @@ a{color:inherit;text-decoration:none}
 
 /* Kippu: the page takes the colour of the theme */
 .kippu{--bg:#edd7cd;--fg:#3a1014;background:var(--bg);color:var(--fg);transition:background-color .6s,color .6s}
-.name{font-size:clamp(88px,21vw,340px);line-height:.86;font-weight:700;letter-spacing:-.065em;margin-left:-.04em}
-.lead{font-size:clamp(22px,2.6vw,36px);line-height:1.2;letter-spacing:-.025em;font-weight:500;max-width:22em}
-.head{padding:clamp(72px,10vw,150px) var(--pad) clamp(48px,6vw,90px);display:grid;gap:clamp(24px,3vw,44px)}
-.themes{display:grid;justify-items:center;gap:28px;padding:0 var(--pad) clamp(80px,10vw,150px)}
+.name{font-size:clamp(88px,21vw,340px);line-height:.95;font-weight:700;letter-spacing:-.035em;margin-left:-.05em}
+.lead{font-size:clamp(22px,2.6vw,36px);line-height:1.4;letter-spacing:-.005em;font-weight:500;max-width:22em}
+.head{padding:clamp(72px,10vw,150px) var(--pad) clamp(64px,8vw,120px);display:grid;gap:clamp(32px,4.4vw,68px)}
+.themes{display:grid;justify-items:center;gap:40px;padding:0 var(--pad) clamp(96px,11vw,170px)}
 .phone{width:min(100%,360px);aspect-ratio:402/874;border-radius:13.5% / 6.2%;border:9px solid #0a0a0c;background:#0a0a0c;overflow:hidden;position:relative;box-shadow:0 40px 70px -20px rgba(20,8,10,.42)}
 .phone img{width:100%;height:100%;object-fit:cover}
 .themes .phone img{position:absolute;inset:0;opacity:0;transition:opacity .45s}
@@ -31,17 +31,17 @@ a{color:inherit;text-decoration:none}
 .dots button{flex:1;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .dots button::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 30%,transparent);transition:transform .3s var(--glide),box-shadow .3s}
 .dots button[aria-pressed=true]::before{transform:scale(1.15);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--fg)}
-.themes h3{font-size:clamp(28px,3.4vw,44px);line-height:1.05;letter-spacing:-.04em}
+.themes h3{font-size:clamp(28px,3.4vw,44px);line-height:1.2;letter-spacing:-.015em}
 
 /* Swipe: black, and the films do the talking */
 .swipe{background:#07080e;color:#f5f6fc}
 .film{position:relative;overflow:hidden;background:#07080e}
 .film video{width:100%;height:min(56.25vw,100vh);object-fit:cover;object-position:80% 50%}
-.film h3{position:absolute;left:6.67%;top:50%;transform:translateY(-50%);font-size:clamp(36px,6.2vw,112px);line-height:1;font-weight:700;letter-spacing:-.05em}
+.film h3{position:absolute;left:6.67%;top:50%;transform:translateY(-50%);font-size:clamp(34px,5.6vw,104px);line-height:1.16;font-weight:700;letter-spacing:-.02em;word-spacing:.04em}
 .film .up{top:32%}
 .kippu .film{background:none}
 .kippu .film h3{top:33%;color:var(--ink)}
-.film .solo{display:none}
+.say span{display:block;opacity:.28;transition:opacity .35s}.say .on{opacity:1}
 .stop{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(10,12,24,.55);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
 .stop svg{width:16px;height:16px;fill:currentColor}
 .stop .go,.off .stop .hold{display:none}.off .stop .go{display:block}
@@ -50,9 +50,9 @@ footer{background:#07080e;color:#a9adc0;padding:clamp(64px,8vw,120px) var(--pad)
 footer a{color:#f5f6fc;padding-block:10px;margin-block:-10px}
 
 @media(max-width:700px){
-  .film{padding-top:56px}
+  .film{padding-top:80px}
   .film video{height:auto;aspect-ratio:var(--cut,4/5);object-position:var(--at,88%) 50%}
-  .film h3,.film .up,.film .solo{display:block;position:static;transform:none;padding:0 var(--pad) 28px;font-size:46px}
+  .film h3,.film .up{position:static;transform:none;padding:0 var(--pad) 40px;font-size:40px}
   .kippu .film h3{color:inherit}
   .kippu .film{--at:87%}
 }
@@ -75,9 +75,9 @@ footer a{color:#f5f6fc;padding-block:10px;margin-block:-10px}
 </section>
 <section class="swipe" id="swipe">
   <div class="head"><h2 class="name">Swipe</h2><p class="lead">The spending tracker that feels like paying.</p></div>
-  <div class="film" style="--at:93%"><h3 class="solo">Type it.<br>Tap it.<br>See it.</h3><video src="film/how.mp4" poster="film/how.jpg" aria-label="An amount is typed, the card is dragged to the reader, and the purchase shows in the log"></video></div>
-  <div class="film"><h3>20 designs.<br>All of them<br>alive.</h3><video src="film/wall.mp4" poster="film/wall.jpg" aria-label="A wall of twenty card designs sliding past"></video></div>
-  <div class="film" style="--at:88%;--cut:1"><h3>A card<br>with<br>feelings</h3><video src="film/face.mp4" poster="film/face.jpg" aria-label="Four cards with pixel faces: happy, winking, crying and cross"></video></div>
+  <div class="film" style="--at:93%"><h3 class="say"><span class="on">Type it.</span><span>Tap it.</span><span>See it.</span></h3><video src="film/how.mp4" poster="film/how.jpg" aria-label="An amount is typed, the card is dragged to the reader, and the purchase shows in the log"></video></div>
+  <div class="film"><h3>20 designs.<br>All alive.</h3><video src="film/wall.mp4" poster="film/wall.jpg" aria-label="A wall of twenty card designs sliding past"></video></div>
+  <div class="film" style="--at:92%;--cut:8/7"><h3>A card<br>with<br>feelings.</h3><video src="film/face.mp4" poster="film/face.jpg" aria-label="Four cards with pixel faces: happy, winking, crying and cross"></video></div>
   <div class="film" style="--at:95%"><h3 class="up">Press 8<br>eight times.</h3><video src="film/bit.mp4" poster="film/bit.jpg" aria-label="The 8 key is tapped eight times and the whole app turns 8-bit"></video></div>
 </section>
 </main>
@@ -125,6 +125,8 @@ footer a{color:#f5f6fc;padding-block:10px;margin-block:-10px}
     v.addEventListener('pause',()=>{if(v.held)v.parentNode.classList.add('off')});
     see.observe(v);
   });
+  // The words light up with what happens in the film
+  const say=$('.say'); say?.nextElementSibling.addEventListener('timeupdate',e=>{const t=e.target.currentTime,k=t<2.35||t>10.7?0:t<7.35?1:2;[...say.children].forEach((s,i)=>s.classList.toggle('on',i===k))});
 
 }
 </script>
