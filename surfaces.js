@@ -1,5 +1,5 @@
 // The table tops. Each is drawn once, 2400 x 1250 units, and used as a background.
-// name, swatch, base colour, colour of the big IQ, text colour when tidy, how to draw it, and what shows through it
+// name, swatch, base colour, text colour when tidy, how to draw it, and what shows through it
 const SURFACES = (() => {
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   function mat(c) {
@@ -68,9 +68,9 @@ const SURFACES = (() => {
   }
 
   return [
-    ['Yellow', '#ffc700', '#ffc700', '#0b0b0c', '#0b0b0c', null],
-    ['Cutting mat', 'repeating-linear-gradient(#ffffff44 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,#ffffff44 0 1px,transparent 1px 7px),#0d5c4d', '#0d5c4d', '#d6f0be', '#eefadf', mat],
-    ['Clear plastic', 'linear-gradient(135deg,#ffffffd9 0 22%,#ffffff40 23% 50%,#ffffffb3 51% 64%,#ffffff33 65%),linear-gradient(90deg,#4f9d8c 55%,#f28b4b 55% 72%,#c3ccd6 72%)', '#d5dde5', 'rgba(24,32,46,.88)', '#151c28', shine, haze],
-    ['Platform', 'linear-gradient(#8e9297 0 40%,#f2b705 40% 68%,#8e9297 68%)', '#8e9297', '#f4f4f0', '#0b0b0c', platform]
+    ['Yellow', '#ffc700', '#ffc700', '#0b0b0c', null],
+    ['Cutting mat', 'repeating-linear-gradient(#ffffff44 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,#ffffff44 0 1px,transparent 1px 7px),#0d5c4d', '#0d5c4d', '#eefadf', mat],
+    ['Clear plastic', 'linear-gradient(135deg,#ffffffd9 0 22%,#ffffff40 23% 50%,#ffffffb3 51% 64%,#ffffff33 65%),linear-gradient(90deg,#4f9d8c 55%,#f28b4b 55% 72%,#c3ccd6 72%)', '#d5dde5', '#151c28', shine, haze],
+    ['Platform', 'linear-gradient(#8e9297 0 40%,#f2b705 40% 68%,#8e9297 68%)', '#8e9297', '#0b0b0c', platform]
   ];
 })();

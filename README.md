@@ -3,6 +3,7 @@
 Plain pages, no build step. Open `index.html` to see it.
 
 - `index.html`, `table.css`, `table.js`: the table. What lies on it is the list `plan` at the top of `table.js`: kind, name, x, y, tilt.
+- `shiba.js`: the shiba on the name pass. What the back of the pass says is `BACK` in `table.js`, and in `passBack` in `bits.js` for 8-bit.
 - `surfaces.js`: the four table tops. `FIRST` in `table.js` says which one visitors see first.
 - `bits.js`: the 8-bit look (press 8 eight times on the keypad). Every piece is drawn on a small grid where one dot is always 3 table units. `img/8bit.png` holds the small pictures.
 - `work.html`: the pages of Kippu and Swipe. The table opens it with `#kippu` or `#swipe`.

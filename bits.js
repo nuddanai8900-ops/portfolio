@@ -2,7 +2,7 @@
 // One picture dot is always 3 table units, so all things share the same dot size.
 const BITS = (() => {
   const K = '#0d0b1e', W = '#ffffff', CREAM = '#e4dcc3', SAND = '#b9ae90', NAVY = '#15132e', SLATE = '#4c4a63';
-  const size = {ticket: [80, 108], card: [97, 61], phone: [87, 187], reader: [79, 117], pad: [108, 128], punch: [67, 95], coin: [28, 28], sticker: [39, 39], slip: [57, 63], bitp: [11, 11]};
+  const size = {ticket: [80, 108], card: [97, 61], phone: [87, 187], reader: [79, 117], pad: [108, 128], punch: [67, 95], coin: [28, 28], sticker: [39, 39], slip: [57, 63], bitp: [11, 11], pass: [96, 150]};
   const small = {}, big = {};
   ('A 010101111101101|B 110101110101110|C 011100100100011|D 110101101101110|E 111100110100111|F 111100110100100|G 011100101101011|H 101101111101101|I 11111|J 001001001101010|K 101101110101101|L 100100100100111|M 1000111011101011000110001|N 10011101101110011001|O 010101101101010|P 110101110100100|Q 010101101110011|R 110101110101101|S 011100010001110|T 111010010010010|U 101101101101111|V 101101101101010|W 1000110001101011101110001|X 101101010101101|Y 101101010010010|Z 111001010100111|' +
    '0 111101101101111|1 010110010010111|2 110001010100111|3 110001010001110|4 101101111001001|5 111100110001110|6 011100111101111|7 111001010010010|8 111101111101111|9 111101111001110|. 00001|, 0000000110|: 01010|- 000000111000000|\' 11000|? 110001010000010|! 11101|/ 001001010100100|* 0000111100|+ 000010111010000|° 1111000000|> 0010000010111110001000100').split('|').forEach(g => small[g[0]] = g.slice(2));
@@ -52,6 +52,64 @@ const BITS = (() => {
     const [top, dark, acc] = theme[n]; b.r(0, 0, 80, 108, top); for (let y = 0; y < 108; y += 4) for (let x = (y / 4 & 1) * 4; x < 80; x += 8) b.r(x, y + 1, 2, 1, dark).r(x - 1, y + 2, 1, 1, dark).r(x + 2, y + 2, 1, 1, dark);
     for (let x = 6; x < 74; x += 3) b.r(x, TEAR - 1, 2, 1, acc); const t = story[0].replace(/\.$/, '').toUpperCase(), n0 = (() => { let k = 1, row = ''; for (const q of t.split(' ')) { const m = row ? row + ' ' + q : q; if (row && Wide(m) > 74) { k++; row = q; } else row = m; } return k; })();
     b.rows(t, 40.5, Math.round(30 - n0 * 5), W, 74, 10, true); b.rows(story[1], 40, 70, acc, 72, 8);
+  }
+
+  // ---------- The name pass ----------
+  // Half a shiba, from its left ear to the middle of its nose. The other half is the same, mirrored
+  const DOG = `......DD..............
+.....DDDD.............
+.....DPPDD............
+....DDPPPDD...........
+....DPPPPPDD..........
+....DPPPPPPDDOOOOOOOOO
+....DPPPPPDOOOOOOOOOOO
+....DPPPPDOOOOOOOOOOOO
+....DPPPDOOOOOOOOOOOOO
+....DDPDOOOOOOOOOOOOOO
+....DDDOOOOOOOOOOOOOOO
+...DDDOOOOOOOOOOOOOOOO
+...DDOOOOOOCCCCOOOOOOO
+...DOOOOOOCCCCCCOOOOOO
+..DDOOOOOOCCCCCOOOOOOO
+..DOOOOOOOOCCOOOOOOOOO
+..DOOOOOOOOOOOOOOOOOOO
+..DOOOOCCCCCCCCCCOOOOO
+..DOOOCCCCKKKKCCCCOOOO
+..DOOCCCCKKKKKKCCCOOOO
+..DOCCCCCKKKKKKCCCCOOO
+..DOCCCCCKKKKKKCCCCOOO
+..DCCCCCCKKKKKKCCCCCOO
+..DCCCCCCKKKKKKCCCCCOO
+..DCCBBBBCKKKKCCCCCKKK
+...CCBBBBCCCCCCCCCKKKK
+...CCBBBBCCCCCCCCCKKKK
+...CCCCCCCCCCCCCCCCKKK
+....CCCCCCCCCCCCCCCCCK
+....CCCCCCCCCCCKCCCCCK
+.....CCCCCCCCCCKKCCCKK
+......CCCCCCCCCCKKKKTT
+........CCCCCCCCCCCCTT
+..........CCCCCCCCCCTT
+........RRRRCCCCCCCCCC
+......RRRRRRRRRRRRRRRR
+......RRRRRRRRRRRRRRRR
+.......SSRRRRRRRRRRSRR
+......DDDSSSSSSSSSSRRR
+.....DDDDDDCCCCCCCSRRR
+....DDDDDDDCCCCCCCSRRR
+....DDDDDDDCCCCCCCCSRR`.split('\n').map(r => r + [...r].reverse().join('')).join('/');
+  const holder = (b, f) => b.box(0, 0, 96, 150, '#8fa0b5', 3).box(1, 1, 94, 148, '#ffffff', 3).box(2, 2, 92, 146, '#dce6ef', 3).cut(38, 5, 20, 5).r(37, 4, 22, 1, '#8fa0b5').r(37, 10, 22, 1, '#8fa0b5').r(37, 4, 1, 7, '#8fa0b5').r(58, 4, 1, 7, '#8fa0b5').box(5, 16, 86, 129, f, 2);
+  const nine = (b, y) => ['#c7252b', '#e07b1f', '#3d8b37', '#15808a', '#2f6fb0', '#3f4bb5', '#c23a78', '#d6218f', '#22211f'].forEach((f, i) => b.r(5 + Math.round(i * 86 / 9), y, Math.round((i + 1) * 86 / 9) - Math.round(i * 86 / 9), 4, f));
+  function passFace(b) {
+    holder(b, '#fff8e8'); const disc = (x, y, R, f) => { for (let j = -R; j < R; j++) { const w = Math.round(Math.sqrt(R * R - (j + .5) ** 2)); const a = Math.max(5, x - w), z = Math.min(91, x + w); if (y + j > 15 && y + j < 80) b.r(a, y + j, z - a, 1, f); } };
+    b.box(5, 16, 86, 64, '#262d5c', 2).r(5, 76, 86, 4, '#262d5c'); disc(48, 50, 34, '#333d7c'); disc(48, 50, 27, '#ffe3b0'); for (const [x, y] of [[10, 24], [16, 40], [9, 55], [22, 19], [74, 20], [85, 30], [80, 43], [87, 60]]) b.r(x, y, 1, 1, '#ffe3b0');
+    b.r(5, 73, 86, 7, '#1b2147').r(5, 71, 22, 2, '#1b2147').r(66, 71, 25, 2, '#1b2147').r(8, 70, 12, 1, '#1b2147').r(74, 70, 14, 1, '#1b2147');
+    b.spr(DOG, 26, 38, {D: '#d67a30', O: '#eb9648', C: '#fff3e0', P: '#ffb9a0', K: '#2a1a18', B: '#ff9f8d', T: '#f0766a', R: '#e2413f', S: '#a01b22'});
+    for (const x of [36, 56]) b.r(x, 57, 2, 2, W).r(x + 3, 61, 1, 1, W); b.r(46, 63, 2, 1, '#7a6460'); // light in both eyes comes from the same side
+    nine(b, 80); b.T('IQ', 12, 90, '#101322', 0, 4, 4).t('Designer of', 12, 127, '#101322').t('Kippu and Swipe', 12, 135, '#101322');
+  }
+  function passBack(b) {
+    holder(b, '#101322'); nine(b, 141); b.T("Hi, I'm IQ.", 11, 28, W); b.rows2('Kippu turns a trip into tickets.', 11, 44, '#e9ecff', 74); b.rows2('Swipe makes tracking your spending feel like paying.', 11, 68, '#e9ecff', 74); b.rows2('If found, please return to the table.', 11, 112, '#8fa2ff', 74);
   }
 
   // ---------- Cards ----------
@@ -134,6 +192,7 @@ const BITS = (() => {
       const k = o.kind; if (k === 'ticket') { o.side ? ticketBack(b, o.name, s.story) : ticketFace(b, o.name); ticketShape(b); }
       if (k === 'card') card(b, o.name, o.side, s.words, s.mood); if (k === 'phone') phone(b, o.i); if (k === 'pad') pad(b, s); if (k === 'reader') reader(b, s); if (k === 'slip') slip(b, o.name); if (k === 'coin') coin(b, o.name); if (k === 'punch') b.pic(s.hit ? 'shut' : 'open', 0, 0);
       if (k === 'sticker') { b.pic('s-' + o.name, 0, 0); if (o.side) { b.c.save(); b.c.globalCompositeOperation = 'source-atop'; b.r(1, 0, 38, 39, '#f6efdf'); b.c.restore(); const t = s.word.toUpperCase().split(' '), y = 20 - t.length * 3.5; t.forEach((q, i) => b.r(20 - wide(q) / 2 - 2, y + i * 7 - 1, wide(q) + 4, 8, '#f6efdf').t(q, 20, Math.round(y + i * 7), K, .5)); } }
+      if (k === 'pass') o.side ? passBack(b) : passFace(b);
       if (k === 'bitp') b.c.drawImage(s.shape, 0, 0);
       return b;
     }

@@ -1,22 +1,23 @@
 {
   const $ = (s, r = document) => r.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const root = document.documentElement, table = $('#table'), world = $('#world'), ghost = $('#ghost'), W = 2400, H = 1250;
+  const root = document.documentElement, table = $('#table'), world = $('#world'), ghost = $('#ghost'), W = 2664, H = 1388, TOP = [2400, 1250]; // the size of the table, and of the pictures of its top
   let surface = 1, u = 1, cam = {x: 0, y: 0}, deep = H, tall = false, top = 100, bits = false, tidy = false, lifted = null;
   const deepEl = $('#deep'); let phone, pad, reader, punch, face, dot = 3; // dot: in 8-bit, how many screen dots one picture dot takes
   const things = [], FIRST = 1; // the table top visitors see first: its place in surfaces.js, counted from 0
 
   // ---------- What lies on the table: kind, name, x, y, tilt ----------
   const plan = [
-    ['sticker', 'torii', 1927, 1059, -9], ['sticker', 'shink', 2085, 1145, 7], ['sticker', 'sushi', 1434, 972, -10], ['sticker', 'onigiri', 509, 95, 10],
-    ['sticker', 'ferris', 748, 1133, 8], ['sticker', 'maple', 99, 1116, -14], ['sticker', 'kakigori', 591, 1133, 6], ['sticker', 'lantern', 1759, 1110, 8],
-    ['sticker', 'ramen', 1264, 979, -7], ['sticker', 'castle', 271, 1120, 6], ['sticker', 'sake', 1600, 1039, -6], ['sticker', 'dice', 432, 1125, 11],
-    ['card', 'titanium', 190, 523, 6], ['card', 'silk', 2198, 711, -7], ['card', 'glacier', 2181, 958, 5], ['card', 'chrome', 1336, 132, -6],
-    ['ticket', 'sumi', 1336, 701, 6], ['ticket', 'take', 964, 954, -5], ['ticket', 'sakura', 202, 837, -6], ['ticket', 'neon', 966, 215, 5],
-    ['card', 'underglow', 591, 927, -6], ['reader', '', 2191, 387, 4], ['ticket', 'momiji', 204, 201, -7], ['phone', '', 591, 485, -4],
-    ['pad', '', 1754, 492, -4], ['card', 'akai', 1760, 147, 6], ['card', 'face', 1339, 392, -4], ['card', 'prism', 1756, 839, 7],
-    ['punch', '', 984, 587, 12], ['coin', '5', 1324, 1117, 0], ['coin', '100', 670, 90, 14], ['coin', '50', 1994, 243, -10]
+    ['sticker', 'torii', 2148, 1194, -9], ['sticker', 'shink', 2308, 1250, 7], ['sticker', 'sushi', 1664, 1152, -10], ['sticker', 'onigiri', 569, 116, 10],
+    ['sticker', 'ferris', 817, 1241, 8], ['sticker', 'maple', 120, 1241, -14], ['sticker', 'kakigori', 659, 1246, 6], ['sticker', 'lantern', 1979, 1218, 8],
+    ['sticker', 'ramen', 1369, 1269, -7], ['sticker', 'castle', 313, 1236, 6], ['sticker', 'sake', 1821, 1160, -6], ['sticker', 'dice', 501, 1254, 11],
+    ['card', 'titanium', 209, 568, 6], ['card', 'silk', 2422, 777, -7], ['card', 'glacier', 2432, 1048, 5], ['card', 'chrome', 1672, 133, -6],
+    ['ticket', 'sumi', 1451, 1009, 6], ['ticket', 'take', 1061, 1053, -5], ['ticket', 'sakura', 226, 923, -6], ['ticket', 'neon', 1044, 218, 5],
+    ['card', 'underglow', 663, 1031, -6], ['reader', '', 2430, 429, 4], ['ticket', 'momiji', 218, 232, -7], ['phone', '', 554, 534, -4],
+    ['pad', '', 2040, 547, -4], ['card', 'akai', 2011, 162, 6], ['card', 'face', 1688, 382, -4], ['card', 'prism', 1959, 922, 7],
+    ['punch', '', 914, 556, 12], ['coin', '5', 1507, 1258, 0], ['coin', '100', 729, 102, 14], ['coin', '50', 2236, 261, -10],
+    ['pass', '', 1350, 463, 0]
   ];
-  const size = {ticket: [240, 323.5], card: [290, 183], phone: [262, 560], reader: [238, 352], pad: [324, 383], punch: [196, 280], coin: [84, 84], sticker: [118, 118], slip: [172, 190], bitp: [34, 34]};
+  const size = {ticket: [240, 323.5], card: [290, 183], phone: [262, 560], reader: [238, 352], pad: [324, 383], punch: [196, 280], coin: [84, 84], sticker: [118, 118], slip: [172, 190], bitp: [34, 34], pass: [288, 450]};
 
   // What is printed on the backs
   const story = {
@@ -84,6 +85,43 @@
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = `700 ${w * .1}px ${FONT}`; const y = lines(c, story[o.name][0], w / 2, h * .22, w * .8, w * .108);
     c.font = `500 ${w * .052}px ${FONT}`; lines(c, story[o.name][1], w / 2, h * .62, w * .76, w * .074); stamp(c, o.name, w / 2, h * .87, w * .13, 0); return a;
   }
+  // The name pass: a card in a see-through holder
+  const STRIPES = ['#c7252b', '#e07b1f', '#3d8b37', '#15808a', '#2f6fb0', '#3f4bb5', '#c23a78', '#d6218f', '#22211f'], BACK = ['Hi, I’m IQ.', 'Kippu turns a trip into tickets. Swipe makes tracking your spending feel like paying.', 'If found, please return to the table.'];
+  function passArt(rear) {
+    const a = sheet(1152, 1800), c = a.getContext('2d'), box = (x, y, w, h, q) => { c.beginPath(); c.roundRect(x, y, w, h, q); }; c.scale(4, 4); c.textBaseline = 'alphabetic';
+    c.save(); c.beginPath(); c.roundRect(1, 1, 286, 448, 28); c.roundRect(113, 15, 62, 16, 8); c.clip('evenodd'); c.fillStyle = 'rgba(240,245,250,.66)'; c.fillRect(0, 0, 288, 450); c.restore(); // the holder, with a real slot for the clip
+    c.lineWidth = 2.4; c.strokeStyle = '#fff'; box(2.2, 2.2, 283.6, 445.6, 27); c.stroke(); c.lineWidth = 1.4; c.strokeStyle = 'rgba(90,110,135,.45)'; box(113, 15, 62, 16, 8); c.stroke();
+    c.save(); box(15, 46, 258, 389, 14); c.clip(); c.fillStyle = rear ? '#101322' : '#fffdf7'; c.fillRect(0, 0, 288, 450);
+    STRIPES.forEach((f, i) => { c.fillStyle = f; c.fillRect(15 + i * 258 / 9, rear ? 425 : 237, 258 / 9 + .5, 10); });
+    if (rear) {
+      c.fillStyle = '#fff'; c.font = '700 40px ' + FONT; c.letterSpacing = '-.8px'; c.fillText(BACK[0], 34, 116); c.letterSpacing = '0px'; c.font = '500 21px ' + FONT; c.textAlign = 'left'; const y = lines(c, BACK[1], 34, 164, 222, 31);
+      c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '500 15px ' + FONT; lines(c, BACK[2], 34, 374, 200, 22);
+    } else {
+      shiba(c, 15, 46, 258, 191);
+      c.font = '700 122px ' + FONT; c.letterSpacing = '-5px'; c.fillStyle = '#101322'; c.fillText('IQ', 29, 356); c.letterSpacing = '0px'; c.font = '600 18px ' + FONT; c.fillText('Designer of', 36, 393); c.fillText('Kippu and Swipe', 36, 416);
+    }
+    c.restore(); const g = c.createLinearGradient(0, 0, 288, 450); [[0, .5], [.34, .1], [.343, 0], [.7, 0], [.703, .13], [.86, .02]].forEach(([p, v]) => g.addColorStop(p, `rgba(255,255,255,${v * (rear ? .35 : 1)})`)); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, 288, 450); return a;
+  }
+  // Its strap hangs from the top edge of the table and follows the pass wherever it goes
+  let pass, sway = 0, swing = 0, lastX = null, hang = null, until = 0, looping = false;
+  const strapEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); strapEl.id = 'strap'; strapEl.setAttribute('aria-hidden', 'true'); world.append(strapEl);
+  function strap() {
+    if (!pass) return; const o = pass, moving = performance.now() < until; let x = o.x, y = o.y, s = o.s, r = rad(o.r);
+    if (moving) { const m = new DOMMatrix(getComputedStyle(o.e).transform); s = Math.hypot(m.a, m.b); r = Math.atan2(m.b, m.a); [x, y] = bits ? [m.e / u + o.w * s / 2, m.f / u + o.h * s / 2] : [m.e / u + o.w / 2, m.f / u + o.h / 2]; } // halfway a move only the browser knows where it is
+    const goal = lifted === o ? x : tidy && o.slot ? o.slot[0] : o.home[0]; hang = hang === null || calm ? goal : hang + (goal - hang) * (moving ? .16 : 1); if (lastX !== null && !calm) swing += Math.max(-26, Math.min(26, x - lastX)) * .5; lastX = x;
+    const spot = (px, py) => { const [a, b] = spin((px - .5) * o.w * s, (py - .5) * o.h * s, r); return [x + a, y + b]; }, a = [hang, -Math.max(0, cam.y) / u - 70], b = spot(.5, .035), up = spin(0, -1, r), d = Math.max(40, Math.hypot(a[0] - b[0], a[1] - b[1]) * .45), n = v => (v * u).toFixed(2);
+    strapEl.style.zIndex = o.e.style.zIndex; const c1 = [b[0] + up[0] * d - sway * .5, b[1] + up[1] * d], c2 = [a[0] - sway, a[1] + d];
+    if (bits) { // the same line in dots: a square brush that only stands on whole dots
+      const q = 3 * u, w = Math.max(1, Math.round(s)), D = q * w, N = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) * u / D * 1.6) + 2, pts = []; for (let i = 0; i <= N; i++) { const t = i / N, k = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3], f = j => Math.round((k[0] * b[j] + k[1] * c1[j] + k[2] * c2[j] + k[3] * a[j]) * u / D) * D; pts.push([f(0), f(1)]); }
+      const run = z => pts.map(([X, Y]) => `M${X - z * D} ${Y - z * D}h${2 * z * D}v${2 * z * D}h${-2 * z * D}z`).join(''), [X, Y] = pts[0]; strapEl.innerHTML = `<g shape-rendering="crispEdges"><path fill="#0d0b1e" d="${run(8)}"/><path fill="#3a3f8f" d="${run(7)}"/><path fill="#8fa2ff" d="${pts.filter((_, i) => i % 9 === 6).map(([X, Y]) => `M${X - 2 * D} ${Y - 2 * D}h${4 * D}v${4 * D}h${-4 * D}z`).join('')}"/><path fill="#0d0b1e" d="M${X - 9 * D} ${Y - 14 * D}h${18 * D}v${10 * D}h${-18 * D}zM${X - 4 * D} ${Y - 5 * D}h${8 * D}v${9 * D}h${-8 * D}z"/><path fill="#c3cad6" d="M${X - 8 * D} ${Y - 13 * D}h${16 * D}v${8 * D}h${-16 * D}zM${X - 3 * D} ${Y - 5 * D}h${2 * D}v${8 * D}h${-2 * D}zM${X + D} ${Y - 5 * D}h${2 * D}v${8 * D}h${-2 * D}z"/><path fill="#fff" d="M${X - 8 * D} ${Y - 13 * D}h${16 * D}v${2 * D}h${-16 * D}z"/></g>`; return;
+    }
+    if (!strapEl.querySelector('textPath')) strapEl.innerHTML = '<defs><linearGradient id="steel"><stop offset="0" stop-color="#8d96a3"/><stop offset=".3" stop-color="#f7f9fb"/><stop offset=".55" stop-color="#aab3bf"/><stop offset=".8" stop-color="#eef1f5"/><stop offset="1" stop-color="#7d8794"/></linearGradient></defs><path id="lace" stroke="#0c0f1d"/><use href="#lace" class="in"/><text dy=".34em"><textPath href="#lace">' + '<tspan dx=".9em" fill="#fff">Kippu</tspan><tspan dx=".9em" fill="#8fa2ff">Swipe</tspan>'.repeat(24) + '</textPath></text><g class="clip"><rect x="-13" y="-24" width="26" height="37" rx="12" fill="none" stroke="url(#steel)" stroke-width="7.5"/><rect x="-29" y="-46" width="58" height="28" rx="5" fill="url(#steel)"/></g>';
+    const lace = strapEl.querySelector('#lace'), z = s * u; lace.setAttribute('d', `M${n(b[0])} ${n(b[1])}C${n(c1[0])} ${n(c1[1])} ${n(c2[0])} ${n(c2[1])} ${n(a[0])} ${n(a[1])}`); strapEl.style.setProperty('--w', 50 * z + 'px'); strapEl.querySelector('textPath').setAttribute('startOffset', 44 * z); strapEl.querySelector('.clip').setAttribute('transform', `translate(${n(b[0])} ${n(b[1])}) rotate(${r * 180 / Math.PI}) scale(${z})`);
+  }
+  function follow(ms = 0) { // keeps drawing while the pass glides or the strap still sways
+    until = Math.max(until, performance.now() + ms); if (looping) return; looping = true;
+    const step = () => { swing = (swing - sway * .06) * .9; sway += swing; strap(); if (performance.now() < until || Math.abs(sway) + Math.abs(swing) > .4) return requestAnimationFrame(step); sway = swing = 0; looping = false; strap(); }; requestAnimationFrame(step);
+  }
   function stickerRear(o) {
     const w = o.art.width, h = o.art.height, a = sheet(w, h), c = a.getContext('2d'); c.translate(w, 0); c.scale(-1, 1); c.drawImage(o.art, 0, 0); c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#f3efe6'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; if (o.name === 'torii') c.fillRect(w * .22, h * .2, w * .56, h * .7); c.fillStyle = '#15172e'; c.textAlign = 'center'; const [j, e] = word[o.name], m = h * (o.name === 'dice' ? .42 : .56);
@@ -97,14 +135,14 @@
     if (kind !== 'bitp') { e.tabIndex = 0; e.setAttribute('role', 'button'); e.setAttribute('aria-label', label[kind]?.(name) || kind); e.addEventListener('keydown', k => { if (k.target === e && (k.key === 'Enter' || k.key === ' ')) { k.preventDefault(); tap(o); } }); }
     return o;
   }
-  const label = {ticket: n => 'Ticket: ' + story[n][0], card: n => metal[n][0] + ' card', sticker: n => word[n][1] + ' sticker', phone: () => 'Phone with Kippu', reader: () => 'Card reader', pad: () => 'Keypad', punch: () => 'Hole punch', coin: n => n + ' yen coin', slip: () => 'Receipt'};
+  const label = {ticket: n => 'Ticket: ' + story[n][0], card: n => metal[n][0] + ' card', sticker: n => word[n][1] + ' sticker', phone: () => 'Phone with Kippu', reader: () => 'Card reader', pad: () => 'Keypad', punch: () => 'Hole punch', coin: n => n + ' yen coin', slip: () => 'Receipt', pass: () => 'Name pass: IQ, designer of Kippu and Swipe'};
   // In 8-bit nothing is tilted and everything lands on whole dots, so no dot is ever cut in two
   const snap = (v, o) => { const k = o.held ? 1 / devicePixelRatio : 3 * u; return Math.round(v * u / k) * k; };
   const at = o => bits ? `translate(${snap(o.x - o.w * o.s / 2, o)}px,${snap(o.y - o.h * o.s / 2, o)}px) scale(${o.s})` : `translate(${(o.x - o.w / 2) * u}px,${(o.y - o.h / 2) * u}px) rotate(${o.r}deg) scale(${o.s})`;
-  function move(o) { o.e.style.transform = at(o); if (o === reader) things.forEach(s => s.on && ride(s)); }
+  function move(o) { o.e.style.transform = at(o); if (o === pass) follow(); if (o === reader) things.forEach(s => s.on && ride(s)); }
   function fitOne(o) { o.e.style.width = o.w * u + 'px'; o.e.style.height = o.h * u + 'px'; move(o); }
   function glide(o, x, y, r, s, ms = 480, ease = 'cubic-bezier(.2,.8,.2,1)') {
-    if (bits) { r = 0; ease = 'steps(9)'; } Object.assign(o, {x, y, r, s, vx: 0, vy: 0, vr: 0}); clearTimeout(o.gl); if (!calm) o.e.style.transition = `transform ${ms}ms ${ease}`; move(o); o.gl = setTimeout(() => o.e.style.transition = '', ms + 20); return new Promise(r => setTimeout(r, calm ? 0 : ms));
+    if (bits) { r = 0; ease = 'steps(9)'; } Object.assign(o, {x, y, r, s, vx: 0, vy: 0, vr: 0}); clearTimeout(o.gl); if (!calm) o.e.style.transition = `transform ${ms}ms ${ease}`; move(o); if (o === pass) follow(calm ? 0 : ms + 60); o.gl = setTimeout(() => o.e.style.transition = '', ms + 20); return new Promise(r => setTimeout(r, calm ? 0 : ms));
   }
   const canvas = o => o.e.append(o.cv = document.createElement('canvas'));
   const font = document.fonts.load('600 36px "Instrument Sans"').catch(() => {});
@@ -138,6 +176,7 @@
       const arm = (side, dark) => `<g class="${side}"><g${side === 'l' ? ' transform="matrix(-1 0 0 1 220 0)"' : ''}><path d="M112 122C140 150 164 186 158 262" fill="none" stroke="${dark ? '#8b919d' : '#b4bac6'}" stroke-width="25" stroke-linecap="round"/><path d="M150 176c10 26 11 54 8 86" fill="none" stroke="${dark ? '#a3141a' : '#d8232a'}" stroke-width="35" stroke-linecap="round"/><path d="M158 184c7 22 8 44 6 66" fill="none" stroke="#ff7d7d" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M112 14h16a22 22 0 0 1 22 22v30q0 30-24 52l-18 12z" fill="${dark ? '#9ba1ad' : '#c9ced8'}"/><path d="M144 38v26q0 24-18 42" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></g></g>`;
       o.e.innerHTML = `<svg viewBox="0 0 220 314"><path d="M84 190q26-26 52 0" fill="none" stroke="#6d7480" stroke-width="6"/>${arm('l', true)}${arm('r')}<circle cx="110" cy="122" r="21" fill="#e6e9ef"/><circle cx="110" cy="122" r="21" fill="none" stroke="#7d8492" stroke-width="4"/><path d="M99 122h22" stroke="#7d8492" stroke-width="5" stroke-linecap="round"/><path d="M62 262q-14 14-30 6" fill="none" stroke="#5a3d22" stroke-width="3"/><g transform="rotate(-16 14 290)"><path d="M-62 262H22l16 16v14l-16 16H-62z" fill="#fff6df"/><circle cx="25" cy="285" r="5" fill="#5a3d22"/><text x="-53" y="281" font-family="Instrument Sans,Arial" font-size="17" font-weight="700" fill="#0b0b0c">Ticket</text><text x="-53" y="300" font-family="Instrument Sans,Arial" font-size="17" font-weight="700" fill="#0b0b0c">punch</text></g></svg>`;
     },
+    pass(o) { pass = o; canvas(o); font.then(() => Promise.all(['700', '500'].map(w => document.fonts.load(w + ' 36px "Instrument Sans"').catch(() => {})))).then(() => { o.art = passArt(); o.rear = passArt(true); paint(o); }); },
     slip(o) { o.e.innerHTML = paperText(o.name); },
     bitp(o) { canvas(o); o.art = sheet(80, 80); const c = o.art.getContext('2d'); c.fillStyle = paper[o.name]; stamp(c, o.name, 40, 40, 76, 0); paint(o); }
   };
@@ -145,14 +184,14 @@
   // ---------- Pick a thing up and look at it ----------
   function lift(o) {
     if (lifted || o.busy) return; lifted = o; o.on = false; o.from = tidy ? o.slot : [o.x, o.y, o.r, 1]; o.oldZ = o.e.style.zIndex; o.e.style.zIndex = 900001; world.classList.add('held'); $('#bar').hidden = $('#tops').hidden = true; $('#hand').hidden = false;
-    $('#turn').hidden = !(o.kind === 'phone' || o.kind === 'card' || o.kind === 'ticket' || o.kind === 'sticker'); $('#turn').textContent = o === phone ? 'Next screen' : 'Turn over';
+    $('#turn').hidden = !(o.kind === 'phone' || o.kind === 'card' || o.kind === 'ticket' || o.kind === 'sticker' || o === pass); $('#see').hidden = o === pass; $('#turn').textContent = o === phone ? 'Next screen' : 'Turn over';
     const app = ['card', 'slip'].includes(o.kind) ? 'swipe' : 'kippu'; $('#see').textContent = app === 'kippu' ? 'See Kippu' : 'See Swipe'; $('#see').dataset.see = app;
-    const vw = innerWidth / u, vh = (innerHeight - 90) / u, max = {sticker: 380, slip: 420, card: 720}[o.kind] || 1e4, fits = Math.min(.86 * vw / o.w, .9 * vh / o.h, max / u / Math.max(o.w, o.h)), s = bits ? Math.max(1, Math.floor(fits * dot)) / dot : fits;
-    glide(o, -cam.x / u + innerWidth / u / 2, -cam.y / u + vh / 2 + 4 / u, 0, s, 520);
-    if (o === phone) { screen(o.i, true); done('phone'); } if (o === face) mood('happy');
+    const vw = innerWidth / u, vh = (innerHeight - 90) / u, max = {sticker: 380, slip: 420, card: 720}[o.kind] || 1e4, fits = Math.min(.86 * vw / o.w, .9 * vh / o.h, max / u / Math.max(o.w, o.h)) * (o === pass ? .88 : 1), s = bits ? Math.max(1, Math.floor(fits * dot)) / dot : fits;
+    glide(o, -cam.x / u + innerWidth / u / 2, -cam.y / u + vh / 2 + (o === pass ? vh * .05 : 4 / u), 0, s, 520);
+    if (o === phone) { screen(o.i, true); done('phone'); } if (o === pass) done('pass'); if (o === face) mood('happy');
   }
   function letGo(o) { lifted = null; world.classList.remove('held'); $('#bar').hidden = $('#tops').hidden = false; $('#hand').hidden = true; if (o === phone) { o.v.pause(); o.v.classList.remove('on'); } if (o === face) mood(''); }
-  function putBack() { const o = lifted; if (!o) return; letGo(o); const [x, y, r, s] = o.from; o.busy = true; glide(o, x, y, r, s, 420).then(() => { o.busy = false; o.e.style.zIndex = o.oldZ; }); }
+  function putBack() { const o = lifted; if (!o) return; letGo(o); if (o === pass && o.side) { o.side = 0; paint(o); } const [x, y, r, s] = o.from; o.busy = true; glide(o, x, y, r, s, 420).then(() => { o.busy = false; o.e.style.zIndex = o.oldZ; if (o === pass) strap(); }); }
   function turn(o) {
     if (o === phone) return screen((o.i + 1) % clips.length, true);
     if (o.turning || !(o.rear || o.kind === 'ticket')) return; if (o.kind === 'ticket' && !o.side) o.rear = ticketRear(o);
@@ -213,7 +252,7 @@
   }
 
   // ---------- Stickers stick ----------
-  const sticky = ['ticket', 'card', 'phone', 'pad', 'reader', 'slip'];
+  const sticky = ['ticket', 'card', 'phone', 'pad', 'reader', 'slip', 'pass'];
   function stick(o, h) { // from now on it belongs to that thing: it moves, turns over and gets picked up with it
     const [x, y] = spin((o.x - h.x) / h.s, (o.y - h.y) / h.s, -rad(h.r)); Object.assign(o, {host: h, on2: h.side, x: x + h.w / 2, y: y + h.h / 2, r: o.r - h.r, s: 1, vx: 0, vy: 0, vr: 0}); h.e.append(o.e); o.e.style.zIndex = 5; move(o); done('stick');
     if (!calm) o.e.animate([{scale: 1.22}, {scale: .96}, {scale: 1}], {duration: 200, easing: bits ? 'steps(3)' : 'ease-out'}); if (tidy) settle();
@@ -304,17 +343,17 @@
 
   // ---------- Tidy up: a place for everything, nothing on top of anything ----------
   function slots() {
-    if (bits) return bitSlots(); const V = innerWidth / u, x0 = tall ? 0 : -cam.x / u, y0 = tall ? 0 : -cam.y / u, pick = k => things.filter(o => o.kind === k), put = (o, x, y, s) => o.slot = [x, y, 0, s];
+    if (bits) return bitSlots(); const Z = 1.11, U = u * Z, V = innerWidth / U, x0 = tall ? 0 : -cam.x / U, y0 = tall ? 0 : -cam.y / U, pick = k => things.filter(o => o.kind === k), put = (o, x, y, s) => o.slot = [x * Z, y * Z, 0, s * Z]; // everything may be a little larger than when it lies about
     const grid = (list, x, y, w, cols, gap, h) => { if (!list.length) return y; const cw = (w - gap * (cols - 1)) / cols, s = cw / list[0].w, rh = (h || list[0].h * s) + gap; list.forEach((o, i) => put(o, x + (i % cols) * (cw + gap) + cw / 2, y + Math.floor(i / cols) * rh + (rh - gap) / 2, Math.min(s, (rh - gap) / o.h))); return y + Math.ceil(list.length / cols) * rh; };
-    const name = (id, x, y) => $(id).style.transform = `translate(${x * u}px,${y * u}px)`, five = pick('ticket'), cards = pick('card'), stick = pick('sticker').filter(o => !o.host), coins = pick('coin'), slips = pick('slip').filter(s => !s.on), dots = pick('bitp');
+    const name = (id, x, y) => $(id).style.transform = `translate(${x * U}px,${y * U}px)`, five = pick('ticket'), cards = pick('card'), stick = pick('sticker').filter(o => !o.host), coins = pick('coin'), slips = pick('slip').filter(s => !s.on), dots = pick('bitp');
     if (tall) {
-      const m = 34, w = V - m * 2, col = V > 900 ? 5 : 3; let y = 74 / u; name('#kippu', m - 8, y); y = grid(five, m, y + 250, w, col, 28) + 34;
+      const m = 34, w = V - m * 2, col = V > 900 ? 5 : 3; let y = 74 / U; name('#kippu', m - 8, y); const go = $('#kippu button'), free = V - m - (m - 8 + (go.offsetLeft + go.offsetWidth) / U), hs = Math.min(.42, (free - 34) / pass.w); put(pass, V - m - pass.w * hs / 2, y + 14 + pass.h * hs / 2, hs); y = grid(five, m, y + 250, w, col, 28) + 34;
       const ph = Math.min(1.05, w * .46 / phone.w); put(phone, m + phone.w * ph / 2, y + phone.h * ph / 2, ph); const rx = m + phone.w * ph + 44, rw = w - phone.w * ph - 44; const sc = [3, 4, 6].find(n => 12 / n * rw / n < phone.h * ph * .64) || 6; grid(stick, rx, y, rw, sc, 24, rw / sc - 24); const ry = y + 12 / sc * (rw / sc) + 6, left = phone.h * ph - (ry - y) - 10, ps = Math.min(.8, left / punch.h);
       put(punch, rx + rw * .4, ry + punch.h * ps / 2, ps); coins.forEach((o, i) => put(o, rx + rw - 30, ry + 32 + i * 86, .7)); dots.forEach((o, i) => put(o, rx + 14 + (i % 6) * 34, y + phone.h * ph + 34 + Math.floor(i / 6) * 34, .8));
       y += phone.h * ph + 110; name('#swipe', m - 8, y); y = grid(cards, m, y + 250, w, V > 900 ? 4 : 2, 28) + 200; const rs = Math.min(1, (w - 44) / (reader.w + pad.w)); put(reader, m + reader.w * rs / 2, y + reader.h * rs / 2, rs); put(pad, V - m - pad.w * rs / 2, y + pad.h * rs / 2 - 40, rs);
-      y += pad.h * rs; slips.forEach((o, i) => put(o, m + 80 + i * (w - 160) / 3, y + 80, .85)); y += slips.length ? 190 : 0; deep = y + 110 / u;
+      y += pad.h * rs; slips.forEach((o, i) => put(o, m + 80 + i * (w - 160) / 3, y + 80, .85)); y += slips.length ? 190 : 0; deep = (y + 110 / U) * Z;
     } else {
-      const B = innerHeight / u - 92 / u, m = Math.max(40, V * .025), wide = V - m * 2, K = wide * .525, S = wide - K - 90, sx = x0 + m + K + 90, t = y0 + 50; name('#kippu', x0 + m - 8, t); name('#swipe', sx - 8, t);
+      const B = innerHeight / U - 92 / U, m = Math.max(40, V * .025), wide = V - m * 2, K = wide * .525, S = wide - K - 90, sx = x0 + m + K + 90, t = y0 + 50; name('#kippu', x0 + m - 8, t); name('#swipe', sx - 8, t); put(pass, x0 + V / 2, y0 + 52 + pass.h * .24, .48); // your name hangs between the two
       const r1 = t + 245, a = grid(five, x0 + m, r1, K, 5, 28), r2 = a + 26, h2 = y0 + B - r2, ps = h2 / phone.h; put(phone, x0 + m + phone.w * ps / 2, r2 + h2 / 2, ps);
       const bx = x0 + m + phone.w * ps + 48, us = Math.min(.92, (h2 - 124) / punch.h); put(punch, bx + 112 * us + 14, r2 + punch.h * us / 2, us); coins.forEach((o, i) => put(o, bx + 40 + i * 92, y0 + B - 42, .85)); dots.forEach((o, i) => put(o, bx + 16 + (i % 7) * 34, y0 + B - 104 + Math.floor(i / 7) * 30 - (dots.length > 7 ? 14 : 0), .8));
       const gx = bx + 300, gw = x0 + m + K - gx, gh = (h2 - 52) / 3; grid(stick, gx, r2, gw, 4, 26, gh);
@@ -325,7 +364,7 @@
   }
   // The same in 8-bit, counted in dots. Every thing gets the same dot size; the largest one that fits
   function bitPlan() {
-    const d = devicePixelRatio, least = Math.ceil(1.6 * d); for (let q = Math.floor(6 * d); q >= least; q--) { const V = innerWidth * d / q, B = (innerHeight - 80) * d / q; if (B >= 404 && V >= 826) return {q, V, B}; }
+    const d = devicePixelRatio, least = Math.ceil(1.5 * d); for (let q = Math.floor(6 * d); q >= least; q--) { const V = innerWidth * d / q, B = (innerHeight - 80) * d / q; if (B >= 404 && V >= 908) return {q, V, B}; }
     const q = Math.max(1, Math.min(Math.floor(innerWidth * d / 226), Math.round(2.2 * d))); return {q, V: innerWidth * d / q, stack: true};
   }
   function bitSlots() {
@@ -334,11 +373,11 @@
     const five = pick('ticket'), cards = pick('card'), stick = pick('sticker').filter(o => !o.host), coins = pick('coin'), slips = pick('slip').filter(s => !s.on), dots = pick('bitp'); world.style.setProperty('--n', q / devicePixelRatio + 'px'); world.style.setProperty('--m', Math.min(q, Math.floor((innerWidth - 24) * devicePixelRatio / 272)) / devicePixelRatio + 'px');
     const flow = (list, x, y, w, gap) => { let X = x, h = 0; for (const o of list) { const [a, b] = D(o); if (X > x && X + a > x + w) { X = x; y += h + gap; h = 0; } put(o, X, y); X += a + gap; h = Math.max(h, b); } return y + h; };
     if (stack) {
-      const m = Math.max(8, Math.floor((V - Math.min(V - 16, 620)) / 2)), w = V - m * 2, big = w > 330; let y = Math.ceil((innerWidth > 900 ? 40 : 90) * devicePixelRatio / q); name('#kippu', m, y); y = flow(five, m, y + 54, w, 10) + 18; put(phone, m, y); const x = m + 100;
+      const m = Math.max(8, Math.floor((V - Math.min(V - 16, 620)) / 2)), w = V - m * 2, big = w > 330; let y = Math.ceil((innerWidth > 900 ? 40 : 90) * devicePixelRatio / q); if (w > 560) put(pass, m + w - 96, y + 6); else { put(pass, (V - 96) / 2, y + 12); y += 190; } name('#kippu', m, y); y = Math.max(flow(five, m, y + 54, w > 560 ? w - 116 : w, 10), w > 560 ? y + 156 : 0) + 18; put(phone, m, y); const x = m + 100;
       put(punch, x, y); coins.forEach((o, i) => put(o, x + 80, y + 2 + i * 40)); dots.forEach((o, i) => put(o, x + (i % 6) * 18, y + 126 + Math.floor(i / 6) * 18)); y = big ? Math.max(y + 187, flow(stick, x + 132, y, w - 232, 14)) : flow(stick, m, y + 205, w, 14);
       y += 40; name('#swipe', m, y); y = flow(cards, m, y + 54, w, 10) + 76; put(pad, m, y); put(reader, m + 108 + (big ? 24 : 12), y); if (big) slips.forEach((o, i) => put(o, m + 236 + i * 72, y)); y += 128; if (!big && slips.length) { slips.forEach((o, i) => put(o, m + i * 70, y + 14)); y += 77; } deep = (y + 20) * k + 90 / u;
     } else {
-      const K = 440, S = 311, free = V - K - S, x = Math.floor(Math.max(18, (free - 60) / 2)), X = V - x - S, t = Math.floor(Math.min(20, 8 + (B - 404) / 3)), a = t + 50, foot = Math.floor(B - 5), low = foot - 187; name('#kippu', x, t); name('#swipe', X, t);
+      const K = 440, S = 311, free = V - K - S, x = Math.floor(Math.max(18, (free - 132) / 2)), X = V - x - S, t = Math.floor(Math.min(20, 8 + (B - 404) / 3)), a = t + 50, foot = Math.floor(B - 5), low = foot - 187; name('#kippu', x, t); name('#swipe', X, t); put(pass, (x + K + X - 10 - 96) / 2, 24);
       five.forEach((o, i) => put(o, x + i * 90, a)); put(phone, x, low); put(punch, x + 112, low); coins.forEach((o, i) => put(o, x + 102 + i * 38, low + 159)); dots.forEach((o, i) => put(o, x + 102 + (i % 6) * 18, low + 106 + Math.floor(i / 6) * 18)); stick.forEach((o, i) => put(o, x + 236 + (i % 4) * 55, low + Math.floor(i / 4) * 66));
       cards.forEach((o, i) => put(o, X + (i % 3) * 107, a + Math.floor(i / 3) * 71)); put(pad, X, foot - 128); put(reader, X + 232, foot - 117); slips.forEach((o, i) => put(o, X + 142, foot - 128 + i * 26)); deep = H;
     }
@@ -348,10 +387,10 @@
   function sort() {
     tidy = !tidy; shape(); table.classList.toggle('tidy', tidy); $('#sort').textContent = tidy ? 'Mess it up' : 'Tidy up';
     if (tidy) { things.forEach(o => { if (!o.host) o.mess = [o.x, o.y, bits ? o.tilt || 0 : o.r, 1]; }); if (!tall) { cam.x = clampX((innerWidth - W * u) / 2); cam.y = 0; } else { cam.x = cam.y = 0; } ground(); see(); slots(); }
-    else { world.style.setProperty('--h', H); deep = H; cam.x = clampX(innerWidth < 700 ? innerWidth / 2 - 1760 * u : cam.x); cam.y = homeY(); cam.y = clampY(cam.y); ground(); see(); }
+    else { world.style.setProperty('--h', H); deep = H; cam.x = clampX(innerWidth < 700 ? innerWidth / 2 - pass.home[0] * u : cam.x); cam.y = homeY(); cam.y = clampY(cam.y); ground(); see(); }
     things.forEach((o, i) => {
       if (o.on || o.busy || o.host) return; // paper made while it was tidy has no old place, so it lands near where it came from
-      const near = o.kind === 'slip' ? [2030 + i % 3 * 50, 420 + i % 4 * 40, i % 5 * 8 - 16, 1] : o.kind === 'bitp' ? [820 + i * 71 % 300, 740 + i * 37 % 60, i * 50, 1] : o.home;
+      const near = o.kind === 'slip' ? [2255 + i % 3 * 55, 466 + i % 4 * 44, i % 5 * 8 - 16, 1] : o.kind === 'bitp' ? [880 + i * 71 % 300, 800 + i * 37 % 60, i * 50, 1] : o.home;
       glide(o, ...(tidy ? o.slot : o.mess || near), 800);
     });
   }
@@ -378,11 +417,11 @@
   }
 
   // ---------- Hints ----------
-  const hints = [['pay', 'Pay with a card'], ['punch', 'Punch a ticket'], ['stick', 'Stick a sticker'], ['phone', 'Pick up the phone'], ['eight', 'Press 8 eight times']], did = new Set();
+  const hints = [['pass', 'Who is IQ?'], ['pay', 'Pay with a card'], ['punch', 'Punch a ticket'], ['stick', 'Stick a sticker'], ['phone', 'Pick up the phone'], ['eight', 'Press 8 eight times']], did = new Set();
   function done(k) { did.add(k); hint(); }
   function hint() { const h = bits ? ['', 'Back to normal'] : hints.find(h => !did.has(h[0])); $('#hint').hidden = !h; if (h) $('#hint').textContent = h[1]; }
   $('#hint').addEventListener('click', async () => { // take me there and show me
-    if (bits) return setBits(false); const h = hints.find(h => !did.has(h[0])); if (!h) return; if (h[0] === 'stick') return showStick(); const o = {pay: reader, punch, phone, eight: pad}[h[0]]; await pan(innerWidth / 2 - o.x * u, innerHeight / 2 - o.y * u);
+    if (bits) return setBits(false); const h = hints.find(h => !did.has(h[0])); if (!h) return; if (h[0] === 'stick') return showStick(); const o = {pass, pay: reader, punch, phone, eight: pad}[h[0]]; await pan(innerWidth / 2 - o.x * u, innerHeight / 2 - o.y * u);
     if (o === pad) o.e.animate([{}, {transform: at(o) + ' scale(1.07)'}, {}], {duration: calm ? 1 : 500}); else tap(o);
   });
 
@@ -392,11 +431,11 @@
   }
 
   // ---------- Look around: drag the table itself ----------
-  // The pieces lie between y 22 and 1205. They stay clear of the buttons below and, on narrow screens, of the row above.
+  // The pieces lie between y 24 and 1340. They stay clear of the buttons below and, on narrow screens, of the row above.
   const room = () => { const up = innerWidth > 900 ? 16 : 84; return [up, innerHeight - up - 84]; };
-  const homeY = () => { const [up, high] = room(); return up - 22 * u + (high - 1183 * u) / 2; };
-  const messY = y => { const [up, high] = room(), a = up - 22 * u, b = up + high - 1205 * u; return b >= a - 1 ? homeY() : Math.min(a, Math.max(b, y)); };
-  const ground = () => { const g = Math.max(innerWidth / W, innerHeight / H, u), y = tidy ? 0 : homeY(), st = world.style; st.setProperty('--g', g + 'px'); st.setProperty('--gx', (u - g) * W / 2 + 'px'); st.setProperty('--gy', Math.min(0, (innerHeight - H * g) / 2) - Math.max(0, y) + 'px'); };
+  const homeY = () => { const [up, high] = room(); return up - 24 * u + (high - 1316 * u) / 2; };
+  const messY = y => { const [up, high] = room(), a = up - 24 * u, b = up + high - 1340 * u; return b >= a - 1 ? homeY() : Math.min(a, Math.max(b, y)); };
+  const ground = () => { const g = Math.max(innerWidth / TOP[0], innerHeight / TOP[1], W * u / TOP[0]), y = tidy ? 0 : homeY(), st = world.style; st.setProperty('--g', g + 'px'); st.setProperty('--gx', (W * u - TOP[0] * g) / 2 + 'px'); st.setProperty('--gy', Math.min(0, (innerHeight - TOP[1] * g) / 2) - Math.max(0, y) + 'px'); };
   const clampX = x => W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => !tidy ? messY(y) : Math.min(0, Math.max(innerHeight - Math.max(deep, innerHeight / u) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, Math.round(cam.y * d) / d] : [cam.x, cam.y]; world.style.transform = `translate(${x}px,${y}px)`; if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
   function pan(x, y) { x = limX(x); y = clampY(y); return new Promise(r => { const step = () => { cam.x += (x - cam.x) * (calm ? 1 : .16); cam.y += (y - cam.y) * (calm ? 1 : .16); see(); if (Math.abs(cam.x - x) + Math.abs(cam.y - y) > .6) requestAnimationFrame(step); else r(); }; step(); }); }
   let flick = 0;
@@ -408,16 +447,16 @@
   });
   table.addEventListener('wheel', e => { if (lifted) return; flick++; cam.x = limX(cam.x - e.deltaX); cam.y = clampY(cam.y - e.deltaY); see(); }, {passive: true});
   function fit() {
-    const mid = cam.set ? (innerWidth / 2 - cam.x) / u : innerWidth < 700 ? 1760 : W / 2; if (lifted) { const o = lifted; letGo(o); [o.x, o.y, o.r, o.s] = o.from; o.e.style.zIndex = o.oldZ; }
-    u = Math.min(Math.max(innerWidth / W, innerHeight / H), room()[1] / 1183); if (bits) { const d = devicePixelRatio, k = 3 * u * d; dot = Math.max(Math.floor(k) >= k * .84 ? Math.floor(k) : Math.round(k), Math.ceil(1.6 * d)); u = dot / 3 / d; } world.style.setProperty('--u', u + 'px'); shape(); cam.x = limX(innerWidth / 2 - mid * u); cam.y = clampY(tidy && tall ? cam.y : tidy ? 0 : homeY()); cam.set = true; ground();
+    const mid = cam.set ? (innerWidth / 2 - cam.x) / u : innerWidth < 700 ? 1350 : W / 2; if (lifted) { const o = lifted; letGo(o); [o.x, o.y, o.r, o.s] = o.from; o.e.style.zIndex = o.oldZ; }
+    u = Math.min(Math.max(innerWidth / W, innerHeight / H), room()[1] / 1316); if (bits) { const d = devicePixelRatio, k = 3 * u * d; dot = Math.max(Math.floor(k) >= k * .84 ? Math.floor(k) : Math.round(k), Math.ceil(1.3 * d)); u = dot / 3 / d; } world.style.setProperty('--u', u + 'px'); shape(); cam.x = limX(innerWidth / 2 - mid * u); cam.y = clampY(tidy && tall ? cam.y : tidy ? 0 : homeY()); cam.set = true; ground();
     if (tidy) { slots(); things.forEach(o => { if (!o.on && !o.host && !o.busy) [o.x, o.y, o.r, o.s] = o.slot; }); } see(); things.forEach(fitOne);
   }
 
   // ---------- Table tops ----------
   const drawn = {};
   function lay(i) {
-    surface = i; const [, , base, iq, ink, draw, under] = SURFACES[i], st = world.style; st.setProperty('--mat', i ? base : clips[phone ? phone.i : 0][1]); st.setProperty('--iq', iq); table.style.setProperty('--ink', ink); table.style.setProperty('--mat', base);
-    const sharp = innerWidth > 900 ? Math.min(2, Math.max(1, Math.max(innerWidth / W, innerHeight / H) * devicePixelRatio)) : 1; // drawn finer for a 4K screen
+    surface = i; const [, , base, ink, draw, under] = SURFACES[i], st = world.style; st.setProperty('--mat', i ? base : clips[phone ? phone.i : 0][1]); table.style.setProperty('--ink', ink); table.style.setProperty('--mat', base);
+    const [W, H] = TOP, sharp = innerWidth > 900 ? Math.min(2, Math.max(1, Math.max(innerWidth / W, innerHeight / H) * devicePixelRatio)) : 1; // drawn finer for a 4K screen
     const print = (draw, type, k = 1) => { const c = sheet(W * k, H * k), g = c.getContext('2d'); g.scale(k, k); draw(g); return new Promise(r => c.toBlob(b => r(`url(${URL.createObjectURL(b)})`), type, .9)); };
     if (draw && !drawn[i]) drawn[i] = under ? Promise.all([print(under, 'image/jpeg'), print(draw, 'image/png', sharp)]) : print(draw, 'image/jpeg', sharp);
     root.classList.toggle('clear', !!under); deepEl.className = under ? 'on' : ''; see();
