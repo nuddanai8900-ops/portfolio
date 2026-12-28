@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kippu and Swipe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<style>
+@font-face{font-family:"Instrument Sans";src:url(InstrumentSans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--ink:#0b0b0c;--soft:#66666b;--pad:clamp(20px,4vw,56px);--glide:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.5 "Instrument Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #2a62ff;outline-offset:6px;border-radius:8px}
+
+/* Kippu: the page takes the colour of the theme */
+.kippu{--bg:#edd7cd;--fg:#3a1014;background:var(--bg);color:var(--fg);transition:background-color .6s,color .6s}
+.name{font-size:clamp(88px,21vw,340px);line-height:.86;font-weight:700;letter-spacing:-.065em;margin-left:-.04em}
+.lead{font-size:clamp(22px,2.6vw,36px);line-height:1.2;letter-spacing:-.025em;font-weight:500;max-width:22em}
+.head{padding:clamp(72px,10vw,150px) var(--pad) clamp(48px,6vw,90px);display:grid;gap:clamp(24px,3vw,44px)}
+.themes{display:grid;justify-items:center;gap:28px;padding:0 var(--pad) clamp(80px,10vw,150px)}
+.phone{width:min(100%,360px);aspect-ratio:402/874;border-radius:13.5% / 6.2%;border:9px solid #0a0a0c;background:#0a0a0c;overflow:hidden;position:relative;box-shadow:0 40px 70px -20px rgba(20,8,10,.42)}
+.phone img{width:100%;height:100%;object-fit:cover}
+.themes .phone img{position:absolute;inset:0;opacity:0;transition:opacity .45s}
+.themes .phone img.on{opacity:1}
+.dots{display:flex;width:min(100%,396px)}
+.dots button{flex:1;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dots button::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 30%,transparent);transition:transform .3s var(--glide),box-shadow .3s}
+.dots button[aria-pressed=true]::before{transform:scale(1.15);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--fg)}
+.themes h3{font-size:clamp(28px,3.4vw,44px);line-height:1.05;letter-spacing:-.04em}
+
+/* Swipe: black, and the films do the talking */
+.swipe{background:#07080e;color:#f5f6fc}
+.film{position:relative;overflow:hidden;background:#07080e}
+.film video{width:100%;height:min(56.25vw,100vh);object-fit:cover;object-position:80% 50%}
+.film h3{position:absolute;left:6.67%;top:50%;transform:translateY(-50%);font-size:clamp(36px,6.2vw,112px);line-height:1;font-weight:700;letter-spacing:-.05em}
+.film .up{top:32%}
+.kippu .film{background:none}
+.kippu .film h3{top:33%;color:var(--ink)}
+.film .solo{display:none}
+.stop{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(10,12,24,.55);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.stop svg{width:16px;height:16px;fill:currentColor}
+.stop .go,.off .stop .hold{display:none}.off .stop .go{display:block}
+
+footer{background:#07080e;color:#a9adc0;padding:clamp(64px,8vw,120px) var(--pad) 110px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:15px;text-wrap:balance}
+footer a{color:#f5f6fc;padding-block:10px;margin-block:-10px}
+
+@media(max-width:700px){
+  .film{padding-top:56px}
+  .film video{height:auto;aspect-ratio:var(--cut,4/5);object-position:var(--at,88%) 50%}
+  .film h3,.film .up,.film .solo{display:block;position:static;transform:none;padding:0 var(--pad) 28px;font-size:46px}
+  .kippu .film h3{color:inherit}
+  .kippu .film{--at:87%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="kippu" id="kippu">
+  <div class="head"><h2 class="name">Kippu</h2><p class="lead">A trip app. Every booking becomes a ticket, and the ticket gets punched when you’ve been.</p></div>
+  <div class="themes">
+    <div class="phone" id="screens"></div>
+    <div class="dots" id="dots" role="group" aria-label="Theme"></div>
+    <h3 id="which" aria-live="polite">Momiji</h3>
+  </div>
+  <div class="film" style="--ink:#4a0f14"><h3>Every booking,<br>a ticket.</h3><video src="film/k-pile.mp4" poster="film/k-pile.jpg" aria-label="Tickets are swiped off a pile one by one, in front of a red maple"></video></div>
+  <div class="film" style="--ink:#4a1a3c"><h3>Been there?<br>Punched.</h3><video src="film/k-ticket.mp4" poster="film/k-ticket.jpg" aria-label="A used ticket is opened and turned over by hand; a blossom-shaped hole goes right through it"></video></div>
+  <div class="film" style="--ink:#26221d"><h3>The day,<br>stop by stop.</h3><video src="film/k-route.mp4" poster="film/k-route.jpg" aria-label="A list of the day's stops scrolls, then another day is chosen"></video></div>
+  <div class="film" style="--ink:#ffffff"><h3>What’s that<br>in ringgit?</h3><video src="film/k-yen.mp4" poster="film/k-yen.jpg" aria-label="The yen converter: 1,980 yen is typed and the ringgit follows"></video></div>
+</section>
+<section class="swipe" id="swipe">
+  <div class="head"><h2 class="name">Swipe</h2><p class="lead">The spending tracker that feels like paying.</p></div>
+  <div class="film" style="--at:93%"><h3 class="solo">Type it.<br>Tap it.<br>See it.</h3><video src="film/how.mp4" poster="film/how.jpg" aria-label="An amount is typed, the card is dragged to the reader, and the purchase shows in the log"></video></div>
+  <div class="film"><h3>20 designs.<br>All of them<br>alive.</h3><video src="film/wall.mp4" poster="film/wall.jpg" aria-label="A wall of twenty card designs sliding past"></video></div>
+  <div class="film" style="--at:88%;--cut:1"><h3>A card<br>with<br>feelings</h3><video src="film/face.mp4" poster="film/face.jpg" aria-label="Four cards with pixel faces: happy, winking, crying and cross"></video></div>
+  <div class="film" style="--at:95%"><h3 class="up">Press 8<br>eight times.</h3><video src="film/bit.mp4" poster="film/bit.jpg" aria-label="The 8 key is tapped eight times and the whole app turns 8-bit"></video></div>
+</section>
+</main>
+<footer><span>Every trip, purchase and card shown here is made up.</span></footer>
+<script>
+{
+  const $=(s,r=document)=>r.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  // Kippu themes: file name, page colour, text colour, dot colour
+  const themes=[
+    ['momiji','#edd7cd','#3a1014','#c3242b'],['matsuri','#201110','#ffe9d2','#e8801f'],['take','#e0e9d5','#16331a','#3f7d3a'],
+    ['umi','#d5e9eb','#0c3640','#12798a'],['yuki','#d2e1eb','#142c46','#2a6ca8'],['indigo','#d8dcf0','#1b2660','#3d4fb4'],
+    ['sakura','#f2dde2','#43203a','#c93f70'],['neon','#140e28','#f3e6ff','#d42f8e'],['sumi','#e9e1d3','#26221d','#26221d']];
+  const cap=s=>s==='yuki'?'Yukimi':s[0].toUpperCase()+s.slice(1), box=$('#screens'), dots=$('#dots'), kippu=$('.kippu');
+  function show(i){
+    const [n,bg,fg]=themes[i]; let im=box.querySelector(`[data-n=${n}]`);
+    if(!im){im=new Image();im.dataset.n=n;im.src=`img/home-${n}.webp`;box.append(im)}
+    im.alt=`Kippu's home screen in the ${cap(n)} theme`;
+    const on=()=>{if(+box.dataset.i!==i)return;box.querySelectorAll('img').forEach(x=>{x.classList.toggle('on',x===im);x.setAttribute('aria-hidden',x!==im)})};
+    box.dataset.i=i; im.decode().then(on,on);
+    kippu.style.setProperty('--bg',bg); kippu.style.setProperty('--fg',fg); $('#which').textContent=cap(n);
+    [...dots.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  }
+  dots.innerHTML=themes.map(t=>`<button type="button" aria-label="${cap(t[0])}" style="--c:${t[3]}"></button>`).join('');
+  [...dots.children].forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+  box.addEventListener('click',()=>show((+box.dataset.i+1)%themes.length));
+  show(0);
+
+  // Opened from the table: show one project
+  const one=location.hash.slice(1); if(one==='kippu'||one==='swipe'){$(one==='kippu'?'#swipe':'#kippu').remove();scrollTo(0,0)}
+
+  // Films play only while they are on screen
+  const see=new IntersectionObserver(L=>L.forEach(e=>{
+    const v=e.target; v.seen=e.isIntersecting;
+    if(v.seen&&!v.held)v.play().catch(()=>v.parentNode.classList.add('off')); else v.pause();
+  }),{threshold:.35});
+  all('.film video').forEach(v=>{
+    v.muted=v.loop=v.playsInline=true; v.preload='none'; v.held=calm;
+    const b=document.createElement('button'); b.type='button'; b.className='stop'; b.setAttribute('aria-label','Pause or play the film');
+    b.innerHTML='<svg class="hold" viewBox="0 0 16 16"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg><svg class="go" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+    v.after(b); v.parentNode.classList.toggle('off',calm);
+    b.addEventListener('click',()=>{v.held=!v.paused; v.held?v.pause():v.play()});
+    v.addEventListener('play',()=>v.parentNode.classList.remove('off'));
+    v.addEventListener('pause',()=>{if(v.held)v.parentNode.classList.add('off')});
+    see.observe(v);
+  });
+
+}
+</script>
+</body>
+</html>
