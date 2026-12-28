@@ -230,8 +230,8 @@
 
   // ---------- The page of a project, over the table ----------
   const sheetEl = $('#sheet'); let from;
-  document.querySelectorAll('[data-see],#see').forEach(b => b.addEventListener('click', () => { const f = document.createElement('iframe'); f.src = 'work.html#' + b.dataset.see; f.title = b.textContent; $('iframe', sheetEl)?.remove(); sheetEl.prepend(f); sheetEl.dataset.see = b.dataset.see; sheetEl.inert = false; sheetEl.classList.add('on'); from = b; $('#close').focus({preventScroll: true}); }));
-  function shut() { if (!sheetEl.classList.contains('on')) return false; sheetEl.classList.remove('on'); sheetEl.inert = true; const f = $('iframe', sheetEl); setTimeout(() => f?.remove(), calm ? 0 : 600); from?.focus({preventScroll: true}); return true; }
+  document.querySelectorAll('[data-see],#see').forEach(b => b.addEventListener('click', () => { const f = document.createElement('iframe'); f.src = 'work.html#' + b.dataset.see; f.title = b.textContent; $('iframe', sheetEl)?.remove(); sheetEl.prepend(f); sheetEl.dataset.see = b.dataset.see; sheetEl.inert = false; sheetEl.classList.add('on'); from = b; setTimeout(() => { if (sheetEl.classList.contains('on')) $('#table').style.visibility = 'hidden'; }, 700); $('#close').focus({preventScroll: true}); }));
+  function shut() { if (!sheetEl.classList.contains('on')) return false; $('#table').style.visibility = ''; sheetEl.classList.remove('on'); sheetEl.inert = true; const f = $('iframe', sheetEl); setTimeout(() => f?.remove(), calm ? 0 : 600); from?.focus({preventScroll: true}); return true; }
   $('#close').addEventListener('click', shut);
 
   // One rule: things are picked up, tools show what they do
