@@ -1,0 +1,77 @@
+/* What you can touch on the Swipe page: a till, a pile of cards, the end of the receipt, and the cards beside it.
+   A yellow top means: this one is real. --s is one unit of the receipt (work.html), --u one unit of the table */
+.toy .pic{background:#ffc700;color:#15172e;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.toy .pic *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+:where(.toy button){font:inherit;color:inherit;border:0;cursor:pointer}
+.toy .say{pointer-events:none;color:#15120a;width:calc(var(--s)*440)}.toy .say p{color:#3d3000;max-width:calc(var(--s)*400);display:grid}
+.toy .say p span{grid-area:1/1;transition:opacity .3s}.toy .say p span+span,.toy .say.done span{opacity:0}.toy .say.done span+span{opacity:1}
+
+/* ---------- Your turn ---------- */
+.till .it{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%}
+.till .pad{--u:calc(var(--s)*1.52);width:calc(324*var(--u));--x:51.5%;--y:50%}
+.till .reader{--u:calc(var(--s)*1.1);width:calc(238*var(--u));height:calc(352*var(--u));--x:81.4%;--y:44.6%;cursor:pointer}
+.till .roll{height:calc(162*var(--u))}
+.kc{--c:calc(var(--s)*340);width:var(--c);aspect-ratio:1.584;border-radius:calc(var(--c)*.05);overflow:hidden;color:#fff;font-weight:600;font-size:calc(var(--c)*.073);line-height:1.2;background:#15161f center/cover;cursor:grab;touch-action:pan-y;will-change:transform}
+.kc:active{cursor:grabbing}
+.kc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}.kc video.on{opacity:1}
+.kc span{position:absolute;top:8%;left:6.5%}.kc span+span{left:auto;right:6.5%}.kc svg{position:absolute;left:6.5%;top:27%;width:13%}
+.till .kc{--c:calc(var(--s)*320);--x:81.4%;--y:82.3%;box-shadow:0 calc(var(--c)*.04) calc(var(--c)*.08) rgba(60,35,0,.42)}
+.chip{position:absolute;left:0;top:0;z-index:9;width:44px;height:44px;margin:-22px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;pointer-events:none;box-shadow:0 6px 14px rgba(60,35,0,.4)}.chip svg{width:26px;height:26px}
+.till .pad{--w:20}.till .cat{touch-action:none}.till .keys button,.till .row [data-k=cur],.till .row [data-k=cam]{touch-action:pan-y}
+.till .cat svg{translate:0 var(--up,0px)}
+.till .want .cat{animation:nod .5s ease-in-out}.till .cat:nth-child(4){animation-delay:.06s}.till .cat:nth-child(5){animation-delay:.12s}.till .cat:nth-child(6){animation-delay:.18s}
+@keyframes nod{45%{transform:translateY(-16%)}}
+
+/* the same three in 8-bit, one dot size for all: --u is set in play.js */
+.till .bits{image-rendering:pixelated}
+.pic.bits{background:#ffc700 conic-gradient(#ffd02e 25%,transparent 0 50%,#ffd02e 0 75%,transparent 0) 0 0/calc(48*var(--u)) calc(48*var(--u))}
+.bits .it>canvas.bc{width:100%;height:100%}
+.bits .pad{width:calc(324*var(--u));height:calc(384*var(--u))}.bits .reader{width:calc(237*var(--u));height:calc(351*var(--u))}.bits .kc{width:calc(291*var(--u));height:calc(183*var(--u));overflow:visible;background:none!important}
+.bits .roll{overflow:hidden}
+
+/* ---------- Pick yours: a pile to flick through ---------- */
+#pick{position:absolute;left:66%;top:44%;width:0;height:0}
+#pick .kc{--c:calc(var(--s)*690);position:absolute;left:calc(var(--c)/-2);top:calc(var(--c)/-3.168);box-shadow:0 calc(var(--c)*.02) calc(var(--c)*.045) rgba(60,35,0,.36)}
+.who{position:absolute;left:66%;bottom:calc(var(--s)*56);translate:-50%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*12);white-space:nowrap}
+.who b{font-size:max(17px,calc(var(--s)*36));letter-spacing:-.02em}
+.who div{display:flex}.who button{width:max(26px,calc(var(--s)*40));height:max(30px,calc(var(--s)*40));padding:0;background:none;display:grid;place-items:center}
+.who button::before{content:"";width:8px;height:8px;border-radius:50%;background:#15120a;opacity:.28;transition:opacity .2s,scale .2s}.who button[aria-current]::before{opacity:1;scale:1.35}
+
+/* ---------- The end of the receipt, which tears off ---------- */
+#paper{margin-bottom:0;padding-bottom:calc(var(--s)*70)}
+#tail{position:relative;z-index:2;width:calc(var(--s)*1640);margin:0 auto calc(var(--s)*270);padding:calc(var(--s)*20) calc(var(--s)*40) calc(var(--s)*100);background:#fff;-webkit-user-select:none;user-select:none}
+#tail::before,#tail::after{content:"";position:absolute;left:0;right:0;height:calc(var(--s)*24);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h30L15 24z'/%3E%3C/svg%3E") 0 0/calc(100%/52) 100% repeat-x}
+#tail::after{top:calc(100% - .5px)}#tail::before{bottom:calc(100% - .5px);transform:scaleY(-1);opacity:0}
+#tail.off::before{opacity:1}
+#tear{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:64px;margin-top:-32px;padding:0;border:0;background:none;font:600 max(14px,calc(var(--s)*26))/1 "Instrument Sans",Arial,sans-serif;color:#5d6171;cursor:ew-resize;touch-action:pan-y}
+#tear::before,#tear::after{content:"";flex:1;height:0;border-top:max(2px,calc(var(--s)*4)) dashed #b9bdc9}
+#tear span{transition:translate .2s}#tail.free #tear span{translate:0 max(8px,calc(var(--s)*20))}
+#tail.off #tear::before,#tail.off #tear::after{visibility:hidden}#tail.free #tear{cursor:pointer}
+html.wait #tail{opacity:0}
+#tail .end{padding-top:calc(var(--s)*30)}
+.bill{width:min(100%,calc(var(--s)*980));margin:0 auto;font-size:max(16px,calc(var(--s)*30));line-height:1.3;color:#101322}
+.bill h2{font-size:max(34px,calc(var(--s)*76));line-height:1.05;letter-spacing:-.045em;text-align:center;margin-bottom:calc(var(--s)*24)}
+.bill ol{list-style:none;padding:0}.bill p,.bill li{display:grid;grid-template-columns:auto 1fr auto;gap:.7em;align-items:center;padding:.62em 0;border-bottom:2px dashed #d9dce4;font-variant-numeric:tabular-nums}
+.bill i{width:1.7em;height:1.7em;border-radius:.5em;background:var(--c);color:#fff;display:grid;place-items:center}.bill i svg{width:1.15em;height:1.15em}
+.bill .sum{grid-template-columns:1fr auto;font-weight:700;font-size:1.35em;border:0}.bill .by{display:block;border:0;padding:0;text-align:center;color:#5d6171}
+
+/* ---------- The cards beside the receipt can be picked up ---------- */
+.cd{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.cd.up{z-index:5;cursor:grabbing}
+#machine.near{background:linear-gradient(#5566c9,#2c3566)}
+
+/* on a computer the cards slide over the words, not under them */
+@media(min-width:701px){.toy::before{content:"";position:absolute;inset:0;border-radius:calc(var(--s)*44);background:#ffc700}.toy .say{z-index:0}.toy .pic:not(.bits){z-index:1;background:none}.bits .reader{--y:47.8%}.bits .kc{--y:87%}.toy:has(.bits) .say{z-index:1}}
+@media(max-width:700px){
+  .toy .say{color:#101322;width:auto}.toy .say p{color:#4f5364}
+  .till .pic{--v:calc((100vw - 60px)/330)}
+  .till .pad{--u:calc(var(--v)*.9);--y:68%;--x:50%}
+  .till .reader{--u:calc(var(--v)*.47);--x:75%;--y:24.6%}.till .reader p{font-size:calc(21*var(--u))}.till .reader p b{line-height:1.3}.till .here{font-size:calc(21*var(--u))}
+  .till .kc{--c:calc(var(--v)*150);--x:29%;--y:24.6%}
+  .till .roll{height:calc(146*var(--u))}
+  .bits .reader,.bits .kc{--y:27%}.bits .pad{--y:67%}
+  #pick{left:50%;top:41%}#pick .kc{--c:calc((100vw - 40px)*.8)}.who{left:50%;bottom:16px;gap:4px}.who button{height:36px;width:30px}
+  #paper{margin-bottom:0;padding-bottom:40px}#tail{padding:0 22px 44px;margin-bottom:150px}
+  #tail::before,#tail::after{height:10px;background-size:calc(100%/22) 100%}
+  .bill h2{margin-bottom:14px}#tail .end{padding-top:26px}
+}
+@media(prefers-reduced-motion:reduce){.toy *,#tail{animation:none!important;transition:none!important}}

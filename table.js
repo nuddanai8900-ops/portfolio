@@ -46,8 +46,7 @@
   }
 
   // ---------- Pictures are drawn on canvases, so a hole is a real hole ----------
-  // Swipe's categories, and a made-up month
-  const CAT = {Food: '#b3331f', Groceries: '#3a7d3f', Transport: '#2b6cb0', Shopping: '#1f7a78'}, SPENT = {Food: 31240, Groceries: 14820, Transport: 9600, Shopping: 23000}, LIMIT = 200000;
+  const {CAT, SPENT, LIMIT, paper0, paperText} = PAY;
   const CELL = [640, 404]; // the size of one card in the film of all cards
   const FONT = '"Instrument Sans","Helvetica Neue",Arial,sans-serif';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
@@ -173,8 +172,7 @@
   }
   const canvas = o => o.e.append(o.cv = document.createElement('canvas'));
   const font = document.fonts.load('600 36px "Instrument Sans"').catch(() => {});
-  const paper0 = (food, sum) => { const d = new Date(); return {food, sum, day: d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}), time: d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})}; };
-  const paperText = p => `<span>${p.food}</span><b>RM ${p.sum}</b><span>Credit •••• 1234</span><span>${p.day}, ${p.time}</span><span>Thank you</span>`;
+
   const build = {
     ticket(o) { canvas(o); o.back = () => ticketRear(o); Promise.all([load(`${coarse ? 'img/m' : 'img'}/t-${o.name}.webp`), font]).then(([i]) => { if (i) { o.art = i; paint(o); } }); },
     card(o) { o.live = o.name !== 'face'; canvas(o); Promise.all([load(o.name === 'face' ? 'img/display.webp' : coarse ? `img/m/c-${o.name}.webp` : `img/${o.name}.webp`), font]).then(([i]) => { o.still = i; o.art = cardArt(i, o.name); o.back = () => cardRear(i, o.name); if (o.name === 'face') { o.plain = o.art; o.art = sheet(1000, 631); face = o; look(); } paint(o); }); },
@@ -185,11 +183,7 @@
       o.e.innerHTML = `<svg viewBox="0 0 100 100"><path fill-rule="evenodd" fill="${b}" d="M50 0a50 50 0 1 1 0 100a50 50 0 1 1 0-100${plain ? '' : 'M50 36a14 14 0 1 0 0 28a14 14 0 1 0 0-28'}z"/><path fill-rule="evenodd" fill="${a}" d="M50 5a45 45 0 1 1 0 90a45 45 0 1 1 0-90${plain ? '' : 'M50 32a18 18 0 1 0 0 36a18 18 0 1 0 0-36'}z"/><text x="50" y="${plain ? 63 : 88}" text-anchor="middle" font-family="Instrument Sans,Arial" font-weight="700" font-size="${plain ? 38 : 21}" fill="${b}">${gold ? '五円' : n}</text>${plain ? '' : `<path d="M22 32q28-20 56 0" fill="none" stroke="${b}" stroke-width="4" stroke-linecap="round"/>`}</svg>`;
     },
     pad(o) { // Swipe's own keypad, part by part
-      const line = (d, w, v = 66, t = 5) => `<svg viewBox="0 0 ${v} ${v}" style="--w:${w}" fill="none" stroke="currentColor" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-      const flag = '<svg class="fg" viewBox="0 0 512 512" aria-hidden="true"><path fill="#eee" d="M0 0h512v512H0z"/><path fill="#d80027" d="M0 64h512v64H0Zm0 128h512v64H0Zm0 128h512v64H0Zm0 128h512v64H0Z"/><path fill="#0052b4" d="M0 0h256v256H0Z"/><path fill="#ffda44" d="M142 78a78 78 0 1 0 58 134 63 63 0 0 1-30 7 63 63 0 1 1 30-119 78 78 0 0 0-58-22m46 33-11 24-26-6 12 23-21 17 26 5v26l20-16 20 16v-26l26-5-21-17 12-23-26 6z"/></svg>';
-      const icon = {Food: 'M8 32H58C58 46 48 55 33 55S8 46 8 32ZM22 22C18 16 26 14 22 8M34 22C30 16 38 14 34 8M46 22C42 16 50 14 46 8', Groceries: 'M6 28H60L54 56H12ZM20 28L28 10M46 28L38 10M24 38V47M33 38V47M42 38V47', Transport: 'M8 44V34L16 30L22 18H44L52 30L58 34V44ZM16 30H52M20 44A5 5 0 1 0 20 54A5 5 0 1 0 20 44M46 44A5 5 0 1 0 46 54A5 5 0 1 0 46 44', Shopping: 'M12 22H54L58 58H8ZM23 30V18C23 5 43 5 43 18V30'};
-      o.e.innerHTML = `<i class="lt"></i><i class="fr"></i><output><small></small><b></b><span class="lights">${'<i></i>'.repeat(36)}</span></output><div class="row"><button data-k="cur" aria-label="Currency, ringgit">${flag}<span>RM</span>${line('M2.5 4.75 7 9.25l4.5-4.5', 14, 14, 2.4)}</button><button data-k="cam" aria-label="Add a photo of a receipt">${line('M8 22H20L25 14H41L46 22H58V52H8ZM33 27A9 9 0 1 0 33 45A9 9 0 1 0 33 27', 24)}</button>`
-        + Object.keys(icon).map(k => `<button class="cat" data-k="${k}" style="--c:${CAT[k]}" aria-label="Pay for ${k.toLowerCase()}">${line(icon[k], 22)}</button>`).join('') + '</div><div class="keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'].map((k, i) => `<button data-k="${k}" style="--gx:${i % 3 * 50}%;--gy:${Math.floor(i / 3) * 33}%"${k === 'del' ? ' aria-label="Delete"' : ''}><span>${k === 'del' ? line('M22 15H54A5 5 0 0 1 59 20V46A5 5 0 0 1 54 51H22L7 33ZM31 26L45 40M45 26L31 40', 27) : k}</span></button>`).join('') + '</div>';
+      o.e.innerHTML = PAY.pad;
       const press = (b, on) => { b.classList.toggle('dn', on); o.dn = on ? b.dataset.k : ''; if (bits) paint(o); };
       o.e.querySelectorAll('button').forEach(b => {
         b.addEventListener('pointerdown', e => { if (e.button) return; e.stopPropagation(); key(b.dataset.k); press(b, true); });
@@ -197,7 +191,7 @@
         b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); key(b.dataset.k); } });
       }); pad = o; show();
     },
-    reader(o) { reader = o; o.e.innerHTML = '<div class="slot"></div><p><span class="c">Food</span><b>RM 18.50</b><span class="s">Ready</span></p><div class="leds"><i></i><i></i><i></i><i></i></div><div class="here">Tap here</div><div class="roll"></div>'; },
+    reader(o) { reader = o; o.e.innerHTML = PAY.reader; },
     punch(o) { // a conductor's hand punch: two grips, a joint, two jaws, and a tag so nobody has to guess
       punch = o;
       const arm = (side, dark) => `<g class="${side}"><g${side === 'l' ? ' transform="matrix(-1 0 0 1 220 0)"' : ''}><path d="M112 122C140 150 164 186 158 262" fill="none" stroke="${dark ? '#8b919d' : '#b4bac6'}" stroke-width="25" stroke-linecap="round"/><path d="M150 176c10 26 11 54 8 86" fill="none" stroke="${dark ? '#a3141a' : '#d8232a'}" stroke-width="35" stroke-linecap="round"/><path d="M158 184c7 22 8 44 6 66" fill="none" stroke="#ff7d7d" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M112 14h16a22 22 0 0 1 22 22v30q0 30-24 52l-18 12z" fill="${dark ? '#9ba1ad' : '#c9ced8'}"/><path d="M144 38v26q0 24-18 42" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></g></g>`;
@@ -317,14 +311,12 @@
   // ---------- Pay: type an amount, put a card on the reader ----------
   let cents = 0, eights = 0, busy = false, cat = 'Food', note = '', scan = 0, spent = {...SPENT};
   const rad = a => a * Math.PI / 180, spin = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-  const money = c => (c / 100).toLocaleString('en', {minimumFractionDigits: 2}), ask = () => { const m = money(cents || 1850); $('b', reader.e).textContent = 'RM ' + m; $('.c', reader.e).textContent = cat; if (bits) paint(reader); return m; };
+  const money = PAY.money, ask = () => { const m = money(cents || 1850); $('b', reader.e).textContent = 'RM ' + m; $('.c', reader.e).textContent = cat; if (bits) paint(reader); return m; };
   const onReader = o => Math.abs(o.x - reader.x) < 150 * reader.s && Math.abs(o.y - reader.y) < 220 * reader.s;
   const spot = (x, y) => { const [a, b] = spin(x * reader.s, y * reader.s, rad(reader.r)); return [reader.x + a, reader.y + b]; };
   const ride = s => { [s.x, s.y] = spot(0, -reader.h / 2 + 18 - s.h / 2); s.r = reader.r; s.s = reader.s; s.e.style.transform = at(s); };
   function till() { // what Swipe's display says: 36 lights for the whole limit, the largest category first, white for this purchase
-    const used = Object.values(spent).reduce((a, b) => a + b), lights = []; Object.entries(spent).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { for (let i = 0; i < Math.max(1, Math.round(v / LIMIT * 36)); i++) lights.push(CAT[k]); });
-    if (cents) for (let i = 0; i < Math.max(1, Math.round(cents / LIMIT * 36)) && lights.length < 36; i++) lights.push('#fff'); if (scan) for (let i = 0; i < 36; i++) lights[i] = Math.abs(i - scan) < 3 ? '#fff' : '';
-    return {label: scan ? 'Reading your receipt' : cents ? 'This purchase, RM' : note || 'Left to spend, RM', sum: money(cents || LIMIT - used), lights, typed: !!cents};
+    return PAY.till(spent, cents, note, scan);
   }
   function show() {
     if (!pad) return; const t = till(), b = $('b', pad.e); $('small', pad.e).textContent = t.label; b.textContent = t.sum; b.classList.toggle('typ', t.typed);

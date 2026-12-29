@@ -174,6 +174,8 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   #slot{width:calc(100vw - 28px);margin-left:calc(-50vw + 14px);bottom:68px;height:18px}
 }
 </style>
+<link rel="stylesheet" href="pay.css">
+<link rel="stylesheet" href="play.css">
 </head>
 <body>
 <a id="home" href="./" hidden>← Table</a>
@@ -190,6 +192,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   <article id="paper">
     <section class="reel" style="--w:760"><div class="say"><h1>Swipe</h1><p>Tracking money is boring. Swipe makes it feel like paying.</p><button type="button" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3.200v13.600c0 .8.9 1.300 1.600.9l10.700-6.800c.6-.4.6-1.300 0-1.700L6.600 2.400C5.900 1.900 5 2.400 5 3.200z"/></svg>Watch the trailer</button></div><div class="pic"><video data-film="cover" aria-label="Swipe on an iPhone over blue silk, with two bank cards"></video></div></section>
     <section class="reel own" style="--w:700"><div class="say"><h2>Type it. Flick&nbsp;it. Tap&nbsp;it.</h2><p>The tap is just for fun. No money moves.</p></div><div class="pic"><video data-film="how" aria-label="64.90 is typed, Shopping is flicked up, the card taps the reader and the purchase is in the log"></video></div></section>
+    <section class="reel toy till" id="try" style="--w:584"><div class="say"><h2>Your<br> turn.</h2><p><span>Type an amount, flick a category up, then put the card on the reader.</span><span aria-live="polite">Paid. It is printed on your receipt, at the end of this page.</span></p></div><div class="pic"><div class="it pad"></div><div class="it reader" role="button" tabindex="0" aria-label="Card reader, pay"></div><div class="it kc"></div></div></section>
     <section class="reel" style="--w:720"><div class="say"><h2>Where did<br> it all go?</h2><p>The biggest tile knows. Under it, every purchase is printed on one long receipt.</p></div><div class="pic"><video data-film="grow" aria-label="The Shopping tile grows, then the page scrolls down to the receipt"></video></div></section>
     <section class="reel" style="--w:700"><div class="say"><h2>Ramen in<br> Tokyo?</h2><p>Snap the receipt, even if you can’t read it. Swipe finds the shop, the total and the currency.</p></div><div class="pic"><video data-film="cam" aria-label="A photo of a Japanese ramen receipt becomes 1,980 yen, and the card taps the reader"></video></div></section>
     <section class="reel" style="--w:700"><div class="say"><h2>¥1,980 is<br> how much?</h2><p>Know before you pay. 153 currencies, with the card’s foreign fee already added.</p></div><div class="pic"><video data-film="cur" aria-label="Japanese yen is picked and 1,980 is typed, with a wall of flags behind"></video></div></section>
@@ -199,6 +202,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     <section class="reel" style="--w:700"><div class="say"><h2>Too much<br> coffee?</h2><p>Give it a card of its own. Any habit can be a category, with its own icon and colour.</p></div><div class="pic"><video data-film="cats" aria-label="A new category called Coffee is made, with a cup and an orange colour"></video></div></section>
     <section class="reel" style="--w:700"><div class="say"><h2>Your keys,<br> your card.</h2><p>Frosted or black keys, light or dark. On auto, it changes with your iPhone.</p></div><div class="pic"><video data-film="set" aria-label="Another card design is picked, then the app turns dark"></video></div></section>
     <section class="reel" style="--w:960"><div class="say"><h2>Twenty<br> cards.</h2><p>Silk, ink, liquid metal, cut ice, a red sun. All original artwork, and the light on them moves.</p></div><div class="pic"><video data-film="wall" aria-label="One card design after another, then a moving wall of all twenty"></video></div></section>
+    <section class="reel toy" style="--w:1080"><div class="say"><h2>Pick<br> yours.</h2><p><span>Flick through seven of them. The one on top is the card you pay with.</span></p></div><div class="pic"><div id="pick"></div><div class="who"></div></div></section>
     <section class="reel" style="--w:960"><div class="say"><h2>One has<br> feelings.</h2><p>It reacts while you type: a gasp when a purchase takes you under 20%. After midnight, it sleeps.</p></div><div class="pic"><video data-film="face" aria-label="A black card with a pixel face: happy, in love, worried, then cross"></video></div></section>
     <section class="reel slim" style="--w:960"><div class="say"><h2>Spend more,<br> bigger fish.</h2><p>Each fish is an expense you still have to claim. Send the claim, and they swim away.</p></div><div class="pic"><video data-film="fish" aria-label="A fish tank on the debit card. Coffee adds a small fish, a flight the biggest"></video></div></section>
     <section class="reel own" style="--w:700"><div class="say"><h2>Tap 8.<br> Eight times.</h2><p>That is the secret. Eight more taps bring it back.</p></div><div class="pic"><video data-film="bit" aria-label="8 is tapped eight times and the whole app turns 8-bit"></video></div></section>
@@ -210,12 +214,16 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 <div class="sq" style="background:#cf2a22"><p class="big" style="left:calc(var(--q)*44);top:calc(var(--q)*60);font-size:calc(var(--q)*230);letter-spacing:calc(var(--q)*-14);color:#ffffff">20%</p><p style="position:absolute;left:calc(var(--q)*52);top:calc(var(--q)*306);width:calc(var(--q)*540);color:#ffffff;font-size:calc(var(--q)*34)">And a check every evening.</p><h3 style="color:#ffffff">Low money alerts.</h3></div>
 <div class="sq" style="background:#0a0b12"><p class="big" style="left:calc(var(--q)*108);top:calc(var(--q)*132);font-size:calc(var(--q)*140);letter-spacing:calc(var(--q)*-7);color:#ffffff">AD</p><svg viewBox="0 0 300 230" style="width:calc(var(--q)*300);height:calc(var(--q)*230);position:absolute;left:calc(var(--q)*52);top:calc(var(--q)*88)" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"><rect x="8" y="8" width="284" height="214" rx="44"/><path d="M36 200L264 30" stroke="#0a0b12" stroke-width="40"/><path d="M22 210L278 20"/></svg><h3 style="color:#ffffff">No ads.</h3></div></section>
     <section class="reel own last" style="--w:760"><div class="say"><h2>Type it. Flick&nbsp;it. Tap&nbsp;it. Done.</h2><p></p></div><div class="pic"><video data-film="end" aria-label="Type it. Flick it. Tap it. Done. Then the Swipe icon"></video></div></section>
-    <div class="end"><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.<br>No money moves when you tap.</div>
   </article>
+  <section id="tail"><button type="button" id="tear"><span>Tear here</span></button><div class="bill" hidden></div>
+    <div class="end"><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.<br>No money moves when you tap.</div>
+  </section>
   <dialog id="trailer" aria-label="Trailer"><video src="film/t-film.mp4" poster="film/t-film.jpg" preload="none" controls playsinline></video><button type="button">Close</button></dialog>
   <div id="machine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 
+<script src="pay.js"></script>
+<script src="play.js"></script>
 <script>
 {
   document.documentElement.classList.add('wait');
@@ -359,7 +367,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // The cards beside the receipt: one film with the light of seven designs, side by side
     const REEL = ['titanium', 'silk', 'glacier', 'chrome', 'underglow', 'akai', 'prism'], chip = '<svg viewBox="0 0 44 34"><rect width="44" height="34" rx="8" fill="#c9ccd4"/><path d="M15 0v34M29 0v34M0 12h15M0 22h15M29 12h15M29 22h15" stroke="#7d818c" stroke-width="1.6"/></svg>';
     const beside = [['silk', -1190, '20%', -7], ['underglow', -1160, '45%', 5], ['chrome', -1180, '69%', -3], ['titanium', 855, '17%', 6], ['akai', 835, '42%', -5], ['prism', 860, '66%', 4]].map(([n, x, y, r]) => {
-      const e = document.createElement('div'); e.className = 'cd'; e.style.cssText = `--x:${x};--y:${y};--r:${r}deg;background-image:url(img/${n}.webp)`; e.innerHTML = `<canvas width="640" height="404"></canvas><span>${n === 'silk' ? 'Debit' : 'Credit'}</span><span>•••• ${n === 'silk' ? 5678 : 1234}</span>${chip}`; $('main').append(e); return [e.firstChild.getContext('2d'), REEL.indexOf(n)];
+      const e = document.createElement('div'); e.className = 'cd'; e.style.cssText = `--x:${x};--y:${y};--r:${r}deg;background-image:url(img/${n}.webp)`; e.innerHTML = `<canvas width="640" height="404"></canvas><span>${n === 'silk' ? 'Debit' : 'Credit'}</span><span>•••• ${n === 'silk' ? 5678 : 1234}</span>${chip}`; $('main').append(e); return [e.firstChild.getContext('2d'), REEL.indexOf(n), e, n];
     });
     if (!calm && innerWidth > 900) {
       const reel = document.createElement('video'); reel.src = 'film/cards.mp4'; reel.muted = reel.loop = reel.playsInline = true; let seen = -1; reel.play().catch(() => {});
@@ -369,18 +377,20 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // and it runs on until it is out of sight. So a scroll never starts, stops or restarts anything you can see
     const see = new Set(), later = () => { clearTimeout(rest); rest = setTimeout(() => { const off = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }, v = [...see].sort((a, b) => off(a) - off(b))[0]; if (v?.paused) film(v, true); }, 220); }; let rest;
     // An iPhone shows a film as black until its first picture is there. So a still of that picture always lies under it, and the film itself is see-through until it has really drawn something
-    const reels = all('#paper video'), still = new Map(reels.map(v => { const im = new Image(); im.alt = ''; im.decoding = 'sync'; v.before(im); const look = () => v.requestVideoFrameCallback?.(() => { if (v.paused) return; if (v.readyState > 2 && v.currentTime > 0) v.classList.add('on'); else look(); }); v.addEventListener('play', look); v.addEventListener('timeupdate', () => { if (!v.paused && v.currentTime > .3) v.classList.add('on'); }); if (touch) v.addEventListener('canplaythrough', () => v.paused || ahead(reels[reels.indexOf(v) + 1])); return [v, im]; }));
+    const veil = v => { const look = () => v.requestVideoFrameCallback?.(() => { if (v.paused) return; if (v.readyState > 2 && v.currentTime > 0) v.classList.add('on'); else look(); }); v.addEventListener('play', look); v.addEventListener('timeupdate', () => { if (!v.paused && v.currentTime > .3) v.classList.add('on'); }); };
+    const reels = all('#paper .pic>video'), still = new Map(reels.map(v => { const im = new Image(); im.alt = ''; im.decoding = 'sync'; v.before(im); veil(v); if (touch) v.addEventListener('canplaythrough', () => v.paused || ahead(reels[reels.indexOf(v) + 1])); return [v, im]; }));
     // On a phone the next film is fetched while this one plays, so it starts at once
     const ahead = v => { if (!v || v.got || !v.paused) return; v.got = 1; const u = v.src; fetch(u).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { if (v.src === u && v.paused) v.src = URL.createObjectURL(b); }).catch(() => v.got = 0); };
     const small = matchMedia('(max-width:700px)'), cut = () => reels.forEach(v => { const n = clip((small.matches ? 'n-' : 'w-') + v.dataset.film); v.classList.toggle('on', calm); v.got = 0; v.preload = 'none'; still.get(v).src = n + '.jpg'; if (calm) v.poster = n + '.jpg'; v.src = n + '.mp4'; }); cut(); small.addEventListener('change', () => { cut(); if (!touch) see.forEach(v => film(v, true)); });
-    const eye = new IntersectionObserver(L => L.forEach(({target: v, isIntersecting: on, intersectionRatio: r}) => { on ? see.add(v) : see.delete(v); if (!on) { film(v, false); if (!calm) v.classList.remove('on'); if (v.currentTime) v.currentTime = 0; } else if (touch) later(); else if (r > .33 && v.paused && !show.open) film(v, true); }), {threshold: [0, .34]}); const show = $('#trailer'); all('#paper video').forEach(v => eye.observe(v)); if (touch) addEventListener('scroll', later, {passive: true});
-    if (calm) all('#paper video').forEach(v => v.controls = true);
+    const eye = new IntersectionObserver(L => L.forEach(({target: v, isIntersecting: on, intersectionRatio: r}) => { on ? see.add(v) : see.delete(v); if (!on) { film(v, false); if (!calm) v.classList.remove('on'); if (v.currentTime) v.currentTime = 0; } else if (touch) later(); else if (r > .33 && v.paused && !show.open) film(v, true); }), {threshold: [0, .34]}); const show = $('#trailer'); all('#paper .pic>video').forEach(v => eye.observe(v)); if (touch) addEventListener('scroll', later, {passive: true});
+    if (calm) all('#paper .pic>video').forEach(v => v.controls = true);
     // The trailer, with sound, over the page. The other films rest meanwhile
-    const tv = $('video', show); $('#play').addEventListener('click', () => { show.showModal(); all('#paper video').forEach(v => film(v, false)); tv.currentTime = 0; tv.play().catch(() => {}); });
+    const tv = $('video', show); $('#play').addEventListener('click', () => { show.showModal(); all('#paper .pic>video').forEach(v => film(v, false)); tv.currentTime = 0; tv.play().catch(() => {}); });
     show.addEventListener('close', () => { tv.pause(); if (touch) later(); else see.forEach(v => film(v, true)); }); show.addEventListener('click', e => { if (e.target !== tv) show.close(); });
     const box = $('.notes ul'); if (!calm) { box.classList.add('wait'); new IntersectionObserver((L, o) => { if (L.some(e => e.isIntersecting)) { box.classList.remove('wait'); o.disconnect(); } }, {threshold: .3}).observe(box); }
     // The lights of the machine run once, while it prints. Never while you scroll
     $('#machine').classList.add('on'); setTimeout(() => $('#machine').classList.remove('on'), 1700); $('#paper').addEventListener('animationend', () => root.classList.remove('fresh'), {once: true});
+    PLAY({$, all, calm, touch, film, veil, chip, beside: beside.map(b => b.slice(2))});
   }
 }
 </script>

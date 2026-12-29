@@ -6,6 +6,8 @@ Plain pages, no build step. Open `index.html` to see it.
 - `film/cards.mp4`: the moving light of seven Swipe cards, side by side in one film; `film/c-*.mp4` are the sharper ones for a card in the hand. All loop after 16 seconds.
 - `shiba.js`: the shiba icon on the name pass. `icon.svg` and `icon-180.png` are the same drawing, for the browser tab
 - `surfaces.js`: the four table tops. `FIRST` in `table.js` says which one visitors see first.
+- `pay.js`, `pay.css`: Swipe's keypad, card reader and paper. The table and the Swipe page share them.
+- `play.js`, `play.css`: what you can touch on the Swipe page: the till ("Your turn"), the pile of cards ("Pick yours"), the receipt that tears off, and the cards beside it.
 - `bits.js`: the 8-bit look (press 8 eight times on the keypad). Every piece is drawn on a small grid where one dot is always 3 table units. `img/8bit.png` holds the small pictures.
 - Smooth on phones: every piece on the table is one picture with its shadow drawn into it (`paint()` and `SHADE` in `table.js`). No CSS filters on things that move, and nothing drawn outside its own frame: iPhones smear that. On a phone the cards lie still and only the one in your hand moves. The tidy view is an ordinary page that the phone scrolls itself (`flow`). Nothing may stop, blink, start or restart while someone scrolls: on the Swipe page a film starts once the page rests, and runs until it is out of sight. Double tap and pinch do not zoom.
 - Sharp on phones: an iPhone stretches a picture instead of drawing it again, so a lifted piece is made larger with CSS zoom (`grow()` in `table.js`), not with a scale. `img/m/` holds the ticket and card pictures for phones.
