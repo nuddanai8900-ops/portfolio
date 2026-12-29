@@ -36,19 +36,21 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 .tk.away{visibility:hidden}
 .paper{position:absolute;inset:0;width:100%;height:100%}
 .tk .in{position:absolute;inset:0;transition:opacity .16s}.tk.dim .in{opacity:0}
-.in>*{position:absolute}
+.in>*,.col>*{position:absolute}.in>.col{position:static}
 .tag{left:calc(var(--t)*96);top:calc(var(--t)*74);font-size:calc(var(--t)*34);font-weight:600;color:var(--a)}
-.tk h1,.tk h2{left:calc(var(--t)*90);top:calc(var(--t)*150);font:400 calc(var(--t)*var(--f,200))/1.09 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
-.big{left:calc(var(--t)*96);top:calc(var(--t)*600);font:400 calc(var(--t)*112)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--a);white-space:nowrap}.big br.x{display:none}
-.tk .say{left:calc(var(--t)*98);bottom:calc(var(--t)*74);width:calc(var(--t)*760);font-size:calc(var(--t)*32);line-height:1.45;color:rgba(255,255,255,.88);text-wrap:pretty}
+.tk h1,.tk h2{left:calc(var(--t)*90);top:calc(var(--t)*150);font:400 calc(var(--t)*var(--f,150))/1.09 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
+.big{left:calc(var(--t)*96);top:calc(var(--t)*610);font:400 calc(var(--t)*100)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--a);white-space:nowrap}.big br.x{display:none}
+.tk .say{left:calc(var(--t)*98);bottom:calc(var(--t)*74);width:calc(var(--t)*800);font-size:calc(var(--t)*34);line-height:1.45;color:rgba(255,255,255,.88);text-wrap:pretty}
 .tk .ph{left:calc(var(--t)*1066);top:calc(var(--t)*44);width:calc(var(--t)*460);box-shadow:0 0 0 calc(var(--t)*12) #0a0a0c,0 calc(var(--t)*24) calc(var(--t)*50) rgba(0,0,0,.35)}
 .tk .ph>*{position:absolute;inset:0;pointer-events:none}.tk .ph video{opacity:0}.tk .ph video.on{opacity:1}
-.stub{left:72.2%;right:0;top:0;bottom:0;padding:calc(var(--t)*84) calc(var(--t)*78);color:#2a1012;font-size:calc(var(--t)*26)}
-.stub dl{display:grid;gap:calc(var(--t)*34)}
-.stub dd{margin:0;font:400 calc(var(--t)*56)/1.25 Anton,"Noto Sans JP","Hiragino Sans","Yu Gothic",Impact,sans-serif;white-space:nowrap}.stub dd.ja{font-weight:700;font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif}
-.stamp{position:absolute;left:calc(var(--t)*76);top:calc(var(--t)*530);width:calc(var(--t)*230);transform:rotate(-10deg);color:var(--m)}
-.bar{position:absolute;left:calc(var(--t)*78);bottom:calc(var(--t)*146);width:calc(var(--t)*330);height:calc(var(--t)*110)}
-.stub p{position:absolute;left:calc(var(--t)*78);right:calc(var(--t)*60);bottom:calc(var(--t)*80)}
+.stub{left:72.2%;right:0;top:0;bottom:0;padding:calc(var(--t)*74) calc(var(--t)*56) 0 calc(var(--t)*80);color:#2a1012;font-size:calc(var(--t)*33);line-height:1.38}
+.stub dl{display:grid;gap:calc(var(--t)*44)}
+.stub dt{font:400 calc(var(--t)*50)/1.2 Anton,Impact,sans-serif;color:var(--m);white-space:nowrap}
+.stub dd{margin:calc(var(--t)*6) 0 0;text-wrap:pretty}
+.picks dt{font:inherit;color:inherit}.picks dd{margin:0;font:400 calc(var(--t)*62)/1.25 Anton,Impact,sans-serif;color:var(--m);white-space:nowrap}.stub dd[lang]{font-weight:700;font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+.stamp{position:absolute;right:calc(var(--t)*62);bottom:calc(var(--t)*76);width:calc(var(--t)*190);transform:rotate(-10deg);color:var(--m)}
+.bar{position:absolute;left:calc(var(--t)*80);bottom:calc(var(--t)*152);width:calc(var(--t)*220);height:calc(var(--t)*92)}
+.stub p{position:absolute;left:calc(var(--t)*80);width:calc(var(--t)*230);bottom:calc(var(--t)*70);font-size:calc(var(--t)*25);line-height:1.3;text-wrap:balance}
 .chad,.cut{left:calc(var(--t)*96);top:calc(var(--t)*604);width:calc(var(--t)*260);height:calc(var(--t)*260)}
 .punched .chad{animation:fall .95s cubic-bezier(.5,0,.9,.6) .25s forwards}
 @keyframes fall{to{transform:translate(calc(var(--t)*-60),110vh) rotate(-200deg)}}
@@ -58,10 +60,10 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 .dots button{width:calc(var(--t)*88);height:calc(var(--t)*88);padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .dots button::before{content:"";width:62%;height:62%;border-radius:50%;background:var(--c);box-shadow:0 0 0 calc(var(--t)*4) rgba(255,255,255,.28);transition:transform .25s}
 .dots button[aria-pressed=true]::before{transform:scale(1.18);box-shadow:0 0 0 calc(var(--t)*7) #fff}
-#at{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center}
-#at button{width:24px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-#at button::before{content:"";width:8px;height:8px;border-radius:8px;background:var(--k,#5e1319);opacity:.3}
-#at button[aria-current]::before{width:22px;opacity:1}
+#at{position:absolute;left:0;right:0;bottom:10px;height:40px;display:flex;justify-content:center;align-items:center}
+#at button{flex:0 1 34px;height:40px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+#at button::before{content:"";width:18px;height:24px;border-radius:4px;background:linear-gradient(var(--c) 66%,var(--d) 0);box-shadow:0 0 0 1px rgba(0,0,0,.14),0 2px 5px rgba(20,8,30,.22);opacity:.72;transition:transform .25s,opacity .25s}
+#at button:hover::before{opacity:1}#at button[aria-current]::before{transform:scale(1.4);opacity:1}
 @media(prefers-reduced-motion:reduce){.kippu *{transition:none!important;animation:none!important}.punched .chad{opacity:0}}
 
 /* ---------- Swipe: a receipt that comes up out of the slot while you scroll ----------
@@ -73,18 +75,17 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 #paper::before,#paper::after{content:"";position:absolute;left:0;right:0;height:calc(var(--s)*24);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h30L15 24z'/%3E%3C/svg%3E") 0 0/calc(100%/36) 100% repeat-x}
 #paper::after{top:calc(100% - .5px)}#paper::before{bottom:calc(100% - .5px);transform:scaleY(-1)}
 #paper h1{font-size:calc(var(--s)*250);line-height:1;letter-spacing:-.04em;text-align:center}
-#paper>p{font-size:calc(var(--s)*32);text-align:center;color:#555a6b;margin:calc(var(--s)*14) 0 calc(var(--s)*56)}
+#paper>p{font-size:calc(var(--s)*32);text-align:center;color:#555a6b;margin:calc(var(--s)*20) auto calc(var(--s)*10);max-width:26em;text-wrap:balance}
+.part{margin-top:calc(var(--s)*70);padding:calc(var(--s)*26) calc(var(--s)*30);background:#101322;color:#fff;font-size:calc(var(--s)*40);line-height:1.2;letter-spacing:-.01em;text-align:center}.part+.row{border-top:0}.row:has(+.part){padding-bottom:0}
 .row{border-top:max(2px,calc(var(--s)*4)) dashed #cfd2da;padding:calc(var(--s)*60) 0;display:grid;grid-template-columns:1fr auto;column-gap:calc(var(--s)*50);grid-template-rows:auto auto 1fr}
 .row h2{display:flex;align-items:flex-start;gap:calc(var(--s)*24);font-size:calc(var(--s)*62);line-height:1.15;letter-spacing:-.02em}
 .row h2::before{content:"";flex:none;width:calc(var(--s)*30);height:calc(var(--s)*30);margin-top:calc(var(--s)*22);border-radius:50%;background:var(--c)}
-.row p{font-size:calc(var(--s)*28);color:#5d6171;margin:calc(var(--s)*18) 0 0 calc(var(--s)*54);max-width:15em;text-wrap:pretty}.row h2{text-wrap:balance}
-.row b{align-self:end;padding-top:calc(var(--s)*50);font-size:calc(var(--s)*112);line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.row p{font-size:calc(var(--s)*30);line-height:1.5;color:#4f5364;margin:calc(var(--s)*20) 0 0 calc(var(--s)*54);max-width:17em;text-wrap:pretty}.row h2{text-wrap:balance}
 .row .ph{grid-area:1/2/4/3;width:calc(var(--s)*372);margin:calc(var(--s)*12);box-shadow:0 0 0 calc(var(--s)*11) #0a0a0c,0 calc(var(--s)*26) calc(var(--s)*46) rgba(16,19,34,.24)}
 .pic{border-radius:calc(var(--s)*40);overflow:hidden;background:#07080e}
 .pic video{width:100%;height:100%;object-fit:cover}
 .wide{grid-template-rows:auto auto auto}.wide p{max-width:22em}.wide .pic{grid-column:1/3;aspect-ratio:1160/1080;margin-top:calc(var(--s)*48)}
-.nob h2,.nob p{grid-column:1/3}
-.wide b{grid-area:1/2;padding:0;align-self:start;font-size:calc(var(--s)*62);line-height:1.15;letter-spacing:-.02em}
+.wide h2,.wide p{grid-column:1/3}.small .tiles{margin-top:0}
 .wall .pic{aspect-ratio:16/10}.wall video{object-position:100% 50%}.face .pic{aspect-ratio:1010/900}.face video{object-position:100% 50%}.glance .pic{aspect-ratio:4/3}
 .face span{position:absolute;color:#c9cde0;font-size:calc(var(--s)*28)}
 .pic{position:relative;isolation:isolate}
@@ -104,7 +105,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 .un{width:calc(var(--s)*84);height:calc(var(--s)*84);border-radius:calc(var(--s)*24);background:#15172e;display:grid;place-items:center}.un svg{width:56%}
 .sig{display:flex;align-items:flex-end;gap:calc(var(--s)*10);margin-right:auto}.sig i{width:calc(var(--s)*24);height:calc(var(--s)*30);border-radius:calc(var(--s)*8);background:rgba(255,255,255,.22)}.sig i:nth-child(1){background:#ff7a5c}.sig i:nth-child(2){height:calc(var(--s)*48)}.sig i:nth-child(3){height:calc(var(--s)*66)}.sig i:nth-child(4){height:calc(var(--s)*84)}
 @media(prefers-reduced-motion:no-preference){.notes.wait li{opacity:0;transform:translateY(calc(var(--s)*-40))}.notes li{transition:opacity .4s,transform .6s cubic-bezier(.2,.9,.3,1)}.notes li:nth-child(2){transition-delay:.35s}.notes li:nth-child(3){transition-delay:.7s}.notes li:nth-child(4){transition-delay:1.05s}}
-.bits h2,.bits b{font-family:Pixel,monospace;font-weight:400;letter-spacing:-.04em}.bits h2{font-size:calc(var(--s)*44);line-height:1.5}.bits h2::before{border-radius:0;margin-top:calc(var(--s)*8)}.bits b{font-size:calc(var(--s)*56)}
+.bits h2{font-family:Pixel,monospace;font-weight:400;letter-spacing:-.04em}.bits h2{font-size:calc(var(--s)*44);line-height:1.5}.bits h2::before{border-radius:0;margin-top:calc(var(--s)*8)}
 .end{border-top:max(2px,calc(var(--s)*4)) dashed #cfd2da;padding-top:calc(var(--s)*80);text-align:center;font-size:max(13px,calc(var(--s)*26));color:#5d6171;text-wrap:balance}
 .end strong{display:block;font-size:calc(var(--s)*110);line-height:1.1;letter-spacing:-.04em;color:#101322}
 .end svg{display:block;width:calc(var(--s)*560);height:calc(var(--s)*130);margin:calc(var(--s)*60) auto calc(var(--s)*40)}
@@ -124,27 +125,31 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* ---------- On a phone, or any upright window ---------- */
 @media(max-aspect-ratio:1/1){
-  .kippu{--t:min(100vw/382,(var(--v) - 144px)/676);--w:350;--h:640}
-  #pile{top:calc(80px + (var(--v) - 144px - 676*var(--t))/2)}
+  /* a ticket is as wide as the phone and as high as there is room. --mh: the coloured part, --pw: the phone in it */
+  .kippu{--t:min(100vw/382,(var(--v) - 144px)/520);--w:350;--hh:min(var(--v) - 144px - 36*var(--t),700*var(--t));--st:178;--mh:calc(var(--hh) - var(--st)*var(--t));--pw:min((var(--mh) - 40*var(--t))*.46,164*var(--t))}
+  #pile{height:var(--hh);top:calc(80px + (var(--v) - 144px - 36*var(--t) - var(--hh))/2)}
   #shade{border-radius:calc(var(--t)*20);box-shadow:0 calc(var(--t)*10) calc(var(--t)*22) rgba(50,10,10,.34)}
-  .tag{left:calc(var(--t)*24);top:calc(var(--t)*20);font-size:calc(var(--t)*14)}
-  .tk h1,.tk h2{left:calc(var(--t)*22);top:calc(var(--t)*44);font-size:calc(var(--t)*var(--g,54))}
-  .big{left:calc(var(--t)*24);top:calc(var(--t)*196);font-size:calc(var(--t)*31)}
+  .in>.col{position:absolute;left:calc(var(--t)*24);top:calc(var(--t)*20);width:calc(var(--t)*288 - var(--pw))}.tk .col>*{position:static;width:auto}
+  .tag{font-size:calc(var(--t)*13.5);line-height:1.3}
+  .tk h1,.tk h2{margin:calc(var(--t)*7) 0 0 calc(var(--t)*-1);font-size:calc(var(--t)*var(--f,40))}
+  .big{margin-top:calc(var(--t)*4);font-size:calc(var(--t)*24)}
   .big br.x{display:inline}
-  .tk .say{left:calc(var(--t)*24);bottom:auto;top:calc(var(--t)*326);width:calc(var(--t)*122);font-size:calc(var(--t)*14);line-height:1.4;text-wrap:wrap}
-  .tk .ph{left:calc(var(--t)*160);top:calc(var(--t)*176);width:calc(var(--t)*164);box-shadow:0 0 0 calc(var(--t)*5) #0a0a0c;clip-path:inset(calc(var(--t)*-5) calc(var(--t)*-5) calc(var(--t)*52.600) calc(var(--t)*-5))}
-  .stub{left:0;top:75%;padding:calc(var(--t)*24) calc(var(--t)*24);font-size:calc(var(--t)*12)}
-  .stub dl{justify-content:start;gap:calc(var(--t)*7)}
-  .stub dl>div{display:grid;grid-template-columns:calc(var(--t)*76) auto;align-items:center}
-  .stub dd{font-size:calc(var(--t)*20)}
-  .stamp{left:auto;right:calc(var(--t)*22);top:calc(var(--t)*20);width:calc(var(--t)*88)}
+  .tk .say{margin-top:calc(var(--t)*10);font-size:calc(var(--t)*14);line-height:1.4;text-wrap:wrap}
+  .tk .ph{left:auto;right:calc(var(--t)*22);top:calc(var(--t)*20);width:var(--pw);box-shadow:0 0 0 calc(var(--t)*4) #0a0a0c}
+  .stub{left:0;top:var(--mh);padding:calc(var(--t)*21) calc(var(--t)*20) 0 calc(var(--t)*24);font-size:calc(var(--t)*13);line-height:1.32}
+  .stub dl{gap:calc(var(--t)*11)}
+  .stub dl>div{display:grid;grid-template-columns:calc(var(--t)*88) 1fr;align-items:start}
+  .stub dt{font-size:calc(var(--t)*15);line-height:1.15}.stub dd{margin:0}
+  .picks dt{font-size:calc(var(--t)*13);line-height:calc(var(--t)*28)}.picks dd{font-size:calc(var(--t)*20);line-height:calc(var(--t)*28)}
+  .stamp{display:none}.picks .stamp{display:block;right:calc(var(--t)*22);bottom:auto;top:calc(var(--t)*24);width:calc(var(--t)*88)}
   .bar{display:none}
-  .stub p{left:calc(var(--t)*24);right:calc(var(--t)*20);bottom:calc(var(--t)*13)}
-  .chad,.cut{left:calc(var(--t)*24);top:calc(var(--t)*194);width:calc(var(--t)*108);height:calc(var(--t)*108)}
-  #which{top:calc(var(--t)*178);font-size:calc(var(--t)*28)}.dots~.say{top:calc(var(--t)*366)}
-  .dots{left:calc(var(--t)*17);top:calc(var(--t)*226);display:grid;grid-template-columns:repeat(3,auto);gap:0}
-  .dots button{width:calc(var(--t)*42);height:calc(var(--t)*42)}
+  .stub p{display:none}.picks .stub p{display:block;left:calc(var(--t)*24);width:auto;bottom:calc(var(--t)*20);font-size:calc(var(--t)*13)}
+  .picks h2 br{display:none}
+  .chad,.cut{left:calc(var(--t)*24);top:calc(var(--mh) - var(--t)*108);width:calc(var(--t)*90);height:calc(var(--t)*90)}
+  .dots{margin:calc(var(--t)*6) 0 0 calc(var(--t)*-5);display:grid;grid-template-columns:repeat(auto-fill,calc(var(--t)*33));justify-content:start;gap:0}
+  .dots button{width:calc(var(--t)*33);height:calc(var(--t)*33)}
   .dots button::before{box-shadow:0 0 0 2px rgba(255,255,255,.28)}.dots button[aria-pressed=true]::before{box-shadow:0 0 0 3px #fff}
+  #at button{flex-basis:22px}#at button::before{width:14px;height:19px;border-radius:3px}
 }
 @media(max-width:700px){
   #home{height:48px}
@@ -153,24 +158,23 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   #paper{margin-top:36px;margin-bottom:134px;padding:44px 24px 48px}
   #paper::before,#paper::after{height:10px;background-size:calc(100%/22) 100%}
   #paper h1{font-size:23vw}
-  #paper>p{text-wrap:balance;font-size:16px;margin:6px 0 30px}
+  #paper>p{text-wrap:balance;font-size:16px;margin:8px 0 6px}
+  .part{margin-top:36px;padding:12px;font-size:18px}
   .row{padding:30px 0;column-gap:16px}
   .row h2{font-size:26px;gap:10px}.row h2::before{width:12px;height:12px;margin-top:9px}
   .row p{font-size:15px;margin:8px 0 0 22px}
-  .row b{font-size:32px;padding-top:26px}
-  .row .ph{width:39vw;margin:5px;box-shadow:0 0 0 5px #0a0a0c,0 10px 20px rgba(16,19,34,.22)}
+  .row h2,.row p{grid-column:1/3;max-width:none}
+  .row .ph{grid-area:3/1/4/3;justify-self:center;width:56vw;margin:26px 0 5px;box-shadow:0 0 0 5px #0a0a0c,0 10px 20px rgba(16,19,34,.22)}
   .pic{border-radius:16px}
-  .wide .pic,.tiles{margin-top:22px}.row.wide b{font-size:24px;line-height:30px;padding:0}
-  .row:not(.wide):not(.side):not(.bits) h2{font-size:22px;line-height:1.2;text-wrap:wrap}.row:not(.wide):not(.side):not(.bits) h2::before{margin-top:7px}
-  .side{grid-template-rows:auto auto auto}.side .pic{grid-area:3/1/4/3;width:100%;aspect-ratio:1160/1080;margin-top:22px}.side p{max-width:none;grid-column:1/3}.side h2{grid-column:1/3}.side b{display:none}
-  .wide p{grid-column:1/3;max-width:none}
+  .wide .pic{margin-top:22px}
+  .side{grid-template-rows:auto auto auto}.side .pic{grid-area:3/1/4/3;width:100%;aspect-ratio:1160/1080;margin-top:22px}
   .face span{font-size:11px}
   .notes ul{padding:18px 14px;gap:12px}.notes li{gap:12px;padding:14px;border-radius:18px}.notes img{width:36px;height:36px}
   .row h3{font-size:15px}.row .notes p{font-size:13.5px;margin-top:3px}
   .tiles{gap:12px}.tiles>div{border-radius:20px;padding:18px 16px;min-height:190px}.tiles .day{min-height:150px;background:radial-gradient(circle at 80% 58%,#ffe9a6 0 40px,transparent 41px),linear-gradient(100deg,#141735 0 34%,#5a5fd0 62%,#ff9a62)}
   .row .tiles h3{font-size:19px}.row .tiles p{font-size:14px;margin-top:6px}
   .bit{font-size:14px;gap:6px;padding-top:16px}.bit strong{font-size:21px}.bit em{padding:7px 9px;border-radius:11px}.un{width:38px;height:38px;border-radius:12px}
-  .bits h2{font-size:17px}.bits h2::before{margin-top:4px}.bits b{font-size:15px}
+  .bits h2{font-size:20px}.bits h2::before{margin-top:8px}
   .end{padding-top:34px;font-size:14px}.end strong{font-size:44px}.end svg{width:70%;height:54px;margin:24px auto 18px}
   #machine{width:100vw;margin-left:-50vw;height:76px;border-radius:30px 30px 0 0;gap:10px;padding-top:8px}#machine i:nth-child(3){margin-left:172px}
   #machine::before{left:14px;right:14px;height:7px;border-radius:0 0 8px 8px}
@@ -192,20 +196,25 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   <div class="night"></div>
   <div id="slot"></div>
   <article id="paper">
-    <h1>Swipe</h1><p>The spending tracker that feels like paying</p>
-    <section class="row " style="--c:#7f52c5"><h2>Type it</h2><p>The keypad glows under every key you press.</p><b>64.90</b><div class="ph"><video data-film="s-type" aria-label="64.90 is typed on the keypad"></video></div></section>
-    <section class="row " style="--c:#0f7a4c"><h2>It feels like paying</h2><p>Drag your card up to the reader. The lights turn green, a receipt prints, and the purchase is saved.</p><b style="color:#0f7a4c">Paid</b><div class="ph"><video data-film="s-tap" aria-label="A card is dragged onto the reader, which turns green and prints a receipt"></video></div></section>
-    <section class="row wide" style="--c:#d5262f"><h2>Snap it. It&nbsp;reads&nbsp;it.</h2><p>Take a photo of a receipt. Swipe finds the shop, the total and the currency, even in Japanese.</p><b>¥1,980</b><div class="pic"><video data-film="d-cam" aria-label="A Japanese ramen receipt is scanned and appears in the app as 1,980 yen"></video></div></section>
-    <section class="row side" style="--c:#1c3fae"><h2>Over 150 currencies</h2><p>Type ¥1,980 and see about RM 51.89 before you pay. Every currency comes with its flag.</p><b>51.89</b><div class="pic"><video data-film="d-cur" aria-label="Japanese yen is chosen and 1,980 is typed, with a wall of flags behind"></video></div></section>
-    <section class="row nob wide" style="--c:#2f6fe0"><h2>It fills itself in</h2><p>Pay with Apple Pay, or get a receipt by email, and it lands on your claim list by itself. When something needs you, it asks.</p><div class="pic notes"><video data-film="d-ink" aria-hidden="true"></video><ul><li><img src="img/swipe-icon.png" alt=""><div><h3>RM 42.00 added to your claim</h3><p>Lunch at Noodle Bar. Tap to add who you were with.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Does this go on your claim?</h3><p>An email from Paper &amp; Pen names your card: RM&nbsp;149.00. Tap to check it.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Is this the same purchase?</h3><p>RM 14.50 at Kopi Corner, and the RM 14.50 you added yourself. Tap to answer.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Under 20% left</h3><p>RM 86.30 at Green Grocer. RM 780.00 left.</p></div></li></ul></div></section>
-    <section class="row wide" style="--c:#d8761b"><h2>Make it yours</h2><p>Every purchase goes on a category card. Swipe to one and flick it up. Need another? Name it, then pick an icon and a colour.</p><b>14.00</b><div class="pic"><video data-film="d-cats" aria-label="The Shopping card is flicked up to pick it. Then a new category called Coffee is made, with a cup and an orange colour"></video></div></section>
-    <section class="row " style="--c:#cb4a2c"><h2>See where it all went</h2><p>Spend more on something and its tile grows. Below them, every purchase sits on one long receipt.</p><b>1,050.70</b><div class="ph"><video data-film="s-see" aria-label="The log scrolls from the week to the list of purchases"></video></div></section>
-    <section class="row wide" style="--c:#2f6fe0"><h2>Claims that write themselves</h2><p>Expenses line up by date with one total, then go out as a single picture.</p><b>593.00</b><div class="pic"><video data-film="d-claims" aria-label="The claim list in the app, and the same list as a finished picture"></video></div></section>
-    <section class="row wide wall" style="--c:#7f52c5"><h2>20 designs. All&nbsp;of&nbsp;them alive.</h2><p>Twelve for the credit card and eight blues for the debit card. Light runs over every one, live.</p><b>12 + 8</b><div class="pic"><video data-film="wall" aria-label="A wall of twenty card designs sliding past"></video></div></section>
-    <section class="row nob wide face" style="--c:#101322"><h2>A card with feelings</h2><p>The Display card watches your limit, and reacts while you type.</p><div class="pic"><video data-film="face" aria-label="Four cards with pixel faces: bouncing, winking, crying and cross"></video><span style="left:4.3%;top:41.3%">Nothing spent yet</span><span style="left:47.5%;top:41.3%">Plenty left</span><span style="left:4.3%;top:82.4%">Nearly there</span><span style="left:47.5%;top:82.4%">Over the limit</span></div></section>
-    <section class="row bits" style="--c:#6d5bd0"><h2>Press start</h2><p>The secret: tap 8 eight times. The whole app turns <span style="white-space:nowrap">8-bit</span>: the log, the settings, even the card reader.</p><b>8,888.88</b><div class="ph"><video data-film="s-bit" aria-label="The 8 key is pressed eight times and the whole app turns 8-bit"></video></div></section>
-    <section class="row nob wide small" style="--c:#e0a21c"><h2>The small things</h2><p>What makes it nice to use every day.</p><div class="tiles"><div class="day"><h3>Light. Dark. Or auto.</h3><p>Keypad in Frosted or Black.</p></div><div style="background:linear-gradient(#ffdf9b,#ffc864);color:#15172e"><h3>Undo</h3><p>A wrong tap is never the end.</p><div class="bit"><strong>18.50</strong><i class="un"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M9 5L4.500 9.500 9 14M5 9.500h9a5 5 0 0 1 0 10h-3"/></svg></i></div></div><div style="background:linear-gradient(#2b3160,#1a1e42)"><h3>No signal? No&nbsp;problem</h3><p>Saved on the phone, sent later.</p><div class="bit"><i class="sig"><i></i><i></i><i></i><i></i></i><em>Saved</em></div></div><div style="background:linear-gradient(#8a5cf0,#5b34c9)"><h3>Combine</h3><p>Two small lunches become one line.</p><div class="bit"><em>12</em><em>9</em><strong>= 21</strong></div></div><div style="background:linear-gradient(#a0f2cf,#74e6b8);color:#0b2a1f"><h3>Four digits only</h3><p>No card numbers. No bank login.</p><div class="bit"><strong>•••• 1234</strong></div></div></div></section>
-    <section class="row wide glance" style="--c:#101322"><h2>Know at a glance</h2><p>A Home Screen widget with two numbers: what’s left, and what there is to claim. In Midnight, Silver, White and Sky.</p><b>3,983.10</b><div class="pic"><video data-film="d-widget" aria-label="Four widgets floating over a ribbon of light"></video></div></section>
+    <h1>Swipe</h1><p>The spending tracker that feels like paying. Type what you spent, say what it was for, and tap your card on the screen.</p>
+    <h2 class="part">Add a purchase</h2>
+    <section class="row " style="--c:#7f52c5"><h2>Type it</h2><p>The amount shows above the keys, and the top of the screen counts down what would be left. The keypad glows under every key you press.</p><div class="ph"><video data-film="s-type" aria-label="64.90 is typed on the keypad"></video></div></section>
+    <section class="row side" style="--c:#1c3fae"><h2>Over 150 currencies</h2><p>Paying in yen? Type the price as it is on the tag and see it in ringgit before you pay. Every currency comes with its flag.</p><div class="pic"><video data-film="d-cur" aria-label="Japanese yen is chosen and 1,980 is typed, with a wall of flags behind"></video></div></section>
+    <section class="row wide" style="--c:#d8761b"><h2>Say what it was for</h2><p>Every category is a card. Swipe to the right one and flick it up. Something missing? Give it a name, an icon and a colour.</p><div class="pic"><video data-film="d-cats" aria-label="The Shopping card is flicked up to pick it. Then a new category called Coffee is made, with a cup and an orange colour"></video></div></section>
+    <section class="row " style="--c:#0f7a4c"><h2>Tap to save it</h2><p>Drag your card up to the reader. The lights turn green, it beeps twice, a receipt slides out, and the purchase is in your log. No money moves: it only feels like it.</p><div class="ph"><video data-film="s-tap" aria-label="A card is dragged onto the reader, which turns green and prints a receipt"></video></div></section>
+    <h2 class="part">Or let it add itself</h2>
+    <section class="row wide" style="--c:#d5262f"><h2>Snap it. It&nbsp;reads&nbsp;it.</h2><p>Take a photo of a receipt. Swipe finds the shop, the total and the currency, even in Japanese. Then you tap your card, as always.</p><div class="pic"><video data-film="d-cam" aria-label="A Japanese ramen receipt is scanned and appears in the app as 1,980 yen"></video></div></section>
+    <section class="row nob wide" style="--c:#2f6fe0"><h2>It fills itself in</h2><p>Pay with Apple Pay, or get a receipt by email, and it lands on your list by itself. When something is unclear, it asks you one question.</p><div class="pic notes"><video data-film="d-ink" aria-hidden="true"></video><ul><li><img src="img/swipe-icon.png" alt=""><div><h3>RM 42.00 added to your claim</h3><p>Lunch at Noodle Bar. Tap to add who you were with.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Does this go on your claim?</h3><p>An email from Paper &amp; Pen names your card: RM&nbsp;149.00. Tap to check it.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Is this the same purchase?</h3><p>RM 14.50 at Kopi Corner, and the RM 14.50 you added yourself. Tap to answer.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Under 20% left</h3><p>RM 86.30 at Green Grocer. RM 780.00 left.</p></div></li></ul></div></section>
+    <h2 class="part">See where it went</h2>
+    <section class="row " style="--c:#cb4a2c"><h2>The log</h2><p>Bars show each day of the week, in the colours of what you bought. Spend more on something and its tile grows. Below them, every purchase is printed on one long receipt.</p><div class="ph"><video data-film="s-see" aria-label="The log scrolls from the week to the list of purchases"></video></div></section>
+    <section class="row wide" style="--c:#2f6fe0"><h2>Claims that write themselves</h2><p>Lunch with a client? Work expenses collect on their own list, sorted by date with one total. Send the list as a single picture and start a new one.</p><div class="pic"><video data-film="d-claims" aria-label="The claim list in the app, and the same list as a finished picture"></video></div></section>
+    <section class="row wide glance" style="--c:#101322"><h2>Know at a glance</h2><p>A widget for the Home Screen with only two numbers: what is left to spend, and what there is to claim. It comes in Midnight, Silver, White and Sky.</p><div class="pic"><video data-film="d-widget" aria-label="Four widgets floating over a ribbon of light"></video></div></section>
+    <h2 class="part">Make it yours</h2>
+    <section class="row wide wall" style="--c:#7f52c5"><h2>20 designs. All&nbsp;of&nbsp;them alive.</h2><p>Pick a design for each card: twelve for the credit card and eight blue ones for the debit card. Light moves over all of them.</p><div class="pic"><video data-film="wall" aria-label="A wall of twenty card designs sliding past"></video></div></section>
+    <section class="row nob wide face" style="--c:#101322"><h2>A card with feelings</h2><p>The Display card has a face that follows your limit. It is happy when nothing is spent, worried when little is left, and it reacts while you type.</p><div class="pic"><video data-film="face" aria-label="Four cards with pixel faces: bouncing, winking, crying and cross"></video><span style="left:4.3%;top:41.3%">Nothing spent yet</span><span style="left:47.5%;top:41.3%">Plenty left</span><span style="left:4.3%;top:82.4%">Nearly there</span><span style="left:47.5%;top:82.4%">Over the limit</span></div></section>
+    <section class="row bits" style="--c:#6d5bd0"><h2>Press start</h2><p>A secret: press 8 eight times. The whole app turns <span style="white-space:nowrap">8-bit</span>, with the log, the settings and even the card reader drawn in big pixels.</p><div class="ph"><video data-film="s-bit" aria-label="The 8 key is pressed eight times and the whole app turns 8-bit"></video></div></section>
+    <h2 class="part">The small things</h2>
+    <section class="row nob wide small" style="--c:#e0a21c"><div class="tiles"><div class="day"><h3>Light. Dark. Or auto.</h3><p>It follows your phone, or stays as you like it.</p></div><div style="background:linear-gradient(#ffdf9b,#ffc864);color:#15172e"><h3>Undo</h3><p>A wrong tap can always be taken back.</p><div class="bit"><strong>Added</strong><i class="un"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M9 5L4.500 9.500 9 14M5 9.500h9a5 5 0 0 1 0 10h-3"/></svg></i></div></div><div style="background:linear-gradient(#2b3160,#1a1e42)"><h3>No signal? No&nbsp;problem</h3><p>It waits on the phone and is sent later.</p><div class="bit"><i class="sig"><i></i><i></i><i></i><i></i></i><em>Saved</em></div></div><div style="background:linear-gradient(#8a5cf0,#5b34c9)"><h3>Combine</h3><p>Two small lunches become one line on a claim.</p><div class="bit"><em>Lunch</em><em>Lunch</em></div></div><div style="background:linear-gradient(#a0f2cf,#74e6b8);color:#0b2a1f"><h3>Four digits only</h3><p>It never asks for a card number or a bank login.</p><div class="bit"><strong>•••• 1234</strong></div></div></div></section>
     <div class="end"><strong>Type it. Tap&nbsp;it. Done.</strong><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.</div>
   </article>
   <div id="machine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -228,51 +237,72 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // Kippu's nine themes, named as in the app: picture, name, in Japanese, what it means, shape of its punch, then ticket, accent, page, dot, paper
     const THEMES = [['sakura', 'Hanami', '花見', 'Seeing blossoms', 'Cherry blossom', '#56234b', '#ffa5ca', '#f2d3df', '#e0588a', '#ffe3ed'], ['momiji', 'Momiji', '紅葉', 'Autumn leaves', 'Maple leaf', '#5e1319', '#ff9a78', '#f0d9ce', '#c3242b', '#fffaf2'], ['yuki', 'Yukimi', '雪見', 'Seeing snow', 'Ice crystal', '#17406f', '#a6d5ff', '#d2e1eb', '#3b8ad8', '#e2effb'], ['indigo', 'Koi', '鯉', 'Koi fish', 'A koi', '#2a3488', '#bcc5ff', '#d8dcf0', '#5566e0', '#e6e9ff'], ['matsuri', 'Matsuri', '祭', 'Festival', 'Lantern', '#7a2f0c', '#ffbe6b', '#f3dcc2', '#e8801f', '#ffeed9'], ['umi', 'Torii', '鳥居', 'Shrine gate', 'A torii', '#0d5a68', '#8ce6ea', '#cfe6e9', '#17a0b4', '#d8f0f1'], ['take', 'Chikurin', '竹林', 'Bamboo grove', 'Bamboo leaves', '#1f4a2a', '#a9e08f', '#dbe7cf', '#4b9a45', '#eaf3dc'], ['neon', 'Yakei', '夜景', 'City at night', 'Star', '#24124f', '#ff74c8', '#3c2374', '#e23aa0', '#ebe2ff'], ['sumi', 'Sumi', '墨', 'Ink', 'Plum blossom', '#28231e', '#ff7355', '#e6dccb', '#0f0d0b', '#f1e7d4']];
     const theme = n => THEMES.findIndex(t => t[1] === n);
-    // One line per ticket: theme, words, film, what the stub says
+    // One line per ticket, in the order of a trip: theme, name, headline, words, film, and the three things the stub explains
     const TICKETS = [
-      {theme: theme('Momiji'), tag: 'Trip app', head: '<h1 style="--f:372;--g:104">Kippu</h1><div class="big">Every <br class="x">booking,<br>a ticket.</div>', say: 'Flights, trains, dinners and theme parks, in one pile. The next one is always on top.', film: 'p-pile', alt: 'Tickets are swiped off a pile one by one', facts: [['Kippu', 'Means ticket'], ['Signal', 'Not needed'], ['QR codes', 'Behind a PIN']], foot: 'Swipe for the next one'},
-      {theme: theme('Sumi'), tag: 'Route', head: '<h2 style="--f:212;--g:50">The day,<br>stop by<br>stop.</h2>', say: 'Every stop, with the walk or train in between. One tap finds the best order.', film: 'p-route', alt: 'The stops of a day scroll by, then another day is chosen', facts: [['Best order', 'Least travel'], ['Closed?', 'It warns you'], ['Station', 'Which exit']]},
-      {theme: theme('Yakei'), tag: 'Yen converter', head: '<h2 style="--f:184;--g:56">What’s that<br>in ringgit?</h2>', say: 'It has its own keys, so the phone’s keyboard never jumps up over it.', film: 'p-yen', alt: '1,980 yen is typed and the ringgit follows', facts: [['Arrows', 'Swap the two'], ['Put away', 'Back to zero'], ['Rate', 'Yours to set']]},
-      {theme: theme('Chikurin'), tag: 'Show driver', head: '<h2 style="--f:176;--g:58">Taxi?<br>Hold this up.</h2>', say: 'Your hotel in big Japanese letters, with “take me here, please” under it.', film: 'p-driver', alt: 'A hotel is opened, and its name fills the screen in Japanese', facts: [['Sideways', 'Even bigger'], ['Address', 'Tap to copy'], ['Map', 'One tap away']]},
-      {theme: theme('Hanami'), tag: 'Collection', head: '<h2 style="--f:186;--g:56">Been there?<br>Punched.</h2>', say: 'Used tickets are kept. Turn one over: the hole goes right through.', film: 'p-ticket', alt: 'A used ticket is turned over by hand, with a blossom-shaped hole right through it', punch: true, facts: [['Stub', 'Torn off'], ['Hole', 'Fits the theme'], ['Booking no.', 'Forgotten']]},
-      {theme: theme('Matsuri'), tag: 'Themes', head: '<h2 style="--f:190;--g:52">Nine<br>themes.</h2><div class="big" id="which">Matsuri</div>', say: 'On Auto, it changes with the city you are in, or the season.', pick: true, facts: [['Written', ''], ['Means', ''], ['Punch', '']], foot: 'Every trip shown here is made up'}];
+      {theme: theme('Momiji'), tag: 'The app', stamp: 'TRIP APP', head: ['Kippu'], big: 'A whole trip<br class="x"> in one app', say: 'Kippu is Japanese for ticket. It holds what is booked, where to go and how to get there.', film: 'home', alt: 'Cards are swiped on Home, then Bookings, Route and Explore open one after the other', facts: [['Home', 'Today’s weather, stops and next booking, one card at a time.'], ['Five tabs', 'Home, Bookings, Route, Explore and Tools. Each comes up in this pile.'], ['No signal', 'Open it once and it also works offline, on a plane or underground.']], foot: 'Swipe for the next one'},
+      {theme: theme('Torii'), tag: 'Checklist', stamp: 'CHECKLIST', head: ['Ready', 'to fly?'], say: 'Everything to do before the trip. The next thing is always big on top, with the day it has to be done.', film: 'check', alt: 'Three things are ticked off and the next one moves to the top each time', facts: [['Tick it off', 'The next thing moves up by itself, until the list is empty.'], ['Your list', 'Add your own things, change them or take them out.'], ['On Home', 'The list waits on Home until you fly. After that it moves to Tools.']]},
+      {theme: theme('Koi'), tag: 'Bookings', stamp: 'BOOKINGS', head: ['Every booking,', 'a ticket.'], say: 'Trains, dinners, museums and flights lie in one pile. The next one is on top, with the time left until it starts.', film: 'book', alt: 'A train ticket is opened to show its booking number, then the next ticket, then the form for a new one', facts: [['Open it', 'Shows the booking number, the seats, the address and a small map.'], ['Pin it', 'Keeps that ticket on Home, so it is there when you open the app.'], ['Add one', 'Type in a restaurant, train or entry ticket you booked yourself.']]},
+      {theme: theme('Yakei'), tag: 'QR codes', stamp: 'QR CODES', head: ['At the gate,', 'code ready.'], say: 'Entry codes fill the screen, bright enough to scan. Nobody sees them without your PIN.', film: 'qr', alt: 'A PIN is typed and a sample QR code opens', facts: [['Your PIN', 'Six digits you choose. Five wrong tries and it makes you wait.'], ['Locks itself', 'Leave the app for two minutes and it asks for the PIN again.'], ['Your photo', 'Take a photo of any QR code and keep it with its ticket.']]},
+      {theme: theme('Yukimi'), tag: 'Weather and sunsets', stamp: 'WEATHER', head: ['Umbrella', 'or sunset?'], say: 'The day hour by hour, with the chance of rain. Close to the trip it is a live forecast. Before that, it shows what is usual.', film: 'weather', alt: 'The weather card opens a card for the sunset of each evening', facts: [['Sunsets', 'A bar for each evening shows when the light is best and when it gets dark.'], ['Be early', 'It tells you to be there 40 minutes before the sun goes down.'], ['Where', 'It names a good spot in that city, with the way there.']]},
+      {theme: theme('Sumi'), tag: 'Route', stamp: 'ROUTE', head: ['The day,', 'stop by', 'stop.'], say: 'Every place of the day in order, with the walk, train or taxi in between.', film: 'route', alt: 'The stops of a day scroll by, then another day is chosen', facts: [['Pick a day', 'Tap a date and its stops appear as small pictures along a path.'], ['Tap a stop', 'Shows its opening hours, its price and how to get there.'], ['On a map', 'Opens the whole day in Google Maps with one tap.']]},
+      {theme: theme('Hanami'), tag: 'Getting there', stamp: 'TRAINS', head: ['Which train?', 'Which exit?'], say: 'Tap the line between two stops. It shows which train to take, where to change and how many stops to stay on.', film: 'leg', alt: 'A train ride opens with its line, its stops and the exit to leave by, then the walk and the taxi', facts: [['Line colour', 'Each line has its real colour, so you can follow the signs.'], ['Exit', 'The yellow label says which way to leave the station.'], ['Compare', 'Train, walk and taxi side by side, with the taxi price.']]},
+      {theme: theme('Momiji'), tag: 'Change the day', stamp: 'EDIT', head: ['Plans', 'change.'], say: 'Drag a stop up or down, take one out or add a new one. If it was a mistake, tap Undo.', film: 'edit', alt: 'A stop is dragged up, the day is put in the best order, and a new stop is added', facts: [['Best order', 'One tap sorts the stops so you travel less and find them open.'], ['Add a stop', 'It finds the free gap in your day and suggests places that fit.'], ['Closed?', 'A place that is closed that day gets a warning.']]},
+      {theme: theme('Matsuri'), tag: 'Explore', stamp: 'EXPLORE', head: ['Hungry?', 'Look here.'], say: 'Places saved for each city: food, sweets, sights, shops and bars. What is open now comes first.', film: 'explore', alt: 'Places to eat are swiped through, one is picked at random, and food nearby opens', facts: [['Pick for us', 'Can’t agree on dinner? It chooses a place that is open now.'], ['It’s full?', 'One tap shows other places to eat close by.'], ['Near me', 'Looks for food or bars around the spot where you stand.']]},
+      {theme: theme('Yakei'), tag: 'Yen converter', stamp: 'YEN', head: ['What’s that', 'in ringgit?'], say: 'Type a price in yen and read it in ringgit. It has its own keys, so the phone’s keyboard never covers it.', film: 'yen', alt: '1,980 yen is typed and the ringgit follows', facts: [['Swap', 'The two arrows turn it around: type ringgit, read yen.'], ['Your rate', 'Set the rate you really got at the money changer.'], ['Starts fresh', 'Put the phone away and it is back at zero for the next price.']]},
+      {theme: theme('Torii'), tag: 'Translate', stamp: 'TRANSLATE', head: ['Say it in', 'Japanese.'], say: 'Type what you want to say, in any language. The Japanese appears by itself, in big letters.', film: 'trans', alt: 'Two window seats, please is typed and turns into Japanese', facts: [['Show it', 'Fill the whole screen and hold it up to the waiter.'], ['Say it', 'How it sounds is written below, so you can read it out loud.'], ['Keep it', 'Pin it to Home for a day full of shops and restaurants.']]},
+      {theme: theme('Chikurin'), tag: 'Show driver', stamp: 'DRIVER', head: ['Taxi?', 'Hold this up.'], say: 'The place you want to go, in big Japanese letters, with “take me here, please” under it.', film: 'driver', alt: 'A hotel is opened, and its name fills the screen in Japanese', facts: [['Sideways', 'Turn the phone and the letters get even bigger.'], ['Copy', 'One tap copies the address in Japanese.'], ['Any place', 'It works for hotels, restaurants and every stop of the day.']]},
+      {theme: theme('Koi'), tag: 'Theme park day', stamp: 'PARK DAY', head: ['Which ride', 'is next?'], say: 'On a theme park day, Home shows the rides on your fast pass. Tick one off and the next one comes up.', film: 'park', alt: 'Rides are ticked off and the next one moves to the top', facts: [['Ride times', 'Shows from when until when each ride lets you in.'], ['Your own', 'Add other rides and snacks you don’t want to miss.'], ['Entry code', 'The ticket for the gate is one tap away, behind your PIN.']]},
+      {theme: theme('Sumi'), tag: 'Hotels and emergency', stamp: 'TOOLS', head: ['When you', 'need help.'], say: 'Lost, tired or in trouble? The hotel and the emergency numbers are two taps away, in Tools.', film: 'sos', alt: 'The emergency numbers open, then the hotel, then the backup', facts: [['Hotels', 'Check-in and check-out times, the way there, and food around it.'], ['Emergency', 'Ambulance and police. One tap makes the call.'], ['Backup', 'Copy one code into Notes. On a new phone it brings it all back.']]},
+      {theme: theme('Hanami'), tag: 'Collection', stamp: 'PUNCHED', head: ['Been there?', 'Punched.'], say: 'Used tickets are torn, punched and kept. The hole goes right through.', film: 'ticket', alt: 'A used ticket is turned over by hand, with a blossom-shaped hole right through it', punch: true, facts: [['The hole', 'Every theme punches its own shape, such as a blossom or a koi.'], ['The back', 'Turn it over for the date and a stamp of the city, like a souvenir.'], ['Private', 'The booking number is not kept on a used ticket.']]},
+      {theme: theme('Matsuri'), tag: 'Themes', stamp: 'THEMES', head: ['Nine', 'themes.'], big: 'Matsuri', say: 'Each changes every colour, picture and ticket. On Auto it follows the city or the season.', pick: true, facts: [['Japanese', ''], ['Means', ''], ['Punches', '']], foot: 'Every trip shown here is made up'}];
     // The blossom of the punch, in a box of 100: one petal, turned five times
     const petal = [['M', 50, 49], ['C', 42, 40, 25, 22, 41, 4], ['L', 50, 13], ['L', 59, 4], ['C', 75, 22, 58, 40, 50, 49]];
     const blossom = (x, y, s) => [0, 1, 2, 3, 4].map(k => { const a = k * Math.PI * .4, c = Math.cos(a), n = Math.sin(a); return petal.map(([o, ...p]) => o + p.map((v, i) => i % 2 ? '' : [x + (50 + (v - 50) * c - (p[i + 1] - 50) * n) * s, y + (50 + (v - 50) * n + (p[i + 1] - 50) * c) * s].map(q => q.toFixed(2)).join(' ')).filter(Boolean).join(' ')).join('') + 'Z'; }).join('');
     // The outline of a ticket: round corners, two notches, a line of holes, and the punch. All of them are real holes
-    const outline = (w, h, t, up, punch) => {
-      const r = (up ? 18 : 44) * t, n = (up ? 13 : 46) * t, at = up ? h * .75 : w * .722, e = (up ? 2 : 6.500) * t, dot = (x, y) => `M${x - e} ${y}a${e} ${e} 0 1 0 ${2 * e} 0a${e} ${e} 0 1 0 ${-2 * e} 0Z`; let d;
+    const outline = (w, h, t, up, punch, at) => {
+      const r = (up ? 18 : 44) * t, n = (up ? 13 : 46) * t, e = (up ? 2 : 6.500) * t, dot = (x, y) => `M${x - e} ${y}a${e} ${e} 0 1 0 ${2 * e} 0a${e} ${e} 0 1 0 ${-2 * e} 0Z`; let d;
       if (up) d = `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${at - n}A${n} ${n} 0 0 0 ${w} ${at + n}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${at + n}A${n} ${n} 0 0 0 0 ${at - n}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
       else d = `M${r} 0H${at - n}A${n} ${n} 0 0 0 ${at + n} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${at + n}A${n} ${n} 0 0 0 ${at - n} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
       const long = up ? w : h, room = long - 2 * n - 8 * e, k = Math.round(room / (e * 4.4)); for (let i = 0; i <= k; i++) { const p = n + 4 * e + room * i / k; d += up ? dot(p, at) : dot(at, p); }
-      return punch ? d + (up ? blossom(24 * t, 194 * t, 1.08 * t) : blossom(96 * t, 604 * t, 2.6 * t)) : d;
+      return punch ? d + (up ? blossom(24 * t, at - 108 * t, .9 * t) : blossom(96 * t, 604 * t, 2.6 * t)) : d;
     };
     const main = $('main'), pile = $('#pile'), shade = $('#shade'), last = TICKETS.length - 1, colour = i => THEMES[TICKETS[i].theme];
     const cards = TICKETS.map((k, i) => {
-      const e = document.createElement('section'), pic = k.film ? clip(k.film) + '.jpg' : `img/home-${colour(i)[0]}.webp`; e.className = 'tk'; e.style.cssText = `z-index:${20 - i};--m:${colour(i)[5]};--a:${colour(i)[6]}`;
+      const e = document.createElement('section'), h = i ? 'h2' : 'h1'; e.className = 'tk' + (k.pick ? ' picks' : ''); e.style.cssText = `z-index:${40 - i};--m:${colour(i)[5]};--a:${colour(i)[6]}`;
       e.innerHTML = `<img class="paper" alt="" draggable="false"><div class="in">${k.punch ? `<canvas class="chad"></canvas><svg class="cut" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="edge" x2="0" y2="1"><stop stop-color="#1b0716"/><stop offset="1" stop-color="#e9b9d2"/></linearGradient></defs><path fill="none" stroke="url(#edge)" stroke-width="1.5" d="${blossom(0, 0, 1)}"/></svg>` : ''}
-        <div class="tag">${k.tag}</div>${k.head}${k.pick ? '<div class="dots" role="group" aria-label="Theme"></div>' : ''}<p class="say">${k.say}</p>
-        <div class="ph"><img src="${pic}" alt="${k.alt || ''}" draggable="false"></div>
-        <div class="stub"><dl>${k.facts.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl><svg class="stamp" viewBox="0 0 230 230" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="115" cy="115" r="108" stroke-width="5"/><circle cx="115" cy="115" r="94" stroke-width="2.500"/></g><g fill="currentColor" text-anchor="middle"><text x="115" y="112" font-family="Anton" font-size="52">KIPPU</text><text x="115" y="152" font-weight="700" font-size="22" letter-spacing="1">${['TRIP APP', 'ROUTE', 'YEN', 'DRIVER', 'PUNCHED', 'THEMES'][i]}</text></g></svg><svg class="bar" aria-hidden="true"></svg>${k.foot ? `<p>${k.foot}</p>` : ''}</div></div>`;
+        <div class="col"><div class="tag">${k.tag}</div><${h}>${k.head.join(' <br>')}</${h}>${k.big ? `<div class="big">${k.big}</div>` : ''}${k.pick ? '<div class="dots" role="group" aria-label="Theme"></div>' : ''}<p class="say">${k.say}</p></div>
+        <div class="ph"><img alt="${k.alt || ''}" draggable="false"></div>
+        <div class="stub"><dl>${k.facts.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl><svg class="stamp" viewBox="0 0 230 230" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="115" cy="115" r="108" stroke-width="5"/><circle cx="115" cy="115" r="94" stroke-width="2.500"/></g><g fill="currentColor" text-anchor="middle"><text x="115" y="112" font-family="Anton" font-size="52">KIPPU</text><text x="115" y="152" font-weight="700" font-size="22" letter-spacing="1">${k.stamp}</text></g></svg><svg class="bar" aria-hidden="true"></svg>${k.foot ? `<p>${k.foot}</p>` : ''}</div></div>`;
       pile.append(e); code($('.bar', e)); return e;
     });
 
     // The paper of a ticket, drawn once: its colours, the waves, and every hole cut out of it
-    let t = 1, up = false, W = 1, H = 1, step = 30; const waves = u => { const p = new Path2D(), z = u / 84, l = Math.asin(21 / 40), arc = (x, y, r, a, b) => { p.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); p.arc(x, y, r, a, b); }; return (w, h) => { for (let y = 0; y < h; y += 42 * z) for (let x = 0; x < w; x += 84 * z) { for (const r of [40, 27, 14]) arc(x + 42 * z, y + 42 * z, r * z, Math.PI, 2 * Math.PI); arc(x, y + 63 * z, 40 * z, -Math.PI / 2, -l); arc(x + 84 * z, y + 63 * z, 40 * z, Math.PI + l, 1.5 * Math.PI); } return [p, 3 * z]; }; };
-    const inks = (c, i, w, h) => { c.fillStyle = colour(i)[5]; c.fillRect(0, 0, w, h); const [p, n] = waves((up ? 30 : 84) * t)(w, h); c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.strokeStyle = 'rgba(255,255,255,.075)'; c.lineWidth = n; c.stroke(p); c.restore(); };
+    let at = 0, t = 1, up = false, W = 1, H = 1, step = 30; const waves = u => { const p = new Path2D(), z = u / 84, l = Math.asin(21 / 40), arc = (x, y, r, a, b) => { p.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); p.arc(x, y, r, a, b); }; return (w, h) => { for (let y = 0; y < h; y += 42 * z) for (let x = 0; x < w; x += 84 * z) { for (const r of [40, 27, 14]) arc(x + 42 * z, y + 42 * z, r * z, Math.PI, 2 * Math.PI); arc(x, y + 63 * z, 40 * z, -Math.PI / 2, -l); arc(x + 84 * z, y + 63 * z, 40 * z, Math.PI + l, 1.5 * Math.PI); } return [p, 3 * z]; }; };
     const sharp = () => Math.min(devicePixelRatio || 1, up ? 2.5 : 1.5);
+    // The waves and the outline are the same on every ticket, so they are drawn once for each size and then only copied
+    const sheet = {}; const once = (name, w, h, draw) => { const q = sharp(), k = [w, h, q].join(), o = sheet[name]; if (o?.k === k) return o.c; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(w * q); c.height = Math.round(h * q); g.scale(c.width / w, c.height / h); draw(g); sheet[name] = {k, c}; return c; };
+    const inks = (c, i, w, h) => { c.fillStyle = colour(i)[5]; c.fillRect(0, 0, w, h); c.drawImage(once('waves' + (w < cut * .5 ? 'chad' : ''), w, h, g => { const [p, n] = waves((up ? 30 : 84) * t)(w, h); g.strokeStyle = 'rgba(255,255,255,.075)'; g.lineWidth = n; g.stroke(p); }), 0, 0, w, h); };
     function paper(i) {
-      const im = $('.paper', cards[i]), c = document.createElement('canvas'), q = sharp(), g = c.getContext('2d'); c.width = Math.round(W * q); c.height = Math.round(H * q); g.scale(c.width / W, c.height / H); g.clip(new Path2D(outline(W, H, t, up, TICKETS[i].punch)), 'evenodd');
-      g.fillStyle = colour(i)[9]; g.fillRect(0, 0, W, H); inks(g, i, up ? W : W * .722, up ? H * .75 : H); const turn = im.turn = (im.turn || 0) + 1;
-      c.toBlob(b => { if (turn !== im.turn) return; const old = im.src; im.src = URL.createObjectURL(b); if (old) im.decode().catch(() => {}).then(() => URL.revokeObjectURL(old)); c.width = c.height = 0; }); // a picture is lighter to move than a live canvas
-      const d = $('.chad', cards[i]); if (d) { const n = (up ? 108 : 260) * t, z = d.getContext('2d'); d.width = d.height = Math.round(n * q); z.scale(d.width / n, d.width / n); z.clip(new Path2D(blossom(0, 0, n / 100))); inks(z, i, n, n); }
+      const im = $('.paper', cards[i]); im.size = W + 'x' + H; const c = document.createElement('canvas'), q = sharp(), g = c.getContext('2d'); c.width = Math.round(W * q); c.height = Math.round(H * q); g.scale(c.width / W, c.height / H);
+      g.fillStyle = colour(i)[9]; g.fillRect(0, 0, W, H); inks(g, i, up ? W : cut, up ? cut : H); g.globalCompositeOperation = 'destination-in'; g.drawImage(once('shape' + !!TICKETS[i].punch, W, H, m => m.fill(new Path2D(outline(W, H, t, up, TICKETS[i].punch, cut)), 'evenodd')), 0, 0, W, H); const turn = im.turn = (im.turn || 0) + 1;
+      const d = $('.chad', cards[i]); if (d) { const n = (up ? 90 : 260) * t, z = d.getContext('2d'); d.width = d.height = Math.round(n * q); z.scale(d.width / n, d.width / n); z.clip(new Path2D(blossom(0, 0, n / 100))); inks(z, i, n, n); }
+      return new Promise(done => c.toBlob(b => { done(); if (turn !== im.turn) return; const old = im.src; im.src = URL.createObjectURL(b); if (old) im.decode().catch(() => {}).then(() => URL.revokeObjectURL(old)); c.width = c.height = 0; })); // a picture is lighter to move than a live canvas
     }
+    // The tickets near the top get their paper and picture first. The rest get theirs one by one while nobody is swiping, so a swipe never waits for one
+    const near = n => Promise.all(cards.map((e, i) => {
+      const on = i >= n - 2 && i <= n + 4, im = $('.paper', e), ph = $('.ph img', e), v = $('video', e); if (on && !ph.src) ph.src = TICKETS[i].film ? clip('p-' + TICKETS[i].film) + '.jpg' : `img/home-${colour(i)[0]}.webp`;
+      if (v && Math.abs(i - n) > 2) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
+      return on && im.size !== W + 'x' + H ? paper(i) : 0; }));
+    let idle; const others = () => { clearTimeout(idle); idle = setTimeout(() => { const i = cards.findIndex(e => $('.paper', e).size !== W + 'x' + H); if (i < 0) return; if (!me && !busy) paper(i); others(); }, 90); }; let busy = 0;
+    // Headlines are as big as their room allows
+    const pen = document.createElement('canvas').getContext('2d'); pen.font = '100px Anton'; let cut = 1;
+    const heads = () => cards.forEach((e, i) => { const k = TICKETS[i], n = k.head.length, r = Math.max(...(up && k.pick ? [k.head.join(' ')] : k.head).map(x => pen.measureText(x.toUpperCase()).width)) / 100, room = up ? $('.col', e).clientWidth / t - 2 : 920; e.style.setProperty('--f', Math.min(room / r, up ? (n > 1 ? 46 : 80) : n > 1 ? (k.pick ? 190 : k.punch ? 172 : 560 / n) : 372).toFixed(1)); });
     function size() {
-      const w = pile.clientWidth, h = pile.clientHeight, u = matchMedia('(max-aspect-ratio:1/1)').matches; if (!w || w === W && h === H && u === up) return; up = u; W = w; H = h; t = W / (up ? 350 : 2160); step = (up ? 11 : 30) * t; cards.forEach((_, i) => paper(i)); rest();
+      const w = pile.clientWidth, h = pile.clientHeight, u = matchMedia('(max-aspect-ratio:1/1)').matches; if (!w || w === W && h === H && u === up) return; up = u; W = w; H = h; t = W / (up ? 350 : 2160); step = (up ? 11 : 30) * t; cut = up ? $('.stub').offsetTop : W * .722; heads(); near(at); rest(); others();
     }
 
     // Where everything is. A move is only ever a transform, so the phone's graphics chip can do it alone
-    const CSS = 'cubic-bezier(.22,.68,.2,1)'; let at = 0, side = cards.map(() => 'x');
+    const CSS = 'cubic-bezier(.22,.68,.2,1)'; let side = cards.map(() => 'x');
     const put = (e, tf, ms = 0) => { e.style.transition = ms && !calm ? `transform ${ms}ms ${CSS}` : 'none'; e.style.transform = tf; };
     const gone = (i, k = 1) => side[i] === 'x' ? `translate3d(${-k * (innerWidth / 2 + W / 2 + 60)}px,0,0) rotate(${-k * 7}deg)` : `translate3d(0,${-k * (innerHeight + 60)}px,0) rotate(${-k * 3}deg)`;
     const under = d => { const n = Math.min(Math.max(d, 0), 3); return `translate3d(0,${n * step}px,0) scale(${1 - n * .021})`; };
@@ -280,22 +310,23 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // p: how far the top ticket is on its way out, or (below zero) the one before it on its way back
     function follow(p, ms = 0) { cards.forEach((e, i) => { if (i > at || i === at && p < 0) put(e, under(i - at - p), ms); }); floor(at + p, ms); }
     function rest(ms = 0) { cards.forEach((e, i) => { put(e, i < at ? gone(i) : under(i - at), ms); e.classList.toggle('away', i < at - 1 || i > at + 3); }); floor(at, ms); if (!ms) cards[at - 1]?.classList.add('away'); }
-    const bg = all('.bg', main); let lit = 0; const page = () => { const c = colour(at); if (bg[lit].dataset.c !== c[7]) { lit ^= 1; bg[lit].dataset.c = c[7]; bg[lit].style.background = c[7]; bg[lit].classList.add('on'); bg[lit ^ 1].classList.remove('on'); } $('#at').style.setProperty('--k', c[1] === 'Yakei' ? '#fff' : c[5]); };
+    const bg = all('.bg', main); let lit = 0; const page = () => { const c = colour(at); if (bg[lit].dataset.c !== c[7]) { lit ^= 1; bg[lit].dataset.c = c[7]; bg[lit].style.background = c[7]; bg[lit].classList.add('on'); bg[lit ^ 1].classList.remove('on'); } };
 
     // A film keeps running while its ticket moves. The next one starts when its ticket has landed: starting one in the middle of a swipe would make it stutter
     let calmDown; const hush = but => { clearTimeout(calmDown); all('video', pile).forEach(v => v === but || v.pause()); };
-    const roll = ms => { clearTimeout(calmDown); if (calm) return; calmDown = setTimeout(() => { const k = TICKETS[at], box = $('.ph', cards[at]); let v = $('video', box); hush(v); if (!k.film) return; if (!v) { v = document.createElement('video'); v.src = clip(k.film) + '.mp4'; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), {once: true}); box.append(v); } film(v, true); }, ms); };
+    const roll = ms => { clearTimeout(calmDown); if (calm) return; calmDown = setTimeout(() => { const k = TICKETS[at], box = $('.ph', cards[at]); let v = $('video', box); hush(v); if (!k.film) return; if (!v) { v = document.createElement('video'); v.src = clip('p-' + k.film) + '.mp4'; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), {once: true}); box.append(v); } film(v, true); }, ms); };
     let tidy; function show(n, ms = 520) {
-      n = clamp(n, 0, last); const from = at; at = n; page(); clearTimeout(tidy);
+      n = clamp(n, 0, last); busy = 1; const from = at; at = n; page(); clearTimeout(tidy);
       cards.forEach((e, i) => { e.inert = i !== at; e.classList.toggle('dim', i === at + 1 && !!TICKETS[at].punch); if (i >= at - 1 && i <= at + 3 || i === from) e.classList.remove('away'); });
       rest(ms); $$at.forEach((b, i) => i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); cards[at - 1]?.classList.remove('away');
-      if (from !== at) roll(ms + 120); tidy = setTimeout(() => { cards.forEach((e, i) => e.classList.toggle('away', i < at || i > at + 3)); if (TICKETS[at].punch) cards[at].classList.add('punched'); }, ms + 40);
+      if (from !== at) roll(ms + 120); tidy = setTimeout(() => { cards.forEach((e, i) => e.classList.toggle('away', i < at || i > at + 3)); if (TICKETS[at].punch) cards[at].classList.add('punched'); near(at); busy = 0; }, ms + 40);
     }
-    $('#at').innerHTML = TICKETS.map(k => `<button type="button" aria-label="${k.tag}"></button>`).join(''); const $$at = [...$('#at').children]; $$at.forEach((b, i) => b.addEventListener('click', () => { side.fill('x'); show(i); }));
+    // The strip below: one small ticket for each, in its own colour, as under Bookings in the app
+    $('#at').innerHTML = TICKETS.map((k, i) => `<button type="button" title="${k.tag}" aria-label="${k.tag}" style="--c:${colour(i)[5]};--d:${colour(i)[9]}"></button>`).join(''); const $$at = [...$('#at').children]; $$at.forEach((b, i) => b.addEventListener('click', () => { side.fill('x'); near(i).then(() => show(i)); }));
 
     // The last ticket wears any of the nine themes
-    const end = cards[last], dots = $('.dots'), im = $('.ph img', end), dd = all('dd', end); dd[0].className = 'ja'; dd[0].lang = 'ja';
-    const wear = i => { const c = THEMES[TICKETS[last].theme = i], pre = new Image(); end.style.setProperty('--m', c[5]); end.style.setProperty('--a', c[6]); $('#which').textContent = c[1]; [dd[0].textContent, dd[1].textContent, dd[2].textContent] = [c[2], c[3], c[4]]; pre.src = `img/home-${c[0]}.webp`; const then = () => { if (TICKETS[last].theme === i) { im.src = pre.src; im.alt = `Kippu's Home in the ${c[1]} theme`; } }; pre.decode().then(then, then); [...dots.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (W > 1) paper(last); if (at === last) page(); };
+    const end = cards[last], dots = $('.dots'), im = $('.ph img', end), dd = all('dd', end); dd[0].lang = 'ja';
+    const wear = i => { const c = THEMES[TICKETS[last].theme = i], pre = new Image(); end.style.setProperty('--m', c[5]); end.style.setProperty('--a', c[6]); $('.big', end).textContent = c[1]; [dd[0].textContent, dd[1].textContent, dd[2].textContent] = [c[2], c[3], c[4]]; pre.src = `img/home-${c[0]}.webp`; const then = () => { if (TICKETS[last].theme === i) { im.src = pre.src; im.alt = `Kippu's Home in the ${c[1]} theme`; } }; pre.decode().then(then, then); [...dots.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (W > 1) paper(last); $$at[last].style.setProperty('--c', c[5]); $$at[last].style.setProperty('--d', c[9]); if (at === last) page(); };
     dots.innerHTML = THEMES.map(c => `<button type="button" aria-label="${c[1]}" style="--c:${c[8]}"></button>`).join(''); [...dots.children].forEach((b, i) => b.addEventListener('click', () => wear(i)));
 
     // Your finger: left or up takes the top ticket along, right or down brings the last one back
@@ -318,7 +349,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     addEventListener('keydown', e => { const n = {ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1}[e.key] || (e.key === ' ' && !e.target.closest?.('button') ? 1 : 0); if (!n || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); side.fill('x'); show(at + n); });
     addEventListener('visibilitychange', () => document.hidden ? hush() : roll(200)); addEventListener('dragstart', e => e.preventDefault());
 
-    root.classList.add('deal'); wear(theme('Matsuri')); size(); show(0, 0); roll(700); new ResizeObserver(size).observe(pile);
+    root.classList.add('deal'); wear(theme('Matsuri')); size(); show(0, 0); roll(700); new ResizeObserver(size).observe(pile); document.fonts.load('100px Anton').then(heads);
   } else {
     code($('.code')); if (scrollY < 9) root.classList.add('fresh');
     // The cards beside the receipt: one film with the light of seven designs, side by side
