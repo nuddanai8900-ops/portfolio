@@ -71,32 +71,51 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* ---------- Swipe: a receipt that comes up out of the slot while you scroll ----------
    --s is one unit: the paper is 1120 of them wide */
-.swipe{--s:clamp(.54px,100vw/2560,1.15px);background:#1b1d28;color:#101322}
+.swipe{--s:min(100vw/2400,(100vh - 170px)/960,1.5px);background:#1b1d28;color:#101322}
 .swipe{display:flow-root}
 .night{position:fixed;inset:0;background:linear-gradient(#454b62,#1b1d28 80%)}
-#paper{position:relative;z-index:2;width:calc(var(--s)*1120);margin:calc(var(--s)*104) auto 0;padding:calc(var(--s)*84) calc(var(--s)*40) calc(var(--s)*150);background:#fff;margin-bottom:calc(var(--s)*240)}
-#paper::before,#paper::after{content:"";position:absolute;left:0;right:0;height:calc(var(--s)*24);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h30L15 24z'/%3E%3C/svg%3E") 0 0/calc(100%/36) 100% repeat-x}
+#paper{position:relative;z-index:2;width:calc(var(--s)*1640);margin:max(76px,calc(var(--s)*104)) auto 0;padding:calc(var(--s)*44) calc(var(--s)*40) calc(var(--s)*120);background:#fff;margin-bottom:calc(var(--s)*240)}
+#paper::before,#paper::after{content:"";position:absolute;left:0;right:0;height:calc(var(--s)*24);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h30L15 24z'/%3E%3C/svg%3E") 0 0/calc(100%/52) 100% repeat-x}
 #paper::after{top:calc(100% - .5px)}#paper::before{bottom:calc(100% - .5px);transform:scaleY(-1)}
-#paper h1{font-size:calc(var(--s)*190);line-height:1;letter-spacing:-.045em;text-align:center}
-#paper>p{font-size:calc(var(--s)*40);line-height:1.4;text-align:center;color:#4f5364;margin:calc(var(--s)*14) auto 0;text-wrap:balance}
-#paper video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:calc(var(--s)*44);background:#10121c}
-.lead{width:calc(var(--s)*640);margin:calc(var(--s)*60) auto 0;text-align:center}
-#loud{margin-top:calc(var(--s)*40);height:max(46px,calc(var(--s)*64));padding:0 max(24px,calc(var(--s)*36));border:0;border-radius:99px;background:#101322;color:#fff;font-family:inherit;font-weight:600;font-size:max(15px,calc(var(--s)*24));cursor:pointer}
-/* every scene is the same: a large film, and a headline with one line of text beside it. The sides take turns */
-.row{display:grid;grid-template-columns:calc(var(--s)*540) 1fr;align-items:center;gap:calc(var(--s)*80);margin:calc(var(--s)*200) calc(var(--s)*24) 0}
-.row:nth-of-type(even){grid-template-columns:1fr calc(var(--s)*540)}.row:nth-of-type(even) video{order:1}
-.row h2{font-size:calc(var(--s)*92);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
-.row p{font-size:max(15px,calc(var(--s)*34));line-height:1.5;color:#4f5364;margin-top:calc(var(--s)*28);text-wrap:pretty}
-.end{padding-top:calc(var(--s)*200);text-align:center;font-size:max(13px,calc(var(--s)*26));color:#5d6171;text-wrap:balance}
+/* a film: as wide as the paper, the words lie in the empty half that the film keeps for them. --s*13/16 is one point of the slides */
+.reel{position:relative;color:#f5f6fc}.reel+.reel,.fast,.fast+.reel{margin-top:calc(var(--s)*56)}
+.reel .pic{position:relative;aspect-ratio:16/9;border-radius:calc(var(--s)*44);overflow:hidden;background:#07080e;isolation:isolate}
+.reel video{width:100%;height:100%;object-fit:cover}
+.say{position:absolute;z-index:1;left:calc(var(--s)*104);top:0;bottom:0;width:calc(var(--s)*600);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.say h1{font-size:calc(var(--s)*192);line-height:.95;letter-spacing:-.05em;margin-left:-.05em}
+.say h2{font-size:calc(var(--s)*112);line-height:1.02;letter-spacing:-.047em;white-space:nowrap}
+.say p{font-size:max(15px,calc(var(--s)*32));line-height:1.42;color:#e2e6f5;margin-top:calc(var(--s)*32);max-width:calc(var(--s)*540);text-wrap:pretty}
+.say h1+p{font-size:max(17px,calc(var(--s)*42));line-height:1.3;color:#fff;max-width:calc(var(--s)*500)}
+.slim .say h2{font-size:calc(var(--s)*98)}
+.tight .say p{max-width:calc(var(--s)*440)}
+.own .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#play,#trailer button{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:max(46px,calc(var(--s)*68));padding:0 max(22px,calc(var(--s)*34));border:0;border-radius:99px;background:#fff;color:#101322;font-family:inherit;font-weight:600;font-size:max(15px,calc(var(--s)*25));cursor:pointer}
+#play{margin-top:calc(var(--s)*48)}#play svg{width:1em;height:1em}
+#trailer{border:0;padding:0;margin:auto;background:none;max-width:none;max-height:none;overflow:visible}#trailer[open]{display:flex;flex-direction:column;align-items:center;gap:18px}#trailer::backdrop{background:rgba(8,9,16,.86)}
+#trailer video{display:block;height:min(calc(100vh - 130px),calc((100vw - 40px)*16/9));height:min(calc(100svh - 130px),calc((100vw - 40px)*16/9));aspect-ratio:9/16;border-radius:24px;background:#07080e}
+.notes ul{list-style:none;padding:0;position:absolute;left:52%;right:6.6%;top:0;bottom:0;display:grid;align-content:center;gap:calc(var(--s)*24)}
+.notes li{display:flex;align-items:center;gap:calc(var(--s)*22);padding:calc(var(--s)*24) calc(var(--s)*28);border-radius:calc(var(--s)*36);background:#eef2ff;color:#15172e}
+.notes img{flex:none;width:calc(var(--s)*76);height:calc(var(--s)*76);border-radius:24%}
+.notes h3{font-size:calc(var(--s)*29);line-height:1.2;letter-spacing:-.02em}
+.notes li p{font-size:calc(var(--s)*24);line-height:1.32;margin-top:calc(var(--s)*5);color:#3d4260}
+@media(prefers-reduced-motion:no-preference){.notes .wait li{opacity:0;transform:translateY(calc(var(--s)*-60))}.notes li{transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.3,1)}.notes li:nth-child(2){transition-delay:.35s}.notes li:nth-child(3){transition-delay:.7s}.notes li:nth-child(4){transition-delay:1.05s}}
+/* the small things, six coloured fields as in the slides. --q is one point of the slides */
+.fast{--q:calc(var(--s)*.8125);display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:calc(var(--s)*44);overflow:hidden}
+.sq{position:relative;height:calc(var(--q)*540);overflow:hidden}
+.sq h3{position:absolute;left:calc(var(--q)*52);top:calc(var(--q)*424);font-size:calc(var(--q)*64);line-height:1.05;letter-spacing:-.04em;white-space:nowrap}
+.sq p{line-height:1.36}.sq .big{position:absolute;font-weight:700;line-height:1;white-space:nowrap}
+.pill{position:absolute;border-radius:calc(var(--q)*34);padding:0 calc(var(--q)*34);font-size:calc(var(--q)*52);line-height:calc(var(--q)*96)!important;font-weight:700;letter-spacing:-.04em;background:#fff;white-space:nowrap}
+.pill[style*="140"]{line-height:calc(var(--q)*140)!important}
+.end{padding-top:calc(var(--s)*90);text-align:center;font-size:max(13px,calc(var(--s)*26));color:#5d6171;text-wrap:balance}
 .end strong{display:block;font-size:calc(var(--s)*110);line-height:1.1;letter-spacing:-.04em;color:#101322}
 .end svg{display:block;width:calc(var(--s)*560);height:calc(var(--s)*130);margin:calc(var(--s)*60) auto calc(var(--s)*40)}
-#machine{position:fixed;z-index:3;left:50%;bottom:0;width:calc(var(--s)*1360);height:calc(var(--s)*112);margin-left:calc(var(--s)*-680);border-radius:calc(var(--s)*56) calc(var(--s)*56) 0 0;background:linear-gradient(#3b4055,#222532);box-shadow:inset 0 max(1px,calc(var(--s)*2)) 0 #6a7190,0 calc(var(--s)*-10) calc(var(--s)*40) rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:calc(var(--s)*26);padding-top:calc(var(--s)*20)}
-#slot{position:fixed;z-index:1;left:50%;bottom:calc(var(--s)*92);width:calc(var(--s)*1240);height:calc(var(--s)*44);margin-left:calc(var(--s)*-620);border-radius:calc(var(--s)*22);background:#05060a}
+#machine{position:fixed;z-index:3;left:50%;bottom:0;width:calc(var(--s)*1860);height:calc(var(--s)*112);margin-left:calc(var(--s)*-930);border-radius:calc(var(--s)*56) calc(var(--s)*56) 0 0;background:linear-gradient(#3b4055,#222532);box-shadow:inset 0 max(1px,calc(var(--s)*2)) 0 #6a7190,0 calc(var(--s)*-10) calc(var(--s)*40) rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:calc(var(--s)*26);padding-top:calc(var(--s)*20)}
+#slot{position:fixed;z-index:1;left:50%;bottom:calc(var(--s)*92);width:calc(var(--s)*1750);height:calc(var(--s)*44);margin-left:calc(var(--s)*-875);border-radius:calc(var(--s)*22);background:#05060a}
 #machine::before{content:"";position:absolute;left:calc(var(--s)*60);right:calc(var(--s)*60);top:0;height:calc(var(--s)*16);border-radius:0 0 calc(var(--s)*16) calc(var(--s)*16);background:#05060a}
 #machine i{width:calc(var(--s)*60);height:calc(var(--s)*14);border-radius:calc(var(--s)*7);background:#4a5068;transition:background-color .5s}
 #machine.on i{background:#3ddc84;transition-duration:.05s}
 #machine.on i:nth-child(2){transition-delay:.05s}#machine.on i:nth-child(3){transition-delay:.1s}#machine.on i:nth-child(4){transition-delay:.15s}
-.cd{position:fixed;z-index:1;width:calc(var(--s)*400);aspect-ratio:1.584;border-radius:calc(var(--s)*20);overflow:hidden;color:#fff;font-weight:600;font-size:calc(var(--s)*24);left:calc(50% + var(--s)*var(--x));top:var(--y);transform:rotate(var(--r));box-shadow:0 calc(var(--s)*16) calc(var(--s)*30) rgba(0,0,0,.35);background:#15161f center/cover}
+.cd{position:fixed;z-index:1;width:calc(var(--s)*330);aspect-ratio:1.584;border-radius:calc(var(--s)*20);overflow:hidden;color:#fff;font-weight:600;font-size:calc(var(--s)*24);left:calc(50% + var(--s)*var(--x));top:var(--y);transform:rotate(var(--r));box-shadow:0 calc(var(--s)*16) calc(var(--s)*30) rgba(0,0,0,.35);background:#15161f center/cover}
 .cd canvas{position:absolute;inset:0;width:100%;height:100%}
 .cd span{position:absolute;top:8%;left:6.5%}.cd span+span{left:auto;right:6.5%}
 .cd svg{position:absolute;left:6.5%;top:27%;width:13%}
@@ -135,18 +154,20 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 }
 @media(max-width:700px){
   #home{height:48px}
-  .swipe{--s:calc((100vw - 40px)/1120)}
+  .swipe{--s:calc((100vw - 40px)/1640)}
   body:has(.swipe) #home{left:50%;top:auto;bottom:10px;transform:translateX(-50%);box-shadow:none}
-  #paper{margin-top:36px;margin-bottom:134px;padding:38px 10px 56px}
+  #paper{margin-top:36px;margin-bottom:134px;padding:34px 10px 48px}
   #paper::before,#paper::after{height:10px;background-size:calc(100%/22) 100%}
-  #paper h1{font-size:21vw}
-  #paper>p{font-size:18px;margin-top:10px;padding:0 20px}
-  #paper video{border-radius:20px}
-  .lead{width:auto;margin-top:34px}#loud{margin-top:22px}
-  .row,.row:nth-of-type(even){display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;margin:84px 0 0;text-align:center}.row:nth-of-type(even) video{order:0}
-  .row h2{font-size:38px}
-  .row p{font-size:17px;margin-top:10px;padding:0 12px;text-wrap:balance}
-  .end{padding-top:84px;font-size:14px}.end strong{font-size:44px}.end svg{width:70%;height:54px;margin:24px auto 18px}
+  .reel{color:#101322}.reel+.reel,.fast,.fast+.reel{margin-top:76px}
+  .reel .pic{aspect-ratio:var(--w)/1080;border-radius:22px}
+  .say,.own .say{position:static;width:auto;height:auto;clip-path:none;overflow:visible;padding:0 8px 24px;align-items:center;text-align:center}.last .say{display:none}
+  .say h1{font-size:21vw;margin:0}.say h2,.slim .say h2{font-size:42px;line-height:1.04}.say h2 br{display:none}.say h2{white-space:normal;text-wrap:balance}
+  .say p,.say h1+p{font-size:17px;line-height:1.45;color:#4f5364;margin-top:12px;max-width:none!important;text-wrap:balance}
+  #play{margin-top:20px;background:#101322;color:#fff}
+  .notes ul{left:12px;right:12px;gap:10px}.notes li{gap:11px;padding:12px;border-radius:18px}.notes img{width:36px;height:36px}
+  .notes h3{font-size:15px}.notes li p{font-size:13.5px;margin-top:2px}
+  .fast{--q:calc((100vw - 60px)/1280);grid-template-columns:1fr 1fr;border-radius:22px}.sq>p:not(.big):not(.pill){display:none}
+  .end{padding-top:44px;font-size:14px}.end strong{font-size:44px}.end svg{width:70%;height:54px;margin:24px auto 18px}
   #machine{width:100vw;margin-left:-50vw;height:76px;border-radius:30px 30px 0 0;gap:10px;padding-top:8px}#machine i:nth-child(3){margin-left:172px}
   #machine::before{left:14px;right:14px;height:7px;border-radius:0 0 8px 8px}
   #machine i{width:26px;height:6px}
@@ -167,17 +188,31 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   <div class="night"></div>
   <div id="slot"></div>
   <article id="paper">
-    <h1>Swipe</h1><p>The spending tracker that feels like paying.</p>
-    <div class="lead"><video data-film="t-film" aria-label="The Swipe trailer, one minute"></video><button type="button" id="loud">Play with sound</button></div>
-    <section class="row"><video data-film="t-pay" aria-label="An amount is typed, a category is flicked up, a card taps the reader, and the log fills with tiles"></video><div><h2>Four moves</h2><p>Type what you spent, flick up a category and tap your card. It feels like paying, but no money moves.</p></div></section>
-    <section class="row"><video data-film="t-snap" aria-label="A Japanese receipt is photographed and turns into ringgit"></video><div><h2>Paid abroad?</h2><p>Take a photo of the receipt, even a Japanese one, or type the price in any of 153 currencies.</p></div></section>
-    <section class="row"><video data-film="t-auto" aria-label="A purchase appears by itself, then the page of claims"></video><div><h2>Hands off</h2><p>Apple Pay and receipts by email add themselves. Work expenses end up on one page, ready to send.</p></div></section>
-    <section class="row"><video data-film="t-cards" aria-label="The card changes design, the app turns dark, and the twenty designs slide past"></video><div><h2>Your card</h2><p>Twenty designs, each with its own moving light. The whole app comes in light or dark.</p></div></section>
-    <section class="row"><video data-film="t-alive" aria-label="A card with a pixel face, then a card with fish"></video><div><h2>Cards that react</h2><p>One has a face that worries when your limit gets close. The other is a fish tank: every expense to claim is a fish.</p></div></section>
-    <section class="row"><video data-film="t-bit" aria-label="The 8 key is tapped and every screen turns into pixels"></video><div><h2>A secret</h2><p>Tap 8 eight times and the whole app turns 8-bit.</p></div></section>
-    <section class="row"><video data-film="t-small" aria-label="The smaller features, one after the other"></video><div><h2>The small things</h2><p>Undo, a widget, low money alerts. It works without a signal, and there are no ads.</p></div></section>
-    <div class="end"><strong>Type it. Flick&nbsp;it. Tap&nbsp;it. Done.</strong><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.</div>
+    <section class="reel" style="--w:760"><div class="say"><h1>Swipe</h1><p>Tracking money is boring. Swipe makes it feel like paying.</p><button type="button" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 3.200v13.600c0 .8.9 1.300 1.600.9l10.700-6.800c.6-.4.6-1.300 0-1.700L6.600 2.400C5.900 1.900 5 2.400 5 3.200z"/></svg>Watch the trailer</button></div><div class="pic"><video data-film="cover" aria-label="Swipe on an iPhone over blue silk, with two bank cards"></video></div></section>
+    <section class="reel own" style="--w:700"><div class="say"><h2>Type it. Flick&nbsp;it. Tap&nbsp;it.</h2><p>The tap is just for fun. No money moves.</p></div><div class="pic"><video data-film="how" aria-label="64.90 is typed, Shopping is flicked up, the card taps the reader and the purchase is in the log"></video></div></section>
+    <section class="reel" style="--w:720"><div class="say"><h2>Where did<br> it all go?</h2><p>The biggest tile knows. Under it, every purchase is printed on one long receipt.</p></div><div class="pic"><video data-film="grow" aria-label="The Shopping tile grows, then the page scrolls down to the receipt"></video></div></section>
+    <section class="reel" style="--w:700"><div class="say"><h2>Ramen in<br> Tokyo?</h2><p>Snap the receipt, even if you can’t read it. Swipe finds the shop, the total and the currency.</p></div><div class="pic"><video data-film="cam" aria-label="A photo of a Japanese ramen receipt becomes 1,980 yen, and the card taps the reader"></video></div></section>
+    <section class="reel" style="--w:700"><div class="say"><h2>¥1,980 is<br> how much?</h2><p>Know before you pay. 153 currencies, with the card’s foreign fee already added.</p></div><div class="pic"><video data-film="cur" aria-label="Japanese yen is picked and 1,980 is typed, with a wall of flags behind"></video></div></section>
+    <section class="reel notes" style="--w:760"><div class="say"><h2>It fills<br> itself in.</h2><p>Apple Pay, bank texts and email receipts add themselves. It only asks when it isn’t sure.</p></div><div class="pic"><video data-film="auto" aria-label="Blue ink moving slowly"></video><ul><li><img src="img/swipe-icon.png" alt=""><div><h3>Does this go on your claim?</h3><p>An email from Paper &amp; Pen names your card: RM&nbsp;149.00.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>RM 42.00 added to your claim</h3><p>Lunch at Noodle Bar. Tap to add who you were with.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Is this the same purchase?</h3><p>RM&nbsp;14.50 at Kopi Corner, and the RM&nbsp;14.50 you added.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Under 20% left</h3><p>RM&nbsp;86.30 at Green Grocer. RM&nbsp;780.00 left.</p></div></li></ul></div></section>
+    <section class="reel tight" style="--w:900"><div class="say"><h2>“Online<br> shop”?</h2><p>That is all the bank tells you. Show Swipe a screenshot of the order, and it knows you bought shoes.</p></div><div class="pic"><video data-film="knows" aria-label="A purchase called Online Shop. After a screenshot of the order, the log says Fleeto shoes, under Shopping"></video></div></section>
+    <section class="reel" style="--w:760"><div class="say"><h2>Get<br> paid back.</h2><p>Swipe sorts what you’re owed by date and adds it up. Whoever pays you back gets one page, and never needs the app.</p></div><div class="pic"><video data-film="claims" aria-label="The claim list becomes one page with a total of RM 593, then: paid back"></video></div></section>
+    <section class="reel" style="--w:700"><div class="say"><h2>Too much<br> coffee?</h2><p>Give it a card of its own. Any habit can be a category, with its own icon and colour.</p></div><div class="pic"><video data-film="cats" aria-label="A new category called Coffee is made, with a cup and an orange colour"></video></div></section>
+    <section class="reel" style="--w:700"><div class="say"><h2>Your keys,<br> your card.</h2><p>Frosted or black keys, light or dark. On auto, it changes with your iPhone.</p></div><div class="pic"><video data-film="set" aria-label="Another card design is picked, then the app turns dark"></video></div></section>
+    <section class="reel" style="--w:960"><div class="say"><h2>Twenty<br> cards.</h2><p>Silk, ink, liquid metal, cut ice, a red sun. All original artwork, and the light on them moves.</p></div><div class="pic"><video data-film="wall" aria-label="One card design after another, then a moving wall of all twenty"></video></div></section>
+    <section class="reel" style="--w:960"><div class="say"><h2>One has<br> feelings.</h2><p>It reacts while you type: a gasp when a purchase takes you under 20%. After midnight, it sleeps.</p></div><div class="pic"><video data-film="face" aria-label="A black card with a pixel face: happy, in love, worried, then cross"></video></div></section>
+    <section class="reel slim" style="--w:960"><div class="say"><h2>Spend more,<br> bigger fish.</h2><p>Each fish is an expense you still have to claim. Send the claim, and they swim away.</p></div><div class="pic"><video data-film="fish" aria-label="A fish tank on the debit card. Coffee adds a small fish, a flight the biggest"></video></div></section>
+    <section class="reel own" style="--w:700"><div class="say"><h2>Tap 8.<br> Eight times.</h2><p>That is the secret. Eight more taps bring it back.</p></div><div class="pic"><video data-film="bit" aria-label="8 is tapped eight times and the whole app turns 8-bit"></video></div></section>
+    <section class="reel" style="--w:960"><div class="say"><h2>Don’t even<br> open it.</h2><p>What’s left and what you’re owed, on your Home Screen. The 8-bit look is there too.</p></div><div class="pic"><video data-film="widget" aria-label="Four Home Screen widgets, two of them in 8-bit"></video></div></section>
+    <section class="fast" aria-label="And also"><div class="sq" style="background:#ffc94d"><svg viewBox="0 0 100 100" style="width:calc(var(--q)*250);height:calc(var(--q)*250);position:absolute;left:calc(var(--q)*52);top:calc(var(--q)*74)" aria-hidden="true" fill="none" stroke="#2a1a05" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 33A39.5 39.5 0 1 1 10.5 50"/><path d="M12 13V34H32"/></svg><p class="big" style="left:calc(var(--q)*326);top:calc(var(--q)*164);font-size:calc(var(--q)*84);letter-spacing:calc(var(--q)*-4);color:#2a1a05">18.50</p><h3 style="color:#2a1a05">Undo.</h3></div>
+<div class="sq" style="background:#2f6bff"><div style="position:absolute;left:calc(var(--q)*52);top:calc(var(--q)*252);width:calc(var(--q)*56);height:calc(var(--q)*72);border-radius:calc(var(--q)*18);background:#ffffff"></div><div style="position:absolute;left:calc(var(--q)*126);top:calc(var(--q)*194);width:calc(var(--q)*56);height:calc(var(--q)*130);border-radius:calc(var(--q)*18);background:#7ba2ff"></div><div style="position:absolute;left:calc(var(--q)*200);top:calc(var(--q)*136);width:calc(var(--q)*56);height:calc(var(--q)*188);border-radius:calc(var(--q)*18);background:#7ba2ff"></div><div style="position:absolute;left:calc(var(--q)*274);top:calc(var(--q)*78);width:calc(var(--q)*56);height:calc(var(--q)*246);border-radius:calc(var(--q)*18);background:#7ba2ff"></div><h3 style="color:#ffffff">Works offline.</h3></div>
+<div class="sq" style="background:#6a3fd8"><p class="pill" style="left:calc(var(--q)*52);top:calc(var(--q)*78);color:#2a1466">Lunch 9</p><p class="pill" style="left:calc(var(--q)*306);top:calc(var(--q)*78);color:#2a1466">Dinner 12</p><p class="pill" style="left:calc(var(--q)*52);top:calc(var(--q)*202);width:calc(var(--q)*532);font-size:calc(var(--q)*84);line-height:calc(var(--q)*140);letter-spacing:calc(var(--q)*-4);border-radius:calc(var(--q)*44);background:#ffe27a;color:#2a1466">Meals 21</p><h3 style="color:#ffffff">Combine two.</h3></div>
+<div class="sq" style="background:#0f7f77"><p class="pill" style="left:calc(var(--q)*52);top:calc(var(--q)*78);width:calc(var(--q)*440);color:#0b3f3b">Kopi Corner</p><p class="pill" style="left:calc(var(--q)*52);top:calc(var(--q)*202);width:calc(var(--q)*440);font-size:calc(var(--q)*84);line-height:calc(var(--q)*140);letter-spacing:calc(var(--q)*-4);border-radius:calc(var(--q)*44);background:#ffe27a;color:#0b3f3b">64.90</p><h3 style="color:#ffffff">Edit anything.</h3></div>
+<div class="sq" style="background:#cf2a22"><p class="big" style="left:calc(var(--q)*44);top:calc(var(--q)*60);font-size:calc(var(--q)*230);letter-spacing:calc(var(--q)*-14);color:#ffffff">20%</p><p style="position:absolute;left:calc(var(--q)*52);top:calc(var(--q)*306);width:calc(var(--q)*540);color:#ffffff;font-size:calc(var(--q)*34)">And a check every evening.</p><h3 style="color:#ffffff">Low money alerts.</h3></div>
+<div class="sq" style="background:#0a0b12"><p class="big" style="left:calc(var(--q)*108);top:calc(var(--q)*132);font-size:calc(var(--q)*140);letter-spacing:calc(var(--q)*-7);color:#ffffff">AD</p><svg viewBox="0 0 300 230" style="width:calc(var(--q)*300);height:calc(var(--q)*230);position:absolute;left:calc(var(--q)*52);top:calc(var(--q)*88)" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"><rect x="8" y="8" width="284" height="214" rx="44"/><path d="M36 200L264 30" stroke="#0a0b12" stroke-width="40"/><path d="M22 210L278 20"/></svg><h3 style="color:#ffffff">No ads.</h3></div></section>
+    <section class="reel own last" style="--w:760"><div class="say"><h2>Type it. Flick&nbsp;it. Tap&nbsp;it. Done.</h2><p></p></div><div class="pic"><video data-film="end" aria-label="Type it. Flick it. Tap it. Done. Then the Swipe icon"></video></div></section>
+    <div class="end"><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.<br>No money moves when you tap.</div>
   </article>
+  <dialog id="trailer" aria-label="Trailer"><video src="film/t-film.mp4" poster="film/t-film.jpg" preload="none" controls playsinline></video><button type="button">Close</button></dialog>
   <div id="machine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 
@@ -195,7 +230,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   // The page shows once its letters are here, or after 2.5 seconds at the latest
   const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => {}), letters = L => within(Promise.all(L.map(f => document.fonts.load(f))), 2500);
   const touch = matchMedia('(pointer:coarse)').matches; const clip = n => 'film/' + n;
-  const film = (v, on) => { v.loop = v.playsInline = true; v.muted = !v.loud; if (on && !calm) v.play().catch(() => {}); else v.pause(); };
+  const film = (v, on) => { v.muted = v.loop = v.playsInline = true; if (on && !calm) v.play().catch(() => {}); else v.pause(); };
 
   if (!swipe) {
     // Kippu's nine themes, named as in the app: picture, name, in Japanese, what it means, shape of its punch, then ticket, accent, page, dot, paper
@@ -323,7 +358,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     code($('.code')); letters(['400 16px "Instrument Sans"', '700 16px "Instrument Sans"']).then(() => { if (scrollY < 9) root.classList.add('fresh'); root.classList.remove('wait'); });
     // The cards beside the receipt: one film with the light of seven designs, side by side
     const REEL = ['titanium', 'silk', 'glacier', 'chrome', 'underglow', 'akai', 'prism'], chip = '<svg viewBox="0 0 44 34"><rect width="44" height="34" rx="8" fill="#c9ccd4"/><path d="M15 0v34M29 0v34M0 12h15M0 22h15M29 12h15M29 22h15" stroke="#7d818c" stroke-width="1.6"/></svg>';
-    const beside = [['silk', -1100, '21%', -7], ['underglow', -1040, '46%', 5], ['chrome', -1110, '71%', -3], ['titanium', 720, '17%', 6], ['akai', 670, '43%', -5], ['prism', 730, '68%', 4]].map(([n, x, y, r]) => {
+    const beside = [['silk', -1190, '20%', -7], ['underglow', -1160, '45%', 5], ['chrome', -1180, '69%', -3], ['titanium', 855, '17%', 6], ['akai', 835, '42%', -5], ['prism', 860, '66%', 4]].map(([n, x, y, r]) => {
       const e = document.createElement('div'); e.className = 'cd'; e.style.cssText = `--x:${x};--y:${y};--r:${r}deg;background-image:url(img/${n}.webp)`; e.innerHTML = `<canvas width="640" height="404"></canvas><span>${n === 'silk' ? 'Debit' : 'Credit'}</span><span>•••• ${n === 'silk' ? 5678 : 1234}</span>${chip}`; $('main').append(e); return [e.firstChild.getContext('2d'), REEL.indexOf(n)];
     });
     if (!calm && innerWidth > 900) {
@@ -333,10 +368,13 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // On a computer a film runs while any of it shows. On a phone the one nearest the middle starts once the page rests, because loading a film makes a scroll stutter,
     // and it runs on until it is out of sight. So a scroll never starts, stops or restarts anything you can see
     const see = new Set(), later = () => { clearTimeout(rest); rest = setTimeout(() => { const off = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }, v = [...see].sort((a, b) => off(a) - off(b))[0]; if (v?.paused) film(v, true); }, 220); }; let rest;
-    all('#paper video').forEach(v => { v.preload = 'none'; v.src = clip(v.dataset.film) + '.mp4'; v.poster = clip(v.dataset.film) + '.jpg'; });
-    const eye = new IntersectionObserver(L => L.forEach(({target: v, isIntersecting: on}) => { on ? see.add(v) : see.delete(v); if (!on || !touch) film(v, on); else later(); })); all('#paper video').forEach(v => eye.observe(v)); if (touch) addEventListener('scroll', later, {passive: true});
-    const lead = $('.lead video'), loud = $('#loud'); loud.addEventListener('click', () => { lead.loud = !lead.loud; lead.muted = !lead.loud; loud.textContent = lead.loud ? 'Sound off' : 'Play with sound'; if (lead.loud) { lead.currentTime = 0; lead.play().catch(() => {}); } });
+    const small = matchMedia('(max-width:700px)'), cut = () => all('#paper video').forEach(v => { const n = clip((small.matches ? 'n-' : 'w-') + v.dataset.film); v.preload = 'none'; v.poster = n + '.jpg'; v.src = n + '.mp4'; }); cut(); small.addEventListener('change', () => { cut(); if (!touch) see.forEach(v => film(v, true)); });
+    const eye = new IntersectionObserver(L => L.forEach(({target: v, isIntersecting: on, intersectionRatio: r}) => { on ? see.add(v) : see.delete(v); if (!on) { film(v, false); if (v.currentTime) v.currentTime = 0; } else if (touch) later(); else if (r > .33 && v.paused && !show.open) film(v, true); }), {threshold: [0, .34]}); const show = $('#trailer'); all('#paper video').forEach(v => eye.observe(v)); if (touch) addEventListener('scroll', later, {passive: true});
     if (calm) all('#paper video').forEach(v => v.controls = true);
+    // The trailer, with sound, over the page. The other films rest meanwhile
+    const tv = $('video', show); $('#play').addEventListener('click', () => { show.showModal(); all('#paper video').forEach(v => film(v, false)); tv.currentTime = 0; tv.play().catch(() => {}); });
+    show.addEventListener('close', () => { tv.pause(); if (touch) later(); else see.forEach(v => film(v, true)); }); show.addEventListener('click', e => { if (e.target !== tv) show.close(); });
+    const box = $('.notes ul'); if (!calm) { box.classList.add('wait'); new IntersectionObserver((L, o) => { if (L.some(e => e.isIntersecting)) { box.classList.remove('wait'); o.disconnect(); } }, {threshold: .3}).observe(box); }
     // The lights of the machine run once, while it prints. Never while you scroll
     $('#machine').classList.add('on'); setTimeout(() => $('#machine').classList.remove('on'), 1700); $('#paper').addEventListener('animationend', () => root.classList.remove('fresh'), {once: true});
   }
