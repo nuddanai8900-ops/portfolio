@@ -4,7 +4,7 @@
   let surface = 1, u = 1, deep = H, tall = false, flow = false, camY = 0, moved = 0, top = 100, bits = false, tidy = false, lifted = null;
   const coarse = matchMedia('(pointer:coarse)').matches; // a phone or tablet
   // Where you look. Tidied up on a phone (flow) the page is long and the phone scrolls it by itself, which is the smoothest there is. Otherwise the table is moved by hand
-  const cam = {x: 0, get y() { return flow ? -table.scrollTop : camY; }, set y(v) { if (flow) table.scrollTop = -v; else camY = v; }}; table.addEventListener('scroll', () => moved = performance.now(), {passive: true});
+  const cam = {x: 0, get y() { return flow ? -table.scrollTop : camY; }, set y(v) { if (flow) table.scrollTop = -v; else camY = v; }}; table.addEventListener('scroll', () => { moved = performance.now(); if (away()) follow(); }, {passive: true});
   const deepEl = $('#deep'); let phone, pad, reader, punch, face, dot = 3; // dot: in 8-bit, how many screen dots one picture dot takes
   const things = [], FIRST = 1; // the table top visitors see first: its place in surfaces.js, counted from 0
 
@@ -108,7 +108,7 @@
   // The name pass: a card in a see-through holder
   const STRIPES = ['#c7252b', '#e07b1f', '#3d8b37', '#15808a', '#2f6fb0', '#3f4bb5', '#c23a78', '#d6218f', '#22211f'], BACK = [ // fun facts: colour, headline, the line under it. bits.js has them shorter
     ['#ff8f7d', 'Not a programmer', 'Made two apps anyway.'], ['#ffc65c', 'Built an app for one trip', 'Most people just pack a bag.'],
-    ['#74d9b4', 'Made a bank card cry', 'Another one has fish in it.'], ['#a5b2ff', 'Hides things', 'Press 8 on the keypad, 8 times.']];
+    ['#a5b2ff', 'Hides things', 'Press 8 on the keypad, 8 times.']];
   function passArt(rear) {
     const a = sheet(1152, 1800), c = a.getContext('2d'), box = (x, y, w, h, q) => { c.beginPath(); c.roundRect(x, y, w, h, q); }; c.scale(4, 4); c.textBaseline = 'alphabetic';
     c.save(); c.beginPath(); c.roundRect(1, 1, 286, 448, 28); c.roundRect(113, 15, 62, 16, 8); c.clip('evenodd'); c.fillStyle = 'rgba(240,245,250,.66)'; c.fillRect(0, 0, 288, 450); c.restore(); // the holder, with a real slot for the clip
@@ -117,7 +117,7 @@
     STRIPES.forEach((f, i) => { c.fillStyle = f; c.fillRect(15 + i * 258 / 9, rear ? 425 : 237, 258 / 9 + .5, 10); });
     if (rear) {
       c.fillStyle = '#fff'; c.font = '700 36px ' + FONT; c.letterSpacing = '-.7px'; c.fillText('Hi, I’m IQ.', 33, 108); c.letterSpacing = '0px';
-      BACK.forEach(([f, h, t], i) => { const y = 158 + i * 68; c.fillStyle = f; c.font = '700 19px ' + FONT; c.fillText(h, 34, y); c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '500 14px ' + FONT; c.fillText(t, 34, y + 23); });
+      BACK.forEach(([f, h, t], i) => { const y = 158 + i * 204 / (BACK.length - 1); c.fillStyle = f; c.font = '700 19px ' + FONT; c.fillText(h, 34, y); c.fillStyle = 'rgba(255,255,255,.82)'; c.font = '500 14px ' + FONT; c.fillText(t, 34, y + 23); });
     } else {
       shiba(c, 15, 46, 258, 191);
       c.font = '700 122px ' + FONT; c.letterSpacing = '-5px'; c.fillStyle = '#101322'; c.fillText('IQ', 29, 356); c.letterSpacing = '0px'; c.font = '600 18px ' + FONT; c.fillText('Designer of', 36, 393); c.fillText('Kippu and Swipe', 36, 416);
@@ -125,25 +125,53 @@
     c.restore(); const g = c.createLinearGradient(0, 0, 288, 450); [[0, .5], [.34, .1], [.343, 0], [.7, 0], [.703, .13], [.86, .02]].forEach(([p, v]) => g.addColorStop(p, `rgba(255,255,255,${v * (rear ? .35 : 1)})`)); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, 288, 450); return a;
   }
   // Its strap hangs from the top edge of the table and follows the pass wherever it goes
-  let pass, sway = 0, swing = 0, lastX = null, hang = null, until = 0, looping = false;
-  const strapEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); strapEl.id = 'strap'; strapEl.setAttribute('aria-hidden', 'true'); world.append(strapEl);
-  function strap() {
-    if (!pass) return; const o = pass, moving = performance.now() < until; let x = o.x, y = o.y, s = o.s, r = rad(o.r);
-    if (moving) { const m = new DOMMatrix(getComputedStyle(o.e).transform); s = Math.hypot(m.a, m.b); r = Math.atan2(m.b, m.a); [x, y] = bits ? [m.e / u + o.w * s / 2, m.f / u + o.h * s / 2] : [m.e / u + o.w / 2, m.f / u + o.h / 2]; } // halfway a move only the browser knows where it is
-    const goal = lifted === o ? x : tidy && o.slot ? o.slot[0] : o.home[0]; hang = hang === null || calm ? goal : hang + (goal - hang) * (moving ? .16 : 1); if (lastX !== null && !calm) swing += Math.max(-26, Math.min(26, x - lastX)) * .5; lastX = x;
-    const spot = (px, py) => { const [a, b] = spin((px - .5) * o.w * s, (py - .5) * o.h * s, r); return [x + a, y + b]; }, a = [hang, -Math.max(0, cam.y) / u - 70], b = spot(.5, .035), up = spin(0, -1, r), d = Math.max(40, Math.hypot(a[0] - b[0], a[1] - b[1]) * .45), n = v => (v * u).toFixed(2);
-    const frame = pts => { const m = 60 * s * u, d = devicePixelRatio, lo = i => Math.floor((Math.min(...pts.map(p => p[i])) * u - m) * d) / d, x0 = lo(0), y0 = lo(1), w = Math.ceil(Math.max(...pts.map(p => p[0])) * u + m - x0), h = Math.ceil(Math.max(...pts.map(p => p[1])) * u + m - y0); strapEl.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`); strapEl.setAttribute('width', w); strapEl.setAttribute('height', h); strapEl.style.transform = `translate(${x0}px,${y0}px)`; };
-    strapEl.style.zIndex = o.e.style.zIndex; const c1 = [b[0] + up[0] * d - sway * .5, b[1] + up[1] * d], c2 = [a[0] - sway, a[1] + d]; frame([a, b, c1, c2]);
-    if (bits) { // the same line in dots: a square brush that only stands on whole dots
-      const q = 3 * u, w = Math.max(1, Math.round(s)), D = q * w, N = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) * u / D * 1.6) + 2, pts = []; for (let i = 0; i <= N; i++) { const t = i / N, k = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3], f = j => Math.round((k[0] * b[j] + k[1] * c1[j] + k[2] * c2[j] + k[3] * a[j]) * u / D) * D; pts.push([f(0), f(1)]); }
-      const run = z => pts.map(([X, Y]) => `M${X - z * D} ${Y - z * D}h${2 * z * D}v${2 * z * D}h${-2 * z * D}z`).join(''), [X, Y] = pts[0]; strapEl.innerHTML = `<g shape-rendering="crispEdges"><path fill="rgba(5,5,20,.36)" transform="translate(${6 * u} ${6 * u})" d="${run(8)}"/><path fill="#0d0b1e" d="${run(8)}"/><path fill="#3a3f8f" d="${run(7)}"/><path fill="#8fa2ff" d="${pts.filter((_, i) => i % 9 === 6).map(([X, Y]) => `M${X - 2 * D} ${Y - 2 * D}h${4 * D}v${4 * D}h${-4 * D}z`).join('')}"/><path fill="#0d0b1e" d="M${X - 9 * D} ${Y - 14 * D}h${18 * D}v${10 * D}h${-18 * D}zM${X - 4 * D} ${Y - 5 * D}h${8 * D}v${9 * D}h${-8 * D}z"/><path fill="#c3cad6" d="M${X - 8 * D} ${Y - 13 * D}h${16 * D}v${8 * D}h${-16 * D}zM${X - 3 * D} ${Y - 5 * D}h${2 * D}v${8 * D}h${-2 * D}zM${X + D} ${Y - 5 * D}h${2 * D}v${8 * D}h${-2 * D}z"/><path fill="#fff" d="M${X - 8 * D} ${Y - 13 * D}h${16 * D}v${2 * D}h${-16 * D}z"/></g>`; return;
-    }
-    if (!strapEl.querySelector('textPath')) strapEl.innerHTML = '<defs><path id="base"/><linearGradient id="steel"><stop offset="0" stop-color="#8d96a3"/><stop offset=".3" stop-color="#f7f9fb"/><stop offset=".55" stop-color="#aab3bf"/><stop offset=".8" stop-color="#eef1f5"/><stop offset="1" stop-color="#7d8794"/></linearGradient></defs><g class="sh"><use href="#base" stroke-width="1.35"/><use href="#base" stroke-width="1.18"/><use href="#base" stroke-width="1"/></g><path id="lace" stroke="#0c0f1d"/><use href="#lace" class="in"/><text dy=".34em"><textPath href="#lace">' + '<tspan dx=".9em" fill="#fff">Kippu</tspan><tspan dx=".9em" fill="#8fa2ff">Swipe</tspan>'.repeat(16) + '</textPath></text><g class="clip"><rect x="-13" y="-24" width="26" height="37" rx="12" fill="none" stroke="url(#steel)" stroke-width="7.5"/><rect x="-29" y="-46" width="58" height="28" rx="5" fill="url(#steel)"/></g>';
-    const lace = strapEl.querySelector('#lace'), z = s * u; const line = `M${n(b[0])} ${n(b[1])}C${n(c1[0])} ${n(c1[1])} ${n(c2[0])} ${n(c2[1])} ${n(a[0])} ${n(a[1])}`; lace.setAttribute('d', line); strapEl.querySelector('#base').setAttribute('d', line); strapEl.querySelector('.sh').setAttribute('transform', `translate(0 ${n(8)})`); strapEl.style.setProperty('--w', 50 * z + 'px'); strapEl.querySelector('textPath').setAttribute('startOffset', 44 * z); strapEl.querySelector('.clip').setAttribute('transform', `translate(${n(b[0])} ${n(b[1])}) rotate(${r * 180 / Math.PI}) scale(${z})`);
+  let pass, sway = 0, swing = 0, lastX = null, hang = null, until = 0, looping = false; // now: where the pass is on its way, path: from where and since when
+  const strapEl = document.createElement('canvas'), sg = strapEl.getContext('2d'); strapEl.id = 'strap'; strapEl.setAttribute('aria-hidden', 'true'); world.append(strapEl);
+  // The strap's canvas is as large as the screen, plus an edge, and keeps that size: an iPhone flickers when a canvas changes size while it is drawn on
+  const view = {x: 0, y: 0, w: 0, h: 0, k: 1}, EDGE = 48;
+  function clean(anew) {
+    const w = innerWidth + 2 * EDGE, h = innerHeight + 2 * EDGE, k = Math.min(devicePixelRatio, Math.sqrt(9e6 / (w * h))), x = Math.round(-cam.x - EDGE), y = Math.round(-cam.y - EDGE);
+    if (w !== view.w || h !== view.h || k !== view.k) { Object.assign(view, {w, h, k}); strapEl.width = Math.round(w * k); strapEl.height = Math.round(h * k); strapEl.style.width = w + 'px'; strapEl.style.height = h + 'px'; anew = true; }
+    if (anew || away()) { view.x = x; view.y = y; strapEl.style.transform = `translate(${x}px,${y}px)`; }
+    sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, strapEl.width, strapEl.height); sg.setTransform(k, 0, 0, k, -view.x * k, -view.y * k);
   }
+  const away = () => Math.abs(view.x + EDGE + cam.x) > EDGE || Math.abs(view.y + EDGE + cam.y) > EDGE; // the table has moved further than the edge
+  let words = null; // the letters on the strap: where each one stands, in sizes of the letter
+  function letters() {
+    if (words) return words; sg.font = '700 100px ' + FONT; const one = (t, c, x) => [...t].map((q, i) => ({q, c, x: x + (sg.measureText(t.slice(0, i)).width + sg.measureText(t.slice(0, i + 1)).width) / 200 + i * .02})), len = t => sg.measureText(t).width / 100 + .1;
+    const k = len('Kippu'), w = len('Swipe'), L = {all: [...one('Kippu', '#fff', .9), ...one('Swipe', '#8fa2ff', 1.8 + k)], long: 1.8 + k + w}; if (document.fonts.check('700 100px "Instrument Sans"')) words = L; return L;
+  }
+  function strap() {
+    if (!pass) return; const o = pass, {x, y, r: deg, s} = o.now || o, r = rad(deg), moving = !!o.now;
+    const goal = lifted === o ? x : tidy && o.slot ? o.slot[0] : o.home[0]; hang = hang === null || calm ? goal : hang + (goal - hang) * (moving ? .16 : 1); if (lastX !== null && !calm) swing += Math.max(-26, Math.min(26, x - lastX)) * .5; lastX = x;
+    const spot = (px, py) => { const [a, b] = spin((px - .5) * o.w * s, (py - .5) * o.h * s, r); return [x + a, y + b]; }, a = [hang, -Math.max(0, cam.y) / u - 70], b = spot(.5, .035), up = spin(0, -1, r), d = Math.max(40, Math.hypot(a[0] - b[0], a[1] - b[1]) * .45);
+    strapEl.style.zIndex = o.e.style.zIndex; const c1 = [b[0] + up[0] * d - sway * .5, b[1] + up[1] * d], c2 = [a[0] - sway, a[1] + d], z = s * u, W = 50 * z, c = sg; clean();
+    const on = t => { const q = 1 - t, k = [q ** 3, 3 * t * q * q, 3 * t * t * q, t ** 3]; return [0, 1].map(j => (k[0] * b[j] + k[1] * c1[j] + k[2] * c2[j] + k[3] * a[j]) * u); };
+    if (bits) { // the same line in dots: a square brush that only stands on whole dots
+      const D = 3 * u * Math.max(1, Math.round(s)), N = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) * u / D * 1.6) + 2, pts = []; for (let i = 0; i <= N; i++) pts.push(on(i / N).map(v => Math.round(v / D) * D));
+      const [X, Y] = pts[0], box = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(X + x * D, Y + y * D, w * D, h * D); }, run = (n, f, e = 0) => { c.fillStyle = f; c.beginPath(); for (const [X, Y] of pts) c.rect(X - n * D + e, Y - n * D + e, 2 * n * D, 2 * n * D); c.fill(); };
+      run(8, 'rgba(5,5,20,.36)', 6 * u); run(8, '#0d0b1e'); run(7, '#3a3f8f'); c.fillStyle = '#8fa2ff'; pts.forEach(([X, Y], i) => { if (i % 9 === 6) c.fillRect(X - 2 * D, Y - 2 * D, 4 * D, 4 * D); });
+      box(-9, -14, 18, 10, '#0d0b1e'); box(-4, -5, 8, 9, '#0d0b1e'); box(-8, -13, 16, 8, '#c3cad6'); box(-3, -5, 2, 8, '#c3cad6'); box(1, -5, 2, 8, '#c3cad6'); box(-8, -13, 16, 2, '#fff'); return;
+    }
+    const line = (w, f, dy = 0) => { c.lineWidth = w; c.strokeStyle = f; c.beginPath(); c.moveTo(b[0] * u, b[1] * u + dy); c.bezierCurveTo(c1[0] * u, c1[1] * u + dy, c2[0] * u, c2[1] * u + dy, a[0] * u, a[1] * u + dy); c.stroke(); };
+    c.lineCap = 'butt'; for (const w of [1.3, 1.12, .94]) line(W * w, 'rgba(20,26,40,.13)', 8 * u); line(W, '#0c0f1d'); line(W * .86, '#20264a');
+    // the words run along the strap, letter by letter
+    const f = W * .46, {all, long} = letters(), P = [], far = [0]; for (let i = 0; i <= 90; i++) { P.push(on(i / 90)); if (i) far.push(far[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); }
+    c.font = `700 ${f}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; let i = 1;
+    draw: for (let n = 0; ; n++) for (const {q, c: ink, x: at} of all) { const v = 44 * z + (n * long + at) * f; if (v > far[90] || n > 60) break draw; while (far[i] < v) i++; const t = (v - far[i - 1]) / (far[i] - far[i - 1] || 1), [p, q2] = [P[i - 1], P[i]]; c.save(); c.translate(p[0] + (q2[0] - p[0]) * t, p[1] + (q2[1] - p[1]) * t); c.rotate(Math.atan2(q2[1] - p[1], q2[0] - p[0])); c.fillStyle = ink; c.fillText(q, 0, f * .34); c.restore(); }
+    // the metal clip
+    c.save(); c.translate(b[0] * u, b[1] * u); c.rotate(r); c.scale(z, z); const steel = (x, w) => { const g = c.createLinearGradient(x, 0, x + w, 0); [[0, '#8d96a3'], [.3, '#f7f9fb'], [.55, '#aab3bf'], [.8, '#eef1f5'], [1, '#7d8794']].forEach(p => g.addColorStop(...p)); return g; };
+    c.lineWidth = 7.5; c.strokeStyle = steel(-13, 26); c.beginPath(); c.roundRect(-13, -24, 26, 37, 12); c.stroke(); c.fillStyle = steel(-29, 58); c.beginPath(); c.roundRect(-29, -46, 58, 28, 5); c.fill(); c.restore();
+  }
+  // The pass does not glide by CSS as the other things do: here it takes each step together with its strap, so the two never come apart
+  const curve = (x1, y1, x2, y2) => x => { let t = x; const f = (p, q) => ((1 - 3 * q + 3 * p) * t + (3 * q - 6 * p)) * t * t + 3 * p * t; for (let i = 0; i < 8; i++) { const e = f(x1, x2) - x, d = 3 * (1 - 3 * x2 + 3 * x1) * t * t + 2 * (3 * x2 - 6 * x1) * t + 3 * x1; if (Math.abs(e) < 1e-4 || !d) break; t -= e / d; } return f(y1, y2); }, soft = curve(.2, .8, .2, 1);
+  function fly(o, from, ms) { o.path = {from, t: 0, ms, last: 0}; o.now = from; o.e.style.transform = at({...o, ...from}); follow(ms + 60); }
   function follow(ms = 0) { // keeps drawing while the pass glides or the strap still sways
     until = Math.max(until, performance.now() + ms); if (looping) return; looping = true;
-    const step = () => { swing = (swing - sway * .06) * .9; sway += swing; strap(); if (performance.now() < until || Math.abs(sway) + Math.abs(swing) > .4) return requestAnimationFrame(step); sway = swing = 0; looping = false; strap(); }; requestAnimationFrame(step);
+    const step = () => {
+      const o = pass, f = o.path; if (f) { const now = performance.now(); f.t += f.last ? Math.min(40, now - f.last) : 0; f.last = now; const t = Math.min(1, f.t / f.ms), k = bits ? Math.floor(t * 9) / 9 : soft(t); o.now = t < 1 ? Object.fromEntries(['x', 'y', 'r', 's'].map(q => [q, f.from[q] + (o[q] - f.from[q]) * k])) : null; if (t >= 1) o.path = null; o.e.style.transform = at({...o, ...o.now}); if (t >= 1) land(o); }
+      swing = (swing - sway * .06) * .9; sway += swing; strap(); if (o.path || performance.now() < until || Math.abs(sway) + Math.abs(swing) > .4) return requestAnimationFrame(step); sway = swing = 0; looping = false; strap();
+    }; requestAnimationFrame(step);
   }
   function stickerRear(o) {
     const w = o.art.width, h = o.art.height, a = sheet(w, h), c = a.getContext('2d'); c.translate(w, 0); c.scale(-1, 1); c.drawImage(o.art, 0, 0); c.setTransform(1, 0, 0, 1, 0, 0);
@@ -165,10 +193,10 @@
   const at = o => { const z = o.z || 1; return bits ? `translate(${snap(o.x - o.w * o.s / 2, o) / z}px,${snap(o.y - o.h * o.s / 2, o) / z}px) scale(${o.s / z})` : `translate(${o.x * u / z - o.w * u / 2}px,${o.y * u / z - o.h * u / 2}px) rotate(${o.r}deg) scale(${o.s / z})`; };
   function grow(o, z) { if ((o.z || 1) === z) return; o.z = z; o.e.style.transition = ''; o.e.style.zoom = z === 1 ? '' : z; o.e.style.transform = at(o); o.e.offsetWidth; }
   function land(o) { if (o.host) return; grow(o, o.s > 1.02 ? o.s : 1); if (!bits && o.cv && o !== phone && o.ps !== o.s) paint(o); }
-  function move(o) { o.e.style.transform = at(o); if (o === pass) follow(); if (o === reader) things.forEach(s => s.on && ride(s)); }
+  function move(o) { o.e.style.transform = at(o); if (o === pass) { o.path = o.now = null; follow(); } if (o === reader) things.forEach(s => s.on && ride(s)); }
   function fitOne(o) { o.e.style.width = o.w * u + 'px'; o.e.style.height = o.h * u + 'px'; move(o); if (!bits && o.art && o.seen !== u) { o.seen = u; paint(o); } }
   function glide(o, x, y, r, s, ms = 480, ease = 'cubic-bezier(.2,.8,.2,1)') {
-    if (bits) { r = 0; ease = 'steps(9)'; } Object.assign(o, {x, y, r, s, vx: 0, vy: 0, vr: 0}); clearTimeout(o.gl); if (!calm) o.e.style.transition = `transform ${ms}ms ${ease}`; move(o); if (o === pass) follow(calm ? 0 : ms + 60); o.gl = setTimeout(() => { o.e.style.transition = ''; land(o); }, ms + 20); return new Promise(r => setTimeout(r, calm ? 0 : ms));
+    const own = o === pass && !calm, was = own && (o.now || {x: o.x, y: o.y, r: o.r, s: o.s}); if (bits) { r = 0; ease = 'steps(9)'; } Object.assign(o, {x, y, r, s, vx: 0, vy: 0, vr: 0}); clearTimeout(o.gl); if (own) fly(o, was, ms); else { if (!calm) o.e.style.transition = `transform ${ms}ms ${ease}`; move(o); } o.gl = setTimeout(() => { o.e.style.transition = ''; if (!own) land(o); }, ms + 20); return new Promise(r => setTimeout(r, calm ? 0 : ms));
   }
   const canvas = o => o.e.append(o.cv = document.createElement('canvas'));
   const font = document.fonts.load('600 36px "Instrument Sans"').catch(() => {});
@@ -481,7 +509,7 @@
   const homeY = () => { const [up, high] = room(); return up - 24 * u + (high - 1316 * u) / 2; };
   const messY = y => { const [up, high] = room(), a = up - 24 * u, b = up + high - 1340 * u; return b >= a - 1 ? homeY() : Math.min(a, Math.max(b, y)); };
   const ground = () => { const g = Math.max(innerWidth / TOP[0], innerHeight / TOP[1], W * u / TOP[0]), y = tidy ? 0 : homeY(), st = world.style; st.setProperty('--g', g + 'px'); st.setProperty('--gx', (W * u - TOP[0] * g) / 2 + 'px'); st.setProperty('--gy', Math.min(0, (innerHeight - TOP[1] * g) / 2) - Math.max(0, y) + 'px'); };
-  const clampX = x => W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => !tidy ? messY(y) : Math.min(0, Math.max(innerHeight - Math.max(deep, innerHeight / u) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, flow ? 0 : Math.round(cam.y * d) / d] : [cam.x, flow ? 0 : cam.y]; moved = performance.now(); world.style.transform = `translate3d(${x}px,${y}px,0)`; if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
+  const clampX = x => W * u < innerWidth ? (innerWidth - W * u) / 2 : Math.min(0, Math.max(innerWidth - W * u, x)), clampY = y => !tidy ? messY(y) : Math.min(0, Math.max(innerHeight - Math.max(deep, innerHeight / u) * u, y)), limX = x => tidy && tall ? 0 : clampX(x), see = () => { if (away()) follow(); const d = devicePixelRatio, [x, y] = bits ? [Math.round(cam.x * d) / d, flow ? 0 : Math.round(cam.y * d) / d] : [cam.x, flow ? 0 : cam.y]; moved = performance.now(); world.style.transform = `translate3d(${x}px,${y}px,0)`; if (deepEl.className) deepEl.style.transform = `translate(${(x - (innerWidth - W * u) / 2) * -.07}px,${(y - (innerHeight - H * u) / 2) * -.07}px)`; };
   function pan(x, y) { x = limX(x); y = clampY(y); if (flow) { table.scrollTo({top: -y, behavior: calm ? 'instant' : 'smooth'}); return new Promise(r => setTimeout(r, calm || Math.abs(cam.y - y) < 2 ? 0 : 600)); } return new Promise(r => { const step = () => { cam.x += (x - cam.x) * (calm ? 1 : .16); cam.y += (y - cam.y) * (calm ? 1 : .16); see(); if (Math.abs(cam.x - x) + Math.abs(cam.y - y) > .6) requestAnimationFrame(step); else r(); }; step(); }); }
   let flick = 0;
   table.addEventListener('pointerdown', d => {

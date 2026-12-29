@@ -38,9 +38,7 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 /* Each piece is its own layer, drawn once (shadow included, see SHADE in table.js), so moving it draws nothing. No CSS filters on things that move */
 .ticket,.card,.sticker,.pass,.bitp,.phone,#ghost{will-change:transform}
 @media(pointer:coarse){.it{will-change:transform}}
-#strap{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}#strap .sh{stroke:rgba(20,26,40,.13)}#strap .sh use{stroke-width:calc(var(--w)*1.3)}#strap .sh use+use{stroke-width:calc(var(--w)*1.12)}#strap .sh use+use+use{stroke-width:calc(var(--w)*.94)}
-#strap path,#strap use{fill:none;stroke-width:var(--w)}#strap use.in{stroke:#20264a;stroke-width:calc(var(--w)*.86)}#strap #lace{stroke:inherit}#strap text{font-size:calc(var(--w)*.46);font-weight:700;letter-spacing:.02em}
-.bits #strap path{fill:revert-layer}
+#strap{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}.bits #strap{image-rendering:pixelated}
 
 #reel,#hd{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 .phone{border-radius:13.5%/6.2%;border:calc(7*var(--u)) solid #0a0a0c;background:#0a0a0c;box-shadow:0 calc(16*var(--u)) calc(28*var(--u)) rgba(30,15,0,.45)}

@@ -28,21 +28,21 @@ html.wait #pile,html.wait #at,html.wait #paper{opacity:0}#pile,#at{transition:op
    Only transforms and opacity ever move here. The paper of each ticket is drawn once, on a canvas */
 html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 *{touch-action:pan-x pan-y} /* no zooming by double tap or pinch */
-.kippu{--v:100vh;--t:min(100vw/2380,(var(--v) - 148px)/1184);--w:2160;--h:1090;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;contain:strict}
+.kippu{--v:100vh;--t:min(100vw/2380,(var(--v) - 172px)/1184);--w:2160;--h:1090;position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;contain:strict}
 @supports(height:1svh){.kippu{--v:100svh}}
 .bg{position:absolute;inset:0;opacity:0;transition:opacity .45s;will-change:opacity}.bg.on{opacity:1}
-#pile{position:absolute;left:50%;top:calc(88px + (var(--v) - 148px - 1184*var(--t))/2);width:calc(var(--w)*var(--t));height:calc(var(--h)*var(--t));margin-left:calc(var(--w)*var(--t)/-2)}
+#pile{position:absolute;left:50%;top:calc(88px + (var(--v) - 172px - 1184*var(--t))/2);width:calc(var(--w)*var(--t));height:calc(var(--h)*var(--t));margin-left:calc(var(--w)*var(--t)/-2)}
 #shade{position:absolute;left:6%;right:6%;top:50%;bottom:0;border-radius:calc(var(--t)*60);box-shadow:0 calc(var(--t)*30) calc(var(--t)*60) rgba(50,10,10,.34);will-change:transform}
-.tk{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform;color:#fff;cursor:grab;backface-visibility:hidden}
+.tk{position:absolute;inset:0;transform-origin:72.2% 100%;will-change:transform;color:#fff;cursor:grab;backface-visibility:hidden}
 .tk:active{cursor:grabbing}
-.tk.away{visibility:hidden}
+.tk.away{visibility:hidden}.tk:not(.full){clip-path:inset(calc(100% - var(--t)*var(--edge,44)) 0 0)}
 .paper{position:absolute;inset:0;width:100%;height:100%}
-.tk .in{position:absolute;inset:0;transition:opacity .16s}.tk.dim .in{opacity:0}
+.tk .in{position:absolute;inset:0}
 .in>*,.col>*{position:absolute}.in>.col{position:static}
 .tag{left:calc(var(--t)*96);top:calc(var(--t)*74);font-size:calc(var(--t)*34);font-weight:600;color:var(--a)}
 .tk h1,.tk h2{left:calc(var(--t)*90);top:calc(var(--t)*150);font:400 calc(var(--t)*var(--f,150))/1.09 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
 .big{left:calc(var(--t)*96);top:calc(var(--t)*610);font:400 calc(var(--t)*100)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--a);white-space:nowrap}.big br.x{display:none}
-.tk .say{left:calc(var(--t)*98);bottom:calc(var(--t)*74);width:calc(var(--t)*800);font-size:calc(var(--t)*34);line-height:1.45;color:rgba(255,255,255,.88);text-wrap:pretty}
+.tk .lead{left:calc(var(--t)*98);bottom:calc(var(--t)*74);width:calc(var(--t)*800);font-size:calc(var(--t)*34);line-height:1.45;color:rgba(255,255,255,.88);text-wrap:pretty}
 .tk .ph{left:calc(var(--t)*1066);top:calc(var(--t)*44);width:calc(var(--t)*460);box-shadow:0 0 0 calc(var(--t)*12) #0a0a0c,0 calc(var(--t)*24) calc(var(--t)*50) rgba(0,0,0,.35)}
 .tk .ph>*{position:absolute;inset:0;pointer-events:none}.tk .ph video{opacity:0}.tk .ph video.on{opacity:1}
 .stub{left:72.2%;right:0;top:0;bottom:0;padding:calc(var(--t)*74) calc(var(--t)*56) 0 calc(var(--t)*80);color:#2a1012;font-size:calc(var(--t)*33);line-height:1.38}
@@ -63,10 +63,22 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 .dots button{width:calc(var(--t)*88);height:calc(var(--t)*88);padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .dots button::before{content:"";width:62%;height:62%;border-radius:50%;background:var(--c);box-shadow:0 0 0 calc(var(--t)*4) rgba(255,255,255,.28);transition:transform .25s}
 .dots button[aria-pressed=true]::before{transform:scale(1.18);box-shadow:0 0 0 calc(var(--t)*7) #fff}
-#at{position:absolute;left:0;right:0;bottom:10px;height:40px;display:flex;justify-content:center;align-items:center}
-#at button{flex:0 1 34px;height:40px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-#at button::before{content:"";width:18px;height:24px;border-radius:4px;background:linear-gradient(var(--c) 66%,var(--d) 0);box-shadow:0 0 0 1px rgba(0,0,0,.14),0 2px 5px rgba(20,8,30,.22);opacity:.72;transition:transform .25s,opacity .25s}
-#at button:hover::before{opacity:1}#at button[aria-current]::before{transform:scale(1.4);opacity:1}
+/* a strip of small tickets, as under Bookings in the app. A larger one glides along it and shows the ticket on top */
+#at{--tw:46px;--th:50px;--ti:27px;--td:14px;--lh:62px;--li:34px;position:absolute;left:0;right:0;bottom:8px;height:72px;padding:0 16px;display:flex;align-items:center;overflow:hidden}
+#at.fit{justify-content:center}
+.row{position:relative;flex:none;display:flex;align-items:center;height:100%;padding:0 7px;will-change:transform}
+.row::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:calc(var(--th) - 14px);margin-top:calc(var(--th)/-2 + 9px);border-radius:8px;box-shadow:0 4px 10px rgba(20,10,30,.26)}
+.row button,.reel2 i{display:grid;justify-items:center;align-content:center;gap:1px;flex:none;font:400 var(--td)/1.05 Anton,Impact,sans-serif;letter-spacing:.3px}
+.row button{position:relative;width:var(--tw);height:var(--th);padding:0;border:0;color:#4a4352;cursor:pointer;will-change:transform;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 43' preserveAspectRatio='none'%3E%3Cpath fill='%23fffdf9' d='M4 0H36A4 4 0 0 0 40 4V39A4 4 0 0 0 36 43H4A4 4 0 0 0 0 39V4A4 4 0 0 0 4 0Z'/%3E%3Cg fill='%23281e32' fill-opacity='.32'%3E%3Cpath d='M0 7a1.200 1.200 0 0 1 0 2.400zM0 12.300a1.200 1.200 0 0 1 0 2.400zM0 17.600a1.200 1.200 0 0 1 0 2.400zM0 22.900a1.200 1.200 0 0 1 0 2.400zM0 28.200a1.200 1.200 0 0 1 0 2.400zM0 33.500a1.200 1.200 0 0 1 0 2.400zM40 7a1.200 1.200 0 0 0 0 2.400zM40 12.300a1.200 1.200 0 0 0 0 2.400zM40 17.600a1.200 1.200 0 0 0 0 2.400zM40 22.900a1.200 1.200 0 0 0 0 2.400zM40 28.200a1.200 1.200 0 0 0 0 2.400zM40 33.500a1.200 1.200 0 0 0 0 2.400z'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%}
+.row b{width:var(--ti);height:var(--ti);background:url(img/strip.webp) calc(var(--n)*100%/15) 0/1600% 100%}
+.lens{position:absolute;left:0;top:50%;width:calc(var(--tw) + 10px);height:var(--lh);margin-top:calc(var(--lh)/-2);pointer-events:none;will-change:transform}
+.lens::before{content:"";position:absolute;inset:8px 6px 4px;border-radius:8px;box-shadow:0 4px 9px rgba(20,10,30,.36)}
+.lens>div{position:absolute;inset:0;overflow:hidden}.reel2{display:flex;height:100%;will-change:transform}
+.reel2 i{width:calc(var(--tw) + 10px);height:100%;color:#fff;font-style:normal;font-size:calc(var(--td) + 2px)}.reel2 b{width:var(--li);height:var(--li)}
+#at.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+#at.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+#at.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+@media(max-height:520px){#at{--tw:36px;--th:34px;--ti:18px;--td:11px;--lh:42px;--li:23px;height:46px;bottom:4px}}
 @media(prefers-reduced-motion:reduce){.kippu *{transition:none!important;animation:none!important}.punched .chad{opacity:0}}
 
 /* ---------- Swipe: a receipt that comes up out of the slot while you scroll ----------
@@ -128,15 +140,16 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* ---------- On a phone, or any upright window ---------- */
 @media(max-aspect-ratio:1/1){
   /* a ticket is as wide as the phone and as high as there is room. --mh: the coloured part, --pw: the phone in it */
-  .kippu{--t:min(100vw/382,(var(--v) - 144px)/520);--w:350;--hh:min(var(--v) - 144px - 36*var(--t),700*var(--t));--st:178;--mh:calc(var(--hh) - var(--st)*var(--t));--pw:min((var(--mh) - 40*var(--t))*.46,164*var(--t))}
-  #pile{height:var(--hh);top:calc(80px + (var(--v) - 144px - 36*var(--t) - var(--hh))/2)}
-  #shade{border-radius:calc(var(--t)*20);box-shadow:0 calc(var(--t)*10) calc(var(--t)*22) rgba(50,10,10,.34)}
+  .kippu{--t:min(100vw/382,(var(--v) - 154px)/520);--w:350;--edge:40;--hh:min(var(--v) - 154px - 36*var(--t),700*var(--t));--st:178;--mh:calc(var(--hh) - var(--st)*var(--t));--pw:min((var(--mh) - 40*var(--t))*.46,164*var(--t))}
+  #pile{height:var(--hh);top:calc(80px + (var(--v) - 154px - 36*var(--t) - var(--hh))/2)}
+  .tk{transform-origin:50% 100%}
+  #shade{top:calc(var(--mh) + 44*var(--t));border-radius:calc(var(--t)*20);box-shadow:0 calc(var(--t)*10) calc(var(--t)*22) rgba(50,10,10,.34)}
   .in>.col{position:absolute;left:calc(var(--t)*24);top:calc(var(--t)*20);width:calc(var(--t)*288 - var(--pw))}.tk .col>*{position:static;width:auto}
   .tag{font-size:calc(var(--t)*13.5);line-height:1.3}
   .tk h1,.tk h2{margin:calc(var(--t)*7) 0 0 calc(var(--t)*-1);font-size:calc(var(--t)*var(--f,40))}
   .big{margin-top:calc(var(--t)*4);font-size:calc(var(--t)*24)}
   .big br.x{display:inline}
-  .tk .say{margin-top:calc(var(--t)*10);font-size:calc(var(--t)*14);line-height:1.4;text-wrap:wrap}
+  .tk .lead{margin-top:calc(var(--t)*10);font-size:calc(var(--t)*14);line-height:1.4;text-wrap:wrap}
   .tk .ph{left:auto;right:calc(var(--t)*22);top:calc(var(--t)*20);width:var(--pw);box-shadow:0 0 0 calc(var(--t)*4) #0a0a0c}
   .stub{left:0;top:var(--mh);padding:calc(var(--t)*21) calc(var(--t)*20) 0 calc(var(--t)*24);font-size:calc(var(--t)*13);line-height:1.32}
   .stub dl{gap:calc(var(--t)*11)}
@@ -152,7 +165,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   .dots{margin:calc(var(--t)*6) 0 0 calc(var(--t)*-5);display:grid;grid-template-columns:repeat(auto-fill,calc(var(--t)*33));justify-content:start;gap:0}
   .dots button{width:calc(var(--t)*33);height:calc(var(--t)*33)}
   .dots button::before{box-shadow:0 0 0 2px rgba(255,255,255,.28)}.dots button[aria-pressed=true]::before{box-shadow:0 0 0 3px #fff}
-  #at button{flex-basis:22px}#at button::before{width:14px;height:19px;border-radius:3px}
+  #at{--tw:41px;--th:41px;--ti:22px;--td:12.500px;--lh:51px;--li:28px;height:58px;bottom:6px}
 }
 @media(max-width:700px){
   #home{height:48px}
@@ -280,7 +293,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     const cards = TICKETS.map((k, i) => {
       const e = document.createElement('section'), h = i ? 'h2' : 'h1'; e.className = 'tk' + (k.pick ? ' picks' : ''); e.style.cssText = `z-index:${40 - i};--m:${colour(i)[5]};--a:${colour(i)[6]}`;
       e.innerHTML = `<img class="paper" alt="" draggable="false"><div class="in">${k.punch ? `<canvas class="chad"></canvas><svg class="cut" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="edge" x2="0" y2="1"><stop stop-color="#1b0716"/><stop offset="1" stop-color="#e9b9d2"/></linearGradient></defs><path fill="none" stroke="url(#edge)" stroke-width="1.5" d="${blossom(0, 0, 1)}"/></svg>` : ''}
-        <div class="col"><div class="tag">${k.tag}</div><${h}>${k.head.join(' <br>')}</${h}>${k.big ? `<div class="big">${k.big}</div>` : ''}${k.pick ? '<div class="dots" role="group" aria-label="Theme"></div>' : ''}<p class="say">${k.say}</p></div>
+        <div class="col"><div class="tag">${k.tag}</div><${h}>${k.head.join(' <br>')}</${h}>${k.big ? `<div class="big">${k.big}</div>` : ''}${k.pick ? '<div class="dots" role="group" aria-label="Theme"></div>' : ''}<p class="lead">${k.say}</p></div>
         <div class="ph"><img alt="${k.alt || ''}" draggable="false"></div>
         <div class="stub"><dl>${k.facts.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl><svg class="stamp" viewBox="0 0 230 230" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="115" cy="115" r="108" stroke-width="5"/><circle cx="115" cy="115" r="94" stroke-width="2.500"/></g><g fill="currentColor" text-anchor="middle"><text x="115" y="112" font-family="Anton" font-size="52">KIPPU</text><text x="115" y="152" font-weight="700" font-size="22" letter-spacing="1">${k.stamp}</text></g></svg><svg class="bar" aria-hidden="true"></svg>${k.foot ? `<p>${k.foot}</p>` : ''}</div></div>`;
       pile.append(e); code($('.bar', e)); return e;
@@ -306,7 +319,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     let idle; const others = () => { clearTimeout(idle); idle = setTimeout(() => { const i = cards.findIndex(e => $('.paper', e).size !== W + 'x' + H); if (i < 0) return; if (!me && !busy) paper(i); others(); }, 90); }; let busy = 0;
     // Headlines are as big as their room allows
     const pen = document.createElement('canvas').getContext('2d'); pen.font = '100px Anton'; let cut = 1;
-    const heads = () => cards.forEach((e, i) => { const k = TICKETS[i], n = k.head.length, r = Math.max(...(up && k.pick ? [k.head.join(' ')] : k.head).map(x => pen.measureText(x.toUpperCase()).width)) / 100, room = up ? $('.col', e).clientWidth / t - 2 : 920; e.style.setProperty('--f', Math.min(room / r, up ? (n > 1 ? 46 : 80) : n > 1 ? (k.pick ? 190 : k.punch ? 172 : 560 / n) : 372).toFixed(1)); });
+    const heads = () => cards.forEach((e, i) => { const k = TICKETS[i], n = k.head.length, r = Math.max(...(up && k.pick ? [k.head.join(' ')] : k.head).map(x => pen.measureText(x.toUpperCase()).width)) / 100, room = up ? $('.col', e).clientWidth / t - 2 : 920; e.style.setProperty('--f', Math.min(room / r, up ? (n > 1 ? 46 : cut < 275 * t ? 62 : 80) : n > 1 ? (k.pick ? 190 : k.punch ? 172 : 560 / n) : 372).toFixed(1)); });
     let drawn; function size() {
       const w = pile.clientWidth, h = pile.clientHeight, u = matchMedia('(max-aspect-ratio:1/1)').matches; if (!w || w === W && h === H && u === up) return; up = u; W = w; H = h; t = W / (up ? 350 : 2160); step = (up ? 11 : 30) * t; cut = up ? $('.stub').offsetTop : W * .722; heads(); drawn = near(at); rest(); others();
     }
@@ -315,7 +328,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     const CSS = 'cubic-bezier(.22,.68,.2,1)'; let side = cards.map(() => 'x');
     const put = (e, tf, ms = 0) => { e.style.transition = ms && !calm ? `transform ${ms}ms ${CSS}` : 'none'; e.style.transform = tf; };
     const gone = (i, k = 1) => side[i] === 'x' ? `translate3d(${-k * (innerWidth / 2 + W / 2 + 60)}px,0,0) rotate(${-k * 7}deg)` : `translate3d(0,${-k * (innerHeight + 60)}px,0) rotate(${-k * 3}deg)`;
-    const under = d => { const n = Math.min(Math.max(d, 0), 3); return `translate3d(0,${n * step}px,0) scale(${1 - n * .021})`; };
+    const under = d => { const n = Math.min(Math.max(d, 0), 3); return `translate3d(0,${n * step}px,0) scale(${1 - n * (up ? .021 : .011)})`; };
     const floor = (n, ms) => put(shade, `translate3d(0,${(Math.min(3, last - n) * step - 20 * t).toFixed(1)}px,0)`, ms);
     // p: how far the top ticket is on its way out, or (below zero) the one before it on its way back
     function follow(p, ms = 0) { cards.forEach((e, i) => { if (i > at || i === at && p < 0) put(e, under(i - at - p), ms); }); floor(at + p, ms); }
@@ -328,27 +341,56 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     const roll = ms => { clearTimeout(calmDown); if (calm) return; calmDown = setTimeout(() => { const k = TICKETS[at], box = $('.ph', cards[at]); let v = $('video', box); hush(v); if (!k.film) return; if (!v) { v = document.createElement('video'); v.src = typeof kept[k.film] === 'string' ? kept[k.film] : clip('p-' + k.film) + '.mp4'; v.preload = 'auto'; v.addEventListener('canplaythrough', () => { fetchOne(TICKETS.indexOf(k) + 1); }, {once: true}); v.setAttribute('playsinline', ''); const said = all('dl>div', cards[at]), tell = () => { const n = (v.currentTime >= k.cue[0]) + (v.currentTime >= k.cue[1]); if (n !== v.said) { said.forEach((e, i) => e.classList.toggle('now', i === n)); v.said = n; } }; v.addEventListener('timeupdate', tell); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), {once: true}); box.append(v); } film(v, true); }, ms); };
     let tidy; function show(n, ms = 520) {
       n = clamp(n, 0, last); busy = 1; const from = at; at = n; page(); clearTimeout(tidy);
-      cards.forEach((e, i) => { e.inert = i !== at; e.classList.toggle('dim', i === at + 1 && !!TICKETS[at].punch); if (i >= at - 1 && i <= at + 3 || i === from) e.classList.remove('away'); });
-      rest(ms); $$at.forEach((b, i) => i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); cards[at - 1]?.classList.remove('away');
-      if (from !== at) roll(ms + 120); tidy = setTimeout(() => { cards.forEach((e, i) => e.classList.toggle('away', i < at || i > at + 3)); if (TICKETS[at].punch) cards[at].classList.add('punched'); near(at); busy = 0; }, ms + 40);
+      cards.forEach((e, i) => { e.inert = i !== at; if (i <= at || i === from) e.classList.add('full'); if (i >= at - 1 && i <= at + 3 || i === from) e.classList.remove('away'); });
+      rest(ms); strip.go(at, ms); cards[at - 1]?.classList.remove('away');
+      if (from !== at) roll(ms + 120); tidy = setTimeout(() => { cards.forEach((e, i) => { e.classList.toggle('away', i < at || i > at + 3); e.classList.toggle('full', i <= at); }); if (TICKETS[at].punch) cards[at].classList.add('punched'); near(at); busy = 0; }, ms + 40);
     }
-    // The strip below: one small ticket for each, in its own colour, as under Bookings in the app
-    $('#at').innerHTML = TICKETS.map((k, i) => `<button type="button" title="${k.tag}" aria-label="${k.tag}" style="--c:${colour(i)[5]};--d:${colour(i)[9]}"></button>`).join(''); const $$at = [...$('#at').children]; $$at.forEach((b, i) => b.addEventListener('click', () => { side.fill('x'); near(i).then(() => show(i)); }));
+    // The strip below: one small ticket for each. The larger one runs on a spring and rolls to the next picture. Only transforms move
+    const strip = (() => {
+      const ink = i => colour(i)[1] === 'Yakei' ? colour(i)[8] : colour(i)[5]; // a night ticket would vanish on its night page
+      const nav = $('#at'), small = ['Kippu', 'List', 'Book', 'QR', 'Sky', 'Route', 'Edit', 'Train', 'Taxi', 'Eat', 'Say', 'Yen', 'Park', 'Help', 'Kept', 'Look'], N = TICKETS.length, pic = i => `<b style="--n:${i}"></b>${small[i]}`;
+      nav.innerHTML = `<div class="row">${TICKETS.map((k, i) => `<button type="button" title="${k.tag}" aria-label="${k.tag}">${pic(i)}</button>`).join('')}<div class="lens" aria-hidden="true"><div><div class="reel2">${TICKETS.map((k, i) => `<i style="background:${ink(i)}">${pic(i)}</i>`).join('')}</div></div></div></div>`;
+      const row = $('.row', nav), lens = $('.lens', nav), glass = lens.firstChild, reel = $('.reel2', nav), tiles = [...row.querySelectorAll('button')], GAP = 7;
+      let p = 0, v = 0, goal = 0, r = 0, rv = 0, rg = 0, far = false, stiff = 380, raf = 0, then = 0, tw = 40, lw = 50, vis = 0, finger = null, slid = false, asked = -1, timer = 0;
+      const whole = N * 1, long = () => whole * tw + 2 * GAP, dpr = () => devicePixelRatio || 1, to = (e, x) => { x = Math.round(x * dpr()) / dpr(); if (e.x_ !== x) { e.x_ = x; e.style.transform = `translate3d(${x}px,0,0)`; } };
+      const draw = () => {
+        const over = long() - vis > 1, off = clamp(GAP + (p + .5) * tw - vis / 2, 0, Math.max(0, long() - vis)); if (far) far = Math.abs(p - goal) >= .5; else if (Math.abs(p - rg) > .6) rg = clamp(Math.round(p), 0, N - 1);
+        to(row, -off); to(lens, GAP + (p + .5) * tw - lw / 2); to(reel, -r * lw); tiles.forEach((b, i) => to(b, clamp(i - p, -1, 1) * GAP)); nav.classList.toggle('fl', over && off > 2); nav.classList.toggle('fr', over && off < long() - vis - 2);
+      };
+      const tick = now => {
+        const dt = clamp((now - then) / 1000, .001, .034) / 4, c = 1.84 * Math.sqrt(stiff); then = now; for (let k = 0; k < 4; k++) { v += (stiff * (goal - p) - c * v) * dt; p += v * dt; rv += (620 * (rg - r) - 48 * rv) * dt; r += rv * dt; }
+        const a = Math.abs(goal - p) < .003 && Math.abs(v) < .03, b = Math.abs(rg - r) < .003 && Math.abs(rv) < .03; if (a) { p = goal; v = 0; } if (b) { r = rg; rv = 0; } draw(); raf = a && b && rg === clamp(Math.round(p), 0, N - 1) ? 0 : requestAnimationFrame(tick);
+      };
+      const run = () => { if (!raf) { then = performance.now(); raf = requestAnimationFrame(tick); } }, still = x => { cancelAnimationFrame(raf); raf = 0; v = rv = 0; p = goal = x; r = rg = Math.round(x); draw(); };
+      new ResizeObserver(() => { tw = tiles[0].offsetWidth; lw = lens.offsetWidth; vis = nav.clientWidth - 32; const h = lens.offsetHeight, q = 5; glass.style.clipPath = `path("M${q} 0H${lw - q}A${q} ${q} 0 0 0 ${lw} ${q}V${h - q}A${q} ${q} 0 0 0 ${lw - q} ${h}H${q}A${q} ${q} 0 0 0 0 ${h - q}V${q}A${q} ${q} 0 0 0 ${q} 0Z")`; [row, lens, reel, ...tiles].forEach(e => delete e.x_); nav.classList.toggle('fit', long() - vis <= 1); draw(); }).observe(nav);
+      // A finger that slides along the strip runs through the tickets, at most one every 100 ms
+      const pick = i => { if (asked === i) return; asked = i; side.fill('x'); near(i).then(() => { if (asked === i) { asked = -1; show(i, finger?.on ? 340 : 520); } }); };
+      const under = x => { const b = nav.getBoundingClientRect(), over = long() - vis > 1; return clamp(over ? (x - b.left - 16) / vis * N - .5 : (x - b.left - (b.width - long()) / 2 - GAP) / tw - .5, 0, N - 1); };
+      nav.addEventListener('pointerdown', e => { slid = false; if (!e.button) finger = {id: e.pointerId, x: e.clientX, i: Math.round(goal), on: false}; });
+      nav.addEventListener('pointermove', e => { const f = finger; if (e.pointerId !== f?.id) return; if (!f.on) { if (Math.abs(e.clientX - f.x) < 6) return; f.on = slid = true; far = false; try { nav.setPointerCapture(f.id); } catch {} } const q = under(e.clientX), i = Math.round(q); stiff = 1500; goal = q; run(); if (i !== f.i && Math.abs(q - f.i) > .58) { f.i = i; timer ||= setTimeout(() => { timer = 0; if (finger) pick(finger.i); }, 100); } });
+      const end = e => { const f = finger; if (e.pointerId !== f?.id) return; finger = null; clearTimeout(timer); timer = 0; if (f.on) { stiff = 380; goal = f.i; run(); if (f.i !== at) pick(f.i); setTimeout(() => slid = false, 60); } }; nav.addEventListener('pointerup', end); nav.addEventListener('pointercancel', end);
+      tiles.forEach((b, i) => b.addEventListener('click', () => { if (!slid) pick(i); }));
+      return {
+        go(i, moves) { tiles.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); if (finger?.on) return; if (!moves || calm) return still(i); if (Math.abs(i - p) > 1.6) { far = true; r = rg = i; rv = 0; } stiff = 380; goal = i; run(); },
+        at(x) { if (finger?.on) return; v = 0; p = goal = clamp(x, -.18, N - .82); draw(); run(); }, // along with a ticket that is being swiped
+        dress(i) { reel.children[i].style.background = ink(i); }
+      };
+    })();
 
     // The last ticket wears any of the nine themes
     const end = cards[last], dots = $('.dots'), im = $('.ph img', end), dd = all('dd', end); dd[0].lang = 'ja';
-    const wear = i => { const c = THEMES[TICKETS[last].theme = i], pre = new Image(); end.style.setProperty('--m', c[5]); end.style.setProperty('--a', c[6]); $('.big', end).textContent = c[1]; [dd[0].textContent, dd[1].textContent, dd[2].textContent] = [c[2], c[3], c[4]]; pre.src = `img/home-${c[0]}.webp`; const then = () => { if (TICKETS[last].theme === i) { im.src = pre.src; im.alt = `Kippu's Home in the ${c[1]} theme`; } }; pre.decode().then(then, then); [...dots.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (W > 1) paper(last); $$at[last].style.setProperty('--c', c[5]); $$at[last].style.setProperty('--d', c[9]); if (at === last) page(); };
+    const wear = i => { const c = THEMES[TICKETS[last].theme = i], pre = new Image(); end.style.setProperty('--m', c[5]); end.style.setProperty('--a', c[6]); $('.big', end).textContent = c[1]; [dd[0].textContent, dd[1].textContent, dd[2].textContent] = [c[2], c[3], c[4]]; pre.src = `img/home-${c[0]}.webp`; const then = () => { if (TICKETS[last].theme === i) { im.src = pre.src; im.alt = `Kippu's Home in the ${c[1]} theme`; } }; pre.decode().then(then, then); [...dots.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (W > 1) paper(last); strip.dress(last); if (at === last) page(); };
     dots.innerHTML = THEMES.map(c => `<button type="button" aria-label="${c[1]}" style="--c:${c[8]}"></button>`).join(''); [...dots.children].forEach((b, i) => b.addEventListener('click', () => wear(i)));
 
     // Your finger: left or up takes the top ticket along, right or down brings the last one back
     let me = null; const speed = L => { const b = L.at(-1), a = L.find(q => b[1] - q[1] < 90) || b; return b[1] - a[1] > 8 ? (b[0] - a[0]) / (b[1] - a[1]) : 0; };
     let frame = 0, d = 0; const paint = () => { frame = 0; if (!me?.way) return; const x = me.way === 'x', L = x ? innerWidth : innerHeight, room = x ? innerWidth / 2 + W / 2 + 60 : innerHeight + 60;
-      if (d < 0) { const p = at < last ? Math.min(1, -d / (x ? Math.min(W, L) : L * .8)) : 0, m = at < last ? d : d * .22; if (at < last) side[at] = me.way; put(cards[at], x ? `translate3d(${m}px,0,0) rotate(${(m / W * 7).toFixed(3)}deg)` : `translate3d(0,${m}px,0) rotate(${(m / room * 3).toFixed(3)}deg)`); if (at < last) follow(p); if (at) cards[at - 1].classList.add('away'); me.p = p; }
+      if (d < 0) { const p = at < last ? Math.min(1, -d / (x ? Math.min(W, L) : L * .8)) : 0, m = at < last ? d : d * .22; if (at < last) { side[at] = me.way; cards[at + 1].classList.add('full'); } put(cards[at], x ? `translate3d(${m}px,0,0) rotate(${(m / W * 7).toFixed(3)}deg)` : `translate3d(0,${m}px,0) rotate(${(m / room * 3).toFixed(3)}deg)`); if (at < last) follow(p); if (at) cards[at - 1].classList.add('away'); me.p = p; }
       else if (at) { const k = Math.min(1, d / (Math.min(L, x ? W : L) * .8)); if (side[at - 1] !== me.way) side[at - 1] = me.way; cards[at - 1].classList.remove('away'); put(cards[at - 1], gone(at - 1, 1 - k)); follow(-k); me.p = -k; }
-      else { put(cards[0], x ? `translate3d(${d * .22}px,0,0)` : `translate3d(0,${d * .22}px,0)`); me.p = 0; } };
+      else { put(cards[0], x ? `translate3d(${d * .22}px,0,0)` : `translate3d(0,${d * .22}px,0)`); me.p = 0; } strip.at(at + me.p); };
     pile.addEventListener('pointerdown', e => { if (me || e.button || e.target.closest('.dots')) return; me = {id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, L: [], way: ''}; });
     const move = e => { if (e.pointerId !== me?.id) return; const x = e.clientX - me.x, y = e.clientY - me.y;
-      if (!me.way) { if (Math.hypot(x, y) < 8) return; me.way = Math.abs(x) >= Math.abs(y) ? 'x' : 'y'; me.off = (me.way === 'x' ? x : y) > 0 ? 8 : -8; me.L.push([0, me.at]); clearTimeout(tidy); if (me.off < 0) cards[at + 1]?.classList.remove('dim'); try { pile.setPointerCapture(e.pointerId); } catch {} }
+      if (!me.way) { if (Math.hypot(x, y) < 8) return; me.way = Math.abs(x) >= Math.abs(y) ? 'x' : 'y'; me.off = (me.way === 'x' ? x : y) > 0 ? 8 : -8; me.L.push([0, me.at]); clearTimeout(tidy);  try { pile.setPointerCapture(e.pointerId); } catch {} }
       const v = me.way === 'x' ? x : y; me.L.push([v, e.timeStamp]); if (me.L.length > 12) me.L.shift(); d = v - me.off; frame ||= requestAnimationFrame(paint); }; addEventListener('pointermove', move);
     const lift = e => { if (e.pointerId !== me?.id) return; if (e.type === 'pointerup') move(e); // a slow phone may report a quick flick only now
       const m = me; if (!m.way) { me = null; if (e.type === 'pointerup') tap(); return; } if (frame) { cancelAnimationFrame(frame); paint(); } me = null; const v = e.type === 'pointerup' ? speed(m.L) : 0, L = m.way === 'x' ? Math.min(W, innerWidth) : innerHeight;
