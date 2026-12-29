@@ -32,7 +32,7 @@
   const word = {torii: ['鳥居', 'Shrine gate'], shink: ['新幹線', 'Bullet train'], sushi: ['寿司', 'Sushi'], onigiri: ['おにぎり', 'Rice ball'], ferris: ['観覧車', 'Ferris wheel'], maple: ['紅葉', 'Maple'], kakigori: ['かき氷', 'Shaved ice'], lantern: ['提灯', 'Lantern'], ramen: ['ラーメン', 'Ramen'], castle: ['お城', 'Castle'], sake: ['日本酒', 'Sake'], dice: ['サイコロ', 'Dice']};
   const paper = {momiji: '#7a1c20', take: '#24452c', sakura: '#57293f', neon: '#2a1650', sumi: '#2c2a28'};
   // Kippu's screens on the phone, and the colour each gives the plain table
-  const clips = [['pile', '#ffc700'], ['ticket', '#f29ab8'], ['route', '#e4d8c3'], ['yen', '#e2449c']];
+  const clips = [['home', '#ffc700'], ['ticket', '#f29ab8'], ['route', '#e4d8c3'], ['yen', '#e2449c']];
 
   // ---------- The punch shapes, one per theme, from Kippu ----------
   const holes = {
