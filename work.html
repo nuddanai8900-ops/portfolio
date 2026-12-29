@@ -80,7 +80,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* a film: as wide as the paper, the words lie in the empty half that the film keeps for them. --s*13/16 is one point of the slides */
 .reel{position:relative;color:#f5f6fc}.reel+.reel,.fast,.fast+.reel{margin-top:calc(var(--s)*56)}
 .reel .pic{position:relative;aspect-ratio:16/9;border-radius:calc(var(--s)*44);overflow:hidden;background:#07080e;isolation:isolate}
-.reel video{width:100%;height:100%;object-fit:cover}
+.pic>img,.pic>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic>video{opacity:0}.pic>video.on{opacity:1}
 .say{position:absolute;z-index:1;left:calc(var(--s)*104);top:0;bottom:0;width:calc(var(--s)*600);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .say h1{font-size:calc(var(--s)*192);line-height:.95;letter-spacing:-.05em;margin-left:-.05em}
 .say h2{font-size:calc(var(--s)*112);line-height:1.02;letter-spacing:-.047em;white-space:nowrap}
@@ -92,10 +92,10 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 #play,#trailer button{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:max(46px,calc(var(--s)*68));padding:0 max(22px,calc(var(--s)*34));border:0;border-radius:99px;background:#fff;color:#101322;font-family:inherit;font-weight:600;font-size:max(15px,calc(var(--s)*25));cursor:pointer}
 #play{margin-top:calc(var(--s)*48)}#play svg{width:1em;height:1em}
 #trailer{border:0;padding:0;margin:auto;background:none;max-width:none;max-height:none;overflow:visible}#trailer[open]{display:flex;flex-direction:column;align-items:center;gap:18px}#trailer::backdrop{background:rgba(8,9,16,.86)}
-#trailer video{display:block;height:min(calc(100vh - 130px),calc((100vw - 40px)*16/9));height:min(calc(100svh - 130px),calc((100vw - 40px)*16/9));aspect-ratio:9/16;border-radius:24px;background:#07080e}
+#trailer video{display:block;height:min(calc(100vh - 130px),calc((100vw - 40px)*16/9));height:min(calc(100svh - 130px),calc((100vw - 40px)*16/9));aspect-ratio:9/16;border-radius:24px;background:#07080e url(film/t-film.jpg) 0 0/100% 100%}
 .notes ul{list-style:none;padding:0;position:absolute;left:52%;right:6.6%;top:0;bottom:0;display:grid;align-content:center;gap:calc(var(--s)*24)}
 .notes li{display:flex;align-items:center;gap:calc(var(--s)*22);padding:calc(var(--s)*24) calc(var(--s)*28);border-radius:calc(var(--s)*36);background:#eef2ff;color:#15172e}
-.notes img{flex:none;width:calc(var(--s)*76);height:calc(var(--s)*76);border-radius:24%}
+.notes li img{flex:none;width:calc(var(--s)*76);height:calc(var(--s)*76);border-radius:24%}
 .notes h3{font-size:calc(var(--s)*29);line-height:1.2;letter-spacing:-.02em}
 .notes li p{font-size:calc(var(--s)*24);line-height:1.32;margin-top:calc(var(--s)*5);color:#3d4260}
 @media(prefers-reduced-motion:no-preference){.notes .wait li{opacity:0;transform:translateY(calc(var(--s)*-60))}.notes li{transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.3,1)}.notes li:nth-child(2){transition-delay:.35s}.notes li:nth-child(3){transition-delay:.7s}.notes li:nth-child(4){transition-delay:1.05s}}
@@ -164,7 +164,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   .say h1{font-size:21vw;margin:0}.say h2,.slim .say h2{font-size:42px;line-height:1.04}.say h2 br{display:none}.say h2{white-space:normal;text-wrap:balance}
   .say p,.say h1+p{font-size:17px;line-height:1.45;color:#4f5364;margin-top:12px;max-width:none!important;text-wrap:balance}
   #play{margin-top:20px;background:#101322;color:#fff}
-  .notes ul{left:12px;right:12px;gap:10px}.notes li{gap:11px;padding:12px;border-radius:18px}.notes img{width:36px;height:36px}
+  .notes ul{left:12px;right:12px;gap:10px}.notes li{gap:11px;padding:12px;border-radius:18px}.notes li img{width:36px;height:36px}
   .notes h3{font-size:15px}.notes li p{font-size:13.5px;margin-top:2px}
   .fast{--q:calc((100vw - 60px)/1280);grid-template-columns:1fr 1fr;border-radius:22px}.sq>p:not(.big):not(.pill){display:none}
   .end{padding-top:44px;font-size:14px}.end strong{font-size:44px}.end svg{width:70%;height:54px;margin:24px auto 18px}
@@ -368,8 +368,12 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // On a computer a film runs while any of it shows. On a phone the one nearest the middle starts once the page rests, because loading a film makes a scroll stutter,
     // and it runs on until it is out of sight. So a scroll never starts, stops or restarts anything you can see
     const see = new Set(), later = () => { clearTimeout(rest); rest = setTimeout(() => { const off = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }, v = [...see].sort((a, b) => off(a) - off(b))[0]; if (v?.paused) film(v, true); }, 220); }; let rest;
-    const small = matchMedia('(max-width:700px)'), cut = () => all('#paper video').forEach(v => { const n = clip((small.matches ? 'n-' : 'w-') + v.dataset.film); v.preload = 'none'; v.poster = n + '.jpg'; v.src = n + '.mp4'; }); cut(); small.addEventListener('change', () => { cut(); if (!touch) see.forEach(v => film(v, true)); });
-    const eye = new IntersectionObserver(L => L.forEach(({target: v, isIntersecting: on, intersectionRatio: r}) => { on ? see.add(v) : see.delete(v); if (!on) { film(v, false); if (v.currentTime) v.currentTime = 0; } else if (touch) later(); else if (r > .33 && v.paused && !show.open) film(v, true); }), {threshold: [0, .34]}); const show = $('#trailer'); all('#paper video').forEach(v => eye.observe(v)); if (touch) addEventListener('scroll', later, {passive: true});
+    // An iPhone shows a film as black until its first picture is there. So a still of that picture always lies under it, and the film itself is see-through until it has really drawn something
+    const reels = all('#paper video'), still = new Map(reels.map(v => { const im = new Image(); im.alt = ''; im.decoding = 'sync'; v.before(im); const look = () => v.requestVideoFrameCallback?.(() => { if (v.paused) return; if (v.readyState > 2 && v.currentTime > 0) v.classList.add('on'); else look(); }); v.addEventListener('play', look); v.addEventListener('timeupdate', () => { if (!v.paused && v.currentTime > .3) v.classList.add('on'); }); if (touch) v.addEventListener('canplaythrough', () => v.paused || ahead(reels[reels.indexOf(v) + 1])); return [v, im]; }));
+    // On a phone the next film is fetched while this one plays, so it starts at once
+    const ahead = v => { if (!v || v.got || !v.paused) return; v.got = 1; const u = v.src; fetch(u).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { if (v.src === u && v.paused) v.src = URL.createObjectURL(b); }).catch(() => v.got = 0); };
+    const small = matchMedia('(max-width:700px)'), cut = () => reels.forEach(v => { const n = clip((small.matches ? 'n-' : 'w-') + v.dataset.film); v.classList.toggle('on', calm); v.got = 0; v.preload = 'none'; still.get(v).src = n + '.jpg'; if (calm) v.poster = n + '.jpg'; v.src = n + '.mp4'; }); cut(); small.addEventListener('change', () => { cut(); if (!touch) see.forEach(v => film(v, true)); });
+    const eye = new IntersectionObserver(L => L.forEach(({target: v, isIntersecting: on, intersectionRatio: r}) => { on ? see.add(v) : see.delete(v); if (!on) { film(v, false); if (!calm) v.classList.remove('on'); if (v.currentTime) v.currentTime = 0; } else if (touch) later(); else if (r > .33 && v.paused && !show.open) film(v, true); }), {threshold: [0, .34]}); const show = $('#trailer'); all('#paper video').forEach(v => eye.observe(v)); if (touch) addEventListener('scroll', later, {passive: true});
     if (calm) all('#paper video').forEach(v => v.controls = true);
     // The trailer, with sound, over the page. The other films rest meanwhile
     const tv = $('video', show); $('#play').addEventListener('click', () => { show.showModal(); all('#paper video').forEach(v => film(v, false)); tv.currentTime = 0; tv.play().catch(() => {}); });
