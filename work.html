@@ -7,15 +7,17 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex">
+<link rel="preload" href="InstrumentSans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Instrument Sans";src:url(InstrumentSans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(InstrumentSans.woff2) format("woff2");font-weight:400 700;font-display:block}
 @font-face{font-family:Anton;src:url(fonts/anton.woff2) format("woff2");font-display:block}
-@font-face{font-family:Pixel;src:url(fonts/press-start.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Pixel;src:url(fonts/press-start.woff2) format("woff2");font-display:block}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
 body{color:#101322;font:500 16px/1.45 "Instrument Sans","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,video,canvas{display:block}
 [hidden]{display:none!important}
+html.wait #pile,html.wait #at,html.wait #paper{opacity:0}#pile,#at{transition:opacity .35s}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 #home{position:fixed;z-index:50;left:20px;top:18px;height:46px;padding:0 20px;border-radius:23px;background:#fff;color:#101322;font-weight:600;text-decoration:none;display:flex;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .ph{position:relative;aspect-ratio:562/1222;border-radius:13.5%/6.2%;background:#0a0a0c;overflow:hidden}
@@ -72,34 +74,20 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 .swipe{--s:clamp(.54px,100vw/2560,1.15px);background:#1b1d28;color:#101322}
 .swipe{display:flow-root}
 .night{position:fixed;inset:0;background:linear-gradient(#454b62,#1b1d28 80%)}
-#paper{position:relative;z-index:2;width:calc(var(--s)*1120);margin:calc(var(--s)*104) auto 0;padding:calc(var(--s)*130) calc(var(--s)*40) calc(var(--s)*150);background:#fff;margin-bottom:calc(var(--s)*240)}
+#paper{position:relative;z-index:2;width:calc(var(--s)*1120);margin:calc(var(--s)*104) auto 0;padding:calc(var(--s)*84) calc(var(--s)*40) calc(var(--s)*150);background:#fff;margin-bottom:calc(var(--s)*240)}
 #paper::before,#paper::after{content:"";position:absolute;left:0;right:0;height:calc(var(--s)*24);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h30L15 24z'/%3E%3C/svg%3E") 0 0/calc(100%/36) 100% repeat-x}
 #paper::after{top:calc(100% - .5px)}#paper::before{bottom:calc(100% - .5px);transform:scaleY(-1)}
-#paper h1{font-size:calc(var(--s)*290);line-height:1;letter-spacing:-.045em;text-align:center}
-#paper>p{font-size:calc(var(--s)*40);line-height:1.4;text-align:center;color:#4f5364;margin:calc(var(--s)*24) auto 0;text-wrap:balance}
-/* every part is the same: a headline, one line of text, a big film */
-.row{margin-top:calc(var(--s)*190);text-align:center}
-.row h2{font-size:calc(var(--s)*84);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
-.row>p{font-size:calc(var(--s)*34);line-height:1.45;color:#4f5364;margin:calc(var(--s)*18) auto 0;max-width:24em;text-wrap:balance}
-.pic{position:relative;isolation:isolate;margin-top:calc(var(--s)*56);aspect-ratio:1160/1080;border-radius:calc(var(--s)*48);overflow:hidden;background:#07080e}
-.pic>video{width:100%;height:100%;object-fit:cover}
-.pic:has(.ph){aspect-ratio:auto;padding:calc(var(--s)*76) 0}
-.row .ph{width:calc(var(--s)*500);margin:0 auto;box-shadow:0 0 0 calc(var(--s)*13) #0a0a0c}
-.wall .pic{aspect-ratio:16/10}.wall video,.face video{object-position:100% 50%}.face .pic{aspect-ratio:1010/900}.glance .pic{aspect-ratio:4/3}
-.face span{position:absolute;color:#c9cde0;font-size:calc(var(--s)*30)}
-.notes .pic{aspect-ratio:auto}.notes video{position:absolute;inset:0;z-index:-1}
-.notes ul{list-style:none;padding:calc(var(--s)*120) calc(var(--s)*90);display:grid;gap:calc(var(--s)*34);text-align:left}
-.notes li{display:flex;align-items:center;gap:calc(var(--s)*32);padding:calc(var(--s)*34) calc(var(--s)*38);border-radius:calc(var(--s)*44);background:rgba(243,245,252,.94);color:#101322}
-.notes img{flex:none;width:calc(var(--s)*92);height:calc(var(--s)*92);border-radius:24%}
-.notes h3{font-size:calc(var(--s)*35);line-height:1.2;letter-spacing:-.01em}
-.notes li p{font-size:calc(var(--s)*29);line-height:1.35;margin-top:calc(var(--s)*6);color:#4a4f61}
-@media(prefers-reduced-motion:no-preference){.notes .wait li{opacity:0;transform:translateY(calc(var(--s)*-40))}.notes li{transition:opacity .4s,transform .6s cubic-bezier(.2,.9,.3,1)}.notes li:nth-child(2){transition-delay:.35s}.notes li:nth-child(3){transition-delay:.7s}}
-.bits h2{font-family:Pixel,monospace;font-weight:400;font-size:calc(var(--s)*62);line-height:1.3;letter-spacing:-.05em}
-/* the small things, as the last lines of a receipt */
-#paper dl{margin:calc(var(--s)*190) calc(var(--s)*50) 0;border-bottom:max(1px,calc(var(--s)*3)) dashed #cfd2da}
-#paper dl>div{display:grid;grid-template-columns:calc(var(--s)*290) 1fr;align-items:baseline;padding:calc(var(--s)*34) 0;border-top:max(1px,calc(var(--s)*3)) dashed #cfd2da;font-size:calc(var(--s)*32);line-height:1.4}
-#paper dt{font-weight:650;letter-spacing:-.01em}#paper dd{margin:0;text-align:right;text-wrap:balance;color:#4f5364}
-.end{padding-top:calc(var(--s)*170);text-align:center;font-size:max(13px,calc(var(--s)*26));color:#5d6171;text-wrap:balance}
+#paper h1{font-size:calc(var(--s)*190);line-height:1;letter-spacing:-.045em;text-align:center}
+#paper>p{font-size:calc(var(--s)*40);line-height:1.4;text-align:center;color:#4f5364;margin:calc(var(--s)*14) auto 0;text-wrap:balance}
+#paper video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:calc(var(--s)*44);background:#10121c}
+.lead{width:calc(var(--s)*640);margin:calc(var(--s)*60) auto 0;text-align:center}
+#loud{margin-top:calc(var(--s)*40);height:max(46px,calc(var(--s)*64));padding:0 max(24px,calc(var(--s)*36));border:0;border-radius:99px;background:#101322;color:#fff;font-family:inherit;font-weight:600;font-size:max(15px,calc(var(--s)*24));cursor:pointer}
+/* every scene is the same: a large film, and a headline with one line of text beside it. The sides take turns */
+.row{display:grid;grid-template-columns:calc(var(--s)*540) 1fr;align-items:center;gap:calc(var(--s)*80);margin:calc(var(--s)*200) calc(var(--s)*24) 0}
+.row:nth-of-type(even){grid-template-columns:1fr calc(var(--s)*540)}.row:nth-of-type(even) video{order:1}
+.row h2{font-size:calc(var(--s)*92);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+.row p{font-size:max(15px,calc(var(--s)*34));line-height:1.5;color:#4f5364;margin-top:calc(var(--s)*28);text-wrap:pretty}
+.end{padding-top:calc(var(--s)*200);text-align:center;font-size:max(13px,calc(var(--s)*26));color:#5d6171;text-wrap:balance}
 .end strong{display:block;font-size:calc(var(--s)*110);line-height:1.1;letter-spacing:-.04em;color:#101322}
 .end svg{display:block;width:calc(var(--s)*560);height:calc(var(--s)*130);margin:calc(var(--s)*60) auto calc(var(--s)*40)}
 #machine{position:fixed;z-index:3;left:50%;bottom:0;width:calc(var(--s)*1360);height:calc(var(--s)*112);margin-left:calc(var(--s)*-680);border-radius:calc(var(--s)*56) calc(var(--s)*56) 0 0;background:linear-gradient(#3b4055,#222532);box-shadow:inset 0 max(1px,calc(var(--s)*2)) 0 #6a7190,0 calc(var(--s)*-10) calc(var(--s)*40) rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:calc(var(--s)*26);padding-top:calc(var(--s)*20)}
@@ -149,21 +137,16 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   #home{height:48px}
   .swipe{--s:calc((100vw - 40px)/1120)}
   body:has(.swipe) #home{left:50%;top:auto;bottom:10px;transform:translateX(-50%);box-shadow:none}
-  #paper{margin-top:36px;margin-bottom:134px;padding:52px 10px 56px}
+  #paper{margin-top:36px;margin-bottom:134px;padding:38px 10px 56px}
   #paper::before,#paper::after{height:10px;background-size:calc(100%/22) 100%}
-  #paper h1{font-size:25vw}
+  #paper h1{font-size:21vw}
   #paper>p{font-size:18px;margin-top:10px;padding:0 20px}
-  .row{margin-top:76px}
-  .row h2{font-size:34px}
-  .row>p{font-size:17px;margin-top:10px;padding:0 14px}
-  .pic{margin-top:24px;border-radius:18px}
-  .pic:has(.ph){padding:30px 0}.row .ph{width:56vw;box-shadow:0 0 0 5px #0a0a0c}
-  .face span{font-size:11px}
-  .notes ul{padding:34px 14px;gap:12px}.notes li{gap:12px;padding:14px;border-radius:18px}.notes img{width:38px;height:38px}
-  .notes h3{font-size:15px}.notes li p{font-size:13.5px;margin-top:3px}
-  .bits h2{font-size:23px}
-  #paper dl{margin:76px 14px 0}#paper dl>div{grid-template-columns:104px 1fr;padding:14px 0;font-size:15px}
-  .end{padding-top:70px;font-size:14px}.end strong{font-size:44px}.end svg{width:70%;height:54px;margin:24px auto 18px}
+  #paper video{border-radius:20px}
+  .lead{width:auto;margin-top:34px}#loud{margin-top:22px}
+  .row,.row:nth-of-type(even){display:flex;flex-direction:column-reverse;align-items:stretch;gap:24px;margin:84px 0 0;text-align:center}.row:nth-of-type(even) video{order:0}
+  .row h2{font-size:38px}
+  .row p{font-size:17px;margin-top:10px;padding:0 12px;text-wrap:balance}
+  .end{padding-top:84px;font-size:14px}.end strong{font-size:44px}.end svg{width:70%;height:54px;margin:24px auto 18px}
   #machine{width:100vw;margin-left:-50vw;height:76px;border-radius:30px 30px 0 0;gap:10px;padding-top:8px}#machine i:nth-child(3){margin-left:172px}
   #machine::before{left:14px;right:14px;height:7px;border-radius:0 0 8px 8px}
   #machine i{width:26px;height:6px}
@@ -185,31 +168,22 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
   <div id="slot"></div>
   <article id="paper">
     <h1>Swipe</h1><p>The spending tracker that feels like paying.</p>
-    <section class="row"><h2>Type it</h2><p>See what will be left before you spend it.</p><div class="pic" style="background:linear-gradient(#cdbdf5,#9fc4ee)"><div class="ph"><video data-film="s-type" aria-label="64.90 is typed on the keypad"></video></div></div></section>
-    <section class="row"><h2>Over 150 currencies</h2><p>Type the price on the tag and read it in ringgit.</p><div class="pic"><video data-film="d-cur" aria-label="Japanese yen is chosen and 1,980 is typed, with a wall of flags behind"></video></div></section>
-    <section class="row"><h2>Say what it was for</h2><p>Flick up a category, or make one of your own.</p><div class="pic"><video data-film="d-cats" aria-label="The Shopping card is flicked up to pick it. Then a new category called Coffee is made, with a cup and an orange colour"></video></div></section>
-    <section class="row"><h2>Tap to save it</h2><p>Drag your card to the reader. It only feels like paying: no money moves.</p><div class="pic" style="background:linear-gradient(#bfe9d3,#7fcdb0)"><div class="ph"><video data-film="s-tap" aria-label="A card is dragged onto the reader, which turns green and prints a receipt"></video></div></div></section>
-    <section class="row"><h2>Or snap it</h2><p>Take a photo of a receipt, even a Japanese one, and Swipe reads it.</p><div class="pic"><video data-film="d-cam" aria-label="A Japanese ramen receipt is scanned and appears in the app as 1,980 yen"></video></div></section>
-    <section class="row notes"><h2>Or do nothing</h2><p>Apple Pay and receipts by email add themselves.</p><div class="pic"><video data-film="d-ink" aria-label="Notes from Swipe on a moving blue background"></video><ul><li><img src="img/swipe-icon.png" alt=""><div><h3>RM 42.00 added to your claim</h3><p>Lunch at Noodle Bar. Tap to add who you were with.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Does this go on your claim?</h3><p>An email from Paper &amp; Pen names your card: RM&nbsp;149.00.</p></div></li><li><img src="img/swipe-icon.png" alt=""><div><h3>Under 20% left</h3><p>RM 86.30 at Green Grocer. RM&nbsp;780.00 left.</p></div></li></ul></div></section>
-    <section class="row"><h2>See where it went</h2><p>The more you spend on something, the bigger its tile.</p><div class="pic" style="background:linear-gradient(#ffd2b8,#f79f86)"><div class="ph"><video data-film="s-see" aria-label="The log scrolls from the week to the list of purchases"></video></div></div></section>
-    <section class="row"><h2>Claims in one picture</h2><p>Work expenses collect on one list, ready to send.</p><div class="pic"><video data-film="d-claims" aria-label="The claim list in the app, and the same list as a finished picture"></video></div></section>
-    <section class="row glance"><h2>Know at a glance</h2><p>What is left to spend, on your Home Screen.</p><div class="pic"><video data-film="d-widget" aria-label="Four widgets floating over a ribbon of light"></video></div></section>
-    <section class="row wall"><h2>20 card designs</h2><p>Pick one for each card and watch the light move.</p><div class="pic"><video data-film="wall" aria-label="A wall of twenty card designs sliding past"></video></div></section>
-    <section class="row face"><h2>A card with feelings</h2><p>Happy when nothing is spent, worried when little is left.</p><div class="pic"><video data-film="face" aria-label="Four cards with pixel faces: bouncing, winking, crying and cross"></video><span style="left:4.3%;top:41.3%">Nothing spent yet</span><span style="left:47.5%;top:41.3%">Plenty left</span><span style="left:4.3%;top:82.4%">Nearly there</span><span style="left:47.5%;top:82.4%">Over the limit</span></div></section>
-    <section class="row bits"><h2>Press start</h2><p>A secret: press 8 eight times and the whole app turns 8-bit.</p><div class="pic" style="background:linear-gradient(#3a2f7d,#191536)"><div class="ph"><video data-film="s-bit" aria-label="The 8 key is pressed eight times and the whole app turns 8-bit"></video></div></div></section>
-    <dl>
-      <div><dt>Light or dark</dt><dd>Follows your phone, or stays as you like it.</dd></div>
-      <div><dt>Undo</dt><dd>A wrong tap can always be taken back.</dd></div>
-      <div><dt>No signal</dt><dd>It waits on the phone and is sent later.</dd></div>
-      <div><dt>Private</dt><dd>Never asks for a card number or a bank login.</dd></div>
-    </dl>
-    <div class="end"><strong>Type it. Tap&nbsp;it. Done.</strong><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.</div>
+    <div class="lead"><video data-film="t-film" aria-label="The Swipe trailer, one minute"></video><button type="button" id="loud">Play with sound</button></div>
+    <section class="row"><video data-film="t-pay" aria-label="An amount is typed, a category is flicked up, a card taps the reader, and the log fills with tiles"></video><div><h2>Four moves</h2><p>Type what you spent, flick up a category and tap your card. It feels like paying, but no money moves.</p></div></section>
+    <section class="row"><video data-film="t-snap" aria-label="A Japanese receipt is photographed and turns into ringgit"></video><div><h2>Paid abroad?</h2><p>Take a photo of the receipt, even a Japanese one, or type the price in any of 153 currencies.</p></div></section>
+    <section class="row"><video data-film="t-auto" aria-label="A purchase appears by itself, then the page of claims"></video><div><h2>Hands off</h2><p>Apple Pay and receipts by email add themselves. Work expenses end up on one page, ready to send.</p></div></section>
+    <section class="row"><video data-film="t-cards" aria-label="The card changes design, the app turns dark, and the twenty designs slide past"></video><div><h2>Your card</h2><p>Twenty designs, each with its own moving light. The whole app comes in light or dark.</p></div></section>
+    <section class="row"><video data-film="t-alive" aria-label="A card with a pixel face, then a card with fish"></video><div><h2>Cards that react</h2><p>One has a face that worries when your limit gets close. The other is a fish tank: every expense to claim is a fish.</p></div></section>
+    <section class="row"><video data-film="t-bit" aria-label="The 8 key is tapped and every screen turns into pixels"></video><div><h2>A secret</h2><p>Tap 8 eight times and the whole app turns 8-bit.</p></div></section>
+    <section class="row"><video data-film="t-small" aria-label="The smaller features, one after the other"></video><div><h2>The small things</h2><p>Undo, a widget, low money alerts. It works without a signal, and there are no ads.</p></div></section>
+    <div class="end"><strong>Type it. Flick&nbsp;it. Tap&nbsp;it. Done.</strong><svg class="code" aria-hidden="true"></svg>Every purchase and card shown here is made up.</div>
   </article>
   <div id="machine" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 
 <script>
 {
+  document.documentElement.classList.add('wait');
   const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const swipe = location.hash === '#swipe'; $(swipe ? '#kippu' : '#swipe').remove(); $('main').hidden = false; document.title = swipe ? 'Swipe' : 'Kippu';
@@ -218,8 +192,10 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
 
   // A barcode of thick and thin lines
   const code = e => { let x = 0, d = ''; [7, 3, 5, 11, 3, 7, 4, 12, 3, 6, 9, 3, 5, 11, 4, 7, 3, 9, 5, 12, 3, 7].forEach((w, i) => { d += `M${x} 0h${w}v60h${-w}z`; x += w + [4, 5, 3, 4, 6, 3][i % 6]; }); e.setAttribute('viewBox', `0 0 ${x - 4} 60`); e.setAttribute('preserveAspectRatio', 'none'); e.innerHTML = `<path fill="#1f1c19" d="${d}"/>`; };
+  // The page shows once its letters are here, or after 2.5 seconds at the latest
+  const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]).catch(() => {}), letters = L => within(Promise.all(L.map(f => document.fonts.load(f))), 2500);
   const touch = matchMedia('(pointer:coarse)').matches; const clip = n => 'film/' + n;
-  const film = (v, on) => { v.muted = v.loop = v.playsInline = true; if (on && !calm) v.play().catch(() => {}); else v.pause(); };
+  const film = (v, on) => { v.loop = v.playsInline = true; v.muted = !v.loud; if (on && !calm) v.play().catch(() => {}); else v.pause(); };
 
   if (!swipe) {
     // Kippu's nine themes, named as in the app: picture, name, in Japanese, what it means, shape of its punch, then ticket, accent, page, dot, paper
@@ -228,21 +204,21 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // One line per ticket, in the order you would use the app: theme, name, headline, words, film, and the three things the stub explains.
     // The film shows those three things in the same order. cue: the second at which each one starts
     const TICKETS = [
-      {theme: theme('Momiji'), tag: 'The app', stamp: 'TRIP APP', head: ['Kippu'], big: 'A whole trip<br class="x"> in one app', say: 'Kippu is Japanese for ticket. It holds what is booked, where to go today and how to get there.', film: 'home', cue: [5.7, 10.8], alt: 'Cards are swiped on Home, then the five tabs open one after the other, then it works on without a signal', facts: [['Home', 'Weather, today’s stops and tomorrow, one card at a time.'], ['Five tabs', 'Home, Bookings, Route, Explore and Tools, one tap away.'], ['No signal', 'It also works offline, on a plane or underground.']], foot: 'Swipe for the next one'},
-      {theme: theme('Torii'), tag: 'Checklist', stamp: 'CHECKLIST', head: ['Ready', 'to fly?'], say: 'Everything to do before the trip. The next thing is always big on top, with the day it has to be done.', film: 'check', cue: [1.9, 5.0], alt: 'The checklist on Home, two things are ticked off, then a power adapter is added', facts: [['On Home', 'Until you fly, the list is the first card you see.'], ['Tick it off', 'The next thing moves up by itself, until the list is empty.'], ['Your own', 'Something missing? Type it in and it joins the list.']]},
-      {theme: theme('Koi'), tag: 'Bookings', stamp: 'BOOKINGS', head: ['Every booking,', 'a ticket.'], say: 'Trains, dinners, museums and flights lie in one pile. The next one is on top, with the time left until it starts.', film: 'book', cue: [4.7, 8.8], alt: 'A dinner ticket is opened, pinned to Home, and a new booking is added', facts: [['Open it', 'Shows the booking number, the address and a small map.'], ['Pin it', 'Puts that ticket on Home, first thing when you open the app.'], ['Add one', 'Type in what you booked and it gets a ticket of its own.']]},
-      {theme: theme('Yakei'), tag: 'QR codes', stamp: 'QR CODES', head: ['At the gate,', 'code ready.'], say: 'Entry codes fill the screen, bright enough to scan. Nobody sees them without your PIN.', film: 'qr', cue: [5.7, 8.6], alt: 'A PIN opens a sample QR code, the code locks again, and a new one is added from a photo', facts: [['Your PIN', 'Six digits you choose, and the code opens.'], ['Locks itself', 'Leave the app for two minutes and it asks for the PIN again.'], ['Your photo', 'Add a photo of any QR code and it stays with its ticket.']]},
-      {theme: theme('Yukimi'), tag: 'Weather and sunsets', stamp: 'WEATHER', head: ['Umbrella', 'or sunset?'], say: 'When it may rain, and where to be when the sun goes down.', film: 'weather', cue: [2.2, 5.0], alt: 'The weather of the day, then a card for the sunset of each evening', facts: [['The day', 'Hour by hour, with the chance of rain and the time of sunset.'], ['Sunsets', 'A coloured bar shows when the light is best and when it gets dark.'], ['Where', 'Each evening has a good spot in that city, with the way there.']]},
-      {theme: theme('Sumi'), tag: 'Route', stamp: 'ROUTE', head: ['The day,', 'stop by', 'stop.'], say: 'Every place of the day in order, with the walk, train or taxi in between.', film: 'route', cue: [3.4, 8.7], alt: 'Another day is chosen, a stop is opened, and an idea is added to the day', facts: [['Pick a day', 'Tap a date and its stops appear as small pictures along a path.'], ['Tap a stop', 'Shows its opening hours and how to get there.'], ['Ideas', 'Places nearby that are not in the plan yet. One tap adds them.']]},
-      {theme: theme('Momiji'), tag: 'Change the day', stamp: 'EDIT', head: ['Plans', 'change.'], say: 'Move a stop, take one out or add a new one. If it was a mistake, tap Undo.', film: 'edit', cue: [4.7, 6.8], alt: 'A stop is dragged up, the day is put in the best order, and a sushi place is added', facts: [['Drag it', 'Hold a stop and move it up or down.'], ['Best order', 'One tap sorts the stops, so you travel less and find them open.'], ['Add a stop', 'It finds the free time in your day and suggests places that fit.']]},
-      {theme: theme('Hanami'), tag: 'Getting there', stamp: 'TRAINS', head: ['Which train?', 'Which exit?'], say: 'Tap the line between two stops. It shows which train to take and where to get off.', film: 'leg', cue: [3.6, 5.4], alt: 'A train ride opens with its line, its stops and the exit to leave by, then the walk and the taxi', facts: [['The train', 'Each line has its real colour, so you can follow the signs.'], ['The exit', 'The yellow label says which way to leave the station.'], ['Compare', 'Train, walk and taxi side by side, with the taxi price.']]},
-      {theme: theme('Chikurin'), tag: 'Show driver', stamp: 'DRIVER', head: ['Taxi?', 'Hold this up.'], say: 'The place you want to go, in big Japanese letters, with “take me here, please” under it.', film: 'driver', cue: [3.6, 5.4], alt: 'The next stop is opened in Japanese, its name is copied, then it fills the screen', facts: [['Any place', 'It works for every stop, restaurant and hotel of the trip.'], ['Copy', 'One tap copies the name in Japanese, for a taxi app.'], ['Full screen', 'Letters big enough to read from the driver’s seat.']]},
-      {theme: theme('Matsuri'), tag: 'Explore', stamp: 'EXPLORE', head: ['Hungry?', 'Look here.'], say: 'Places saved for each city: food, sweets, sights, shops and bars. What is open now comes first.', film: 'explore', cue: [4.6, 8.2], alt: 'Places to eat are swiped through, one is picked at random, and food nearby opens', facts: [['Open now', 'Each card says how far it is, what it costs and when it closes.'], ['Pick for us', 'Can’t agree on dinner? It chooses a place that is open.'], ['It’s full?', 'One tap shows other places to eat close by.']]},
-      {theme: theme('Torii'), tag: 'Translate', stamp: 'TRANSLATE', head: ['Say it in', 'Japanese.'], say: 'Type what you want to say, in any language. The Japanese appears by itself, in big letters.', film: 'trans', cue: [6.8, 10.5], alt: 'Two window seats, please turns into Japanese, fills the screen, and the translator is pinned to Home', facts: [['Say it', 'How it sounds is written below, so you can read it out loud.'], ['Show it', 'Fill the whole screen and hold it up to the waiter.'], ['Pin it', 'Puts the translator on Home, ready for a day of shops and restaurants.']]},
-      {theme: theme('Yakei'), tag: 'Yen converter', stamp: 'YEN', head: ['What’s that', 'in ringgit?'], say: 'A card on Home with its own keys, so the phone’s keyboard never covers the price.', film: 'yen', cue: [4.6, 7.3], alt: '1,980 yen is typed and the ringgit follows, then the two are swapped and the rate is changed', facts: [['Type it', 'Yen on top, ringgit below. It follows every key.'], ['Swap', 'The two arrows turn it around: type ringgit, read yen.'], ['Your rate', 'Set the rate you really got at the money changer.']]},
-      {theme: theme('Koi'), tag: 'Theme park day', stamp: 'PARK DAY', head: ['Which ride', 'is next?'], say: 'On a theme park day, Home shows the rides on your fast pass.', film: 'park', cue: [5.6, 11.6], alt: 'Two rides are ticked off, a snack is added to the list, and the sample entry code opens', facts: [['Ride times', 'When each ride lets you in. Tick one off and the next comes up.'], ['Your own', 'Add other rides and snacks you don’t want to miss.'], ['Entry code', 'The ticket for the gate is one tap away.']]},
-      {theme: theme('Sumi'), tag: 'Hotels and emergency', stamp: 'TOOLS', head: ['When you', 'need help.'], say: 'Lost, tired or in trouble? The hotel and the emergency numbers are two taps away, in Tools.', film: 'sos', cue: [3.5, 7.0], alt: 'The hotel opens, then the emergency numbers, then the backup in Settings', facts: [['Hotels', 'Check-in and check-out times, the way there, and food around it.'], ['Emergency', 'Ambulance, police and a visitor hotline. One tap makes the call.'], ['Backup', 'Copy one code into Notes. On a new phone it brings it all back.']]},
-      {theme: theme('Hanami'), tag: 'Collection', stamp: 'PUNCHED', head: ['Been there?', 'Punched.'], say: 'Used tickets are torn, punched and kept, like in an album.', film: 'ticket', cue: [2.0, 3.8], alt: 'The board of used tickets, one is picked up and turned over by hand, with a blossom-shaped hole right through it', punch: true, facts: [['The board', 'Every ticket you used, in the order of the trip.'], ['The hole', 'Goes right through. Every theme punches its own shape.'], ['The back', 'Turn it over for the date and a stamp of the city.']]},
+      {theme: theme('Momiji'), tag: 'The app', stamp: 'TRIP APP', head: ['Kippu'], big: 'A whole trip<br class="x"> in one app', say: 'Kippu is Japanese for ticket. It holds what is booked, where to go today and how to get there.', film: 'home', cue: [4.2, 8.5], alt: 'Cards are swiped on Home, then the five tabs open one after the other, then it works on without a signal', facts: [['Home', 'Weather, today’s stops and tomorrow, one card at a time.'], ['Five tabs', 'Home, Bookings, Route, Explore and Tools, one tap away.'], ['No signal', 'It also works offline, on a plane or underground.']], foot: 'Swipe for the next one'},
+      {theme: theme('Torii'), tag: 'Checklist', stamp: 'CHECKLIST', head: ['Ready', 'to fly?'], say: 'Everything to do before the trip. The next thing is always big on top, with the day it has to be done.', film: 'check', cue: [1.6, 4.2], alt: 'The checklist on Home, two things are ticked off, then a power adapter is added', facts: [['On Home', 'Until you fly, the list is the first card you see.'], ['Tick it off', 'The next thing moves up by itself, until the list is empty.'], ['Your own', 'Something missing? Type it in and it joins the list.']]},
+      {theme: theme('Koi'), tag: 'Bookings', stamp: 'BOOKINGS', head: ['Every booking,', 'a ticket.'], say: 'Trains, dinners, museums and flights lie in one pile. The next one is on top, with the time left until it starts.', film: 'book', cue: [3.6, 6.9], alt: 'A dinner ticket is opened, pinned to Home, and a new booking is added', facts: [['Open it', 'Shows the booking number, the address and a small map.'], ['Pin it', 'Puts that ticket on Home, first thing when you open the app.'], ['Add one', 'Type in what you booked and it gets a ticket of its own.']]},
+      {theme: theme('Yakei'), tag: 'QR codes', stamp: 'QR CODES', head: ['At the gate,', 'code ready.'], say: 'Entry codes fill the screen, bright enough to scan. Nobody sees them without your PIN.', film: 'qr', cue: [5.0, 7.3], alt: 'A PIN opens a sample QR code, the code locks again, and a new one is added from a photo', facts: [['Your PIN', 'Six digits you choose, and the code opens.'], ['Locks itself', 'Leave the app for two minutes and it asks for the PIN again.'], ['Your photo', 'Add a photo of any QR code and it stays with its ticket.']]},
+      {theme: theme('Yukimi'), tag: 'Weather and sunsets', stamp: 'WEATHER', head: ['Umbrella', 'or sunset?'], say: 'When it may rain, and where to be when the sun goes down.', film: 'weather', cue: [1.9, 4.0], alt: 'The weather of the day, then a card for the sunset of each evening', facts: [['The day', 'Hour by hour, with the chance of rain and the time of sunset.'], ['Sunsets', 'A coloured bar shows when the light is best and when it gets dark.'], ['Where', 'Each evening has a good spot in that city, with the way there.']]},
+      {theme: theme('Sumi'), tag: 'Route', stamp: 'ROUTE', head: ['The day,', 'stop by', 'stop.'], say: 'Every place of the day in order, with the walk, train or taxi in between.', film: 'route', cue: [3.1, 10.2], alt: 'Another day is chosen, a stop is opened, and an idea is added to the day', facts: [['Pick a day', 'Tap a date and its stops appear as small pictures along a path.'], ['Tap a stop', 'Shows its opening hours and how to get there.'], ['Ideas', 'Places nearby that are not in the plan yet. One tap adds them.']]},
+      {theme: theme('Momiji'), tag: 'Change the day', stamp: 'EDIT', head: ['Plans', 'change.'], say: 'Move a stop, take one out or add a new one. If it was a mistake, tap Undo.', film: 'edit', cue: [4.1, 6.0], alt: 'A stop is dragged up, the day is put in the best order, and a sushi place is added', facts: [['Drag it', 'Hold a stop and move it up or down.'], ['Best order', 'One tap sorts the stops, so you travel less and find them open.'], ['Add a stop', 'It finds the free time in your day and suggests places that fit.']]},
+      {theme: theme('Hanami'), tag: 'Getting there', stamp: 'TRAINS', head: ['Which train?', 'Which exit?'], say: 'Tap the line between two stops. It shows which train to take and where to get off.', film: 'leg', cue: [2.8, 4.5], alt: 'A train ride opens with its line, its stops and the exit to leave by, then the walk and the taxi', facts: [['The train', 'Each line has its real colour, so you can follow the signs.'], ['The exit', 'The yellow label says which way to leave the station.'], ['Compare', 'Train, walk and taxi side by side, with the taxi price.']]},
+      {theme: theme('Chikurin'), tag: 'Show driver', stamp: 'DRIVER', head: ['Taxi?', 'Hold this up.'], say: 'The place you want to go, in big Japanese letters, with “take me here, please” under it.', film: 'driver', cue: [3.4, 5.0], alt: 'The next stop is opened in Japanese, its name is copied, then it fills the screen', facts: [['Any place', 'It works for every stop, restaurant and hotel of the trip.'], ['Copy', 'One tap copies the name in Japanese, for a taxi app.'], ['Full screen', 'Letters big enough to read from the driver’s seat.']]},
+      {theme: theme('Matsuri'), tag: 'Explore', stamp: 'EXPLORE', head: ['Hungry?', 'Look here.'], say: 'Places saved for each city: food, sweets, sights, shops and bars. What is open now comes first.', film: 'explore', cue: [4.3, 7.4], alt: 'Places to eat are swiped through, one is picked at random, and food nearby opens', facts: [['Open now', 'Each card says how far it is, what it costs and when it closes.'], ['Pick for us', 'Can’t agree on dinner? It chooses a place that is open.'], ['It’s full?', 'One tap shows other places to eat close by.']]},
+      {theme: theme('Torii'), tag: 'Translate', stamp: 'TRANSLATE', head: ['Say it in', 'Japanese.'], say: 'Type what you want to say, in any language. The Japanese appears by itself, in big letters.', film: 'trans', cue: [8.1, 11.0], alt: 'Two window seats, please turns into Japanese, fills the screen, and the translator is pinned to Home', facts: [['Say it', 'How it sounds is written below, so you can read it out loud.'], ['Show it', 'Fill the whole screen and hold it up to the waiter.'], ['Pin it', 'Puts the translator on Home, ready for a day of shops and restaurants.']]},
+      {theme: theme('Yakei'), tag: 'Yen converter', stamp: 'YEN', head: ['What’s that', 'in ringgit?'], say: 'A card on Home with its own keys, so the phone’s keyboard never covers the price.', film: 'yen', cue: [4.0, 6.5], alt: '1,980 yen is typed and the ringgit follows, then the two are swapped and the rate is changed', facts: [['Type it', 'Yen on top, ringgit below. It follows every key.'], ['Swap', 'The two arrows turn it around: type ringgit, read yen.'], ['Your rate', 'Set the rate you really got at the money changer.']]},
+      {theme: theme('Koi'), tag: 'Theme park day', stamp: 'PARK DAY', head: ['Which ride', 'is next?'], say: 'On a theme park day, Home shows the rides on your fast pass.', film: 'park', cue: [4.4, 12.4], alt: 'Two rides are ticked off, a snack is added to the list, and the sample entry code opens', facts: [['Ride times', 'When each ride lets you in. Tick one off and the next comes up.'], ['Your own', 'Add other rides and snacks you don’t want to miss.'], ['Entry code', 'The ticket for the gate is one tap away.']]},
+      {theme: theme('Sumi'), tag: 'Hotels and emergency', stamp: 'TOOLS', head: ['When you', 'need help.'], say: 'Lost, tired or in trouble? The hotel and the emergency numbers are two taps away, in Tools.', film: 'sos', cue: [3.2, 6.3], alt: 'The hotel opens, then the emergency numbers, then the backup in Settings', facts: [['Hotels', 'Check-in and check-out times, the way there, and food around it.'], ['Emergency', 'Ambulance, police and a visitor hotline. One tap makes the call.'], ['Backup', 'Copy one code into Notes. On a new phone it brings it all back.']]},
+      {theme: theme('Hanami'), tag: 'Collection', stamp: 'PUNCHED', head: ['Been there?', 'Punched.'], say: 'Used tickets are torn, punched and kept, like in an album.', film: 'ticket', cue: [1.6, 3.4], alt: 'The board of used tickets, one is picked up and turned over by hand, with a blossom-shaped hole right through it', punch: true, facts: [['The board', 'Every ticket you used, in the order of the trip.'], ['The hole', 'Goes right through. Every theme punches its own shape.'], ['The back', 'Turn it over for the date and a stamp of the city.']]},
       {theme: theme('Matsuri'), tag: 'Themes', stamp: 'THEMES', head: ['Nine', 'themes.'], big: 'Matsuri', say: 'Each changes every colour, picture and ticket. On Auto it follows the city or the season.', pick: true, facts: [['Japanese', ''], ['Means', ''], ['Punches', '']], foot: 'Every trip shown here is made up'}];
     // The blossom of the punch, in a box of 100: one petal, turned five times
     const petal = [['M', 50, 49], ['C', 42, 40, 25, 22, 41, 4], ['L', 50, 13], ['L', 59, 4], ['C', 75, 22, 58, 40, 50, 49]];
@@ -275,7 +251,7 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
       const im = $('.paper', cards[i]); im.size = W + 'x' + H; const c = document.createElement('canvas'), q = sharp(), g = c.getContext('2d'); c.width = Math.round(W * q); c.height = Math.round(H * q); g.scale(c.width / W, c.height / H);
       g.fillStyle = colour(i)[9]; g.fillRect(0, 0, W, H); inks(g, i, up ? W : cut, up ? cut : H); g.globalCompositeOperation = 'destination-in'; g.drawImage(once('shape' + !!TICKETS[i].punch, W, H, m => m.fill(new Path2D(outline(W, H, t, up, TICKETS[i].punch, cut)), 'evenodd')), 0, 0, W, H); const turn = im.turn = (im.turn || 0) + 1;
       const d = $('.chad', cards[i]); if (d) { const n = (up ? 90 : 260) * t, z = d.getContext('2d'); d.width = d.height = Math.round(n * q); z.scale(d.width / n, d.width / n); z.clip(new Path2D(blossom(0, 0, n / 100))); inks(z, i, n, n); }
-      return new Promise(done => c.toBlob(b => { done(); if (turn !== im.turn) return; const old = im.src; im.src = URL.createObjectURL(b); if (old) im.decode().catch(() => {}).then(() => URL.revokeObjectURL(old)); c.width = c.height = 0; })); // a picture is lighter to move than a live canvas
+      return new Promise(done => c.toBlob(b => { if (turn !== im.turn) return done(); const old = im.src; im.src = URL.createObjectURL(b); im.decode().catch(() => {}).then(() => { done(); if (old) URL.revokeObjectURL(old); }); c.width = c.height = 0; })); // a picture is lighter to move than a live canvas
     }
     // The tickets near the top get their paper and picture first. The rest get theirs one by one while nobody is swiping, so a swipe never waits for one
     const near = n => Promise.all(cards.map((e, i) => {
@@ -286,8 +262,8 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     // Headlines are as big as their room allows
     const pen = document.createElement('canvas').getContext('2d'); pen.font = '100px Anton'; let cut = 1;
     const heads = () => cards.forEach((e, i) => { const k = TICKETS[i], n = k.head.length, r = Math.max(...(up && k.pick ? [k.head.join(' ')] : k.head).map(x => pen.measureText(x.toUpperCase()).width)) / 100, room = up ? $('.col', e).clientWidth / t - 2 : 920; e.style.setProperty('--f', Math.min(room / r, up ? (n > 1 ? 46 : 80) : n > 1 ? (k.pick ? 190 : k.punch ? 172 : 560 / n) : 372).toFixed(1)); });
-    function size() {
-      const w = pile.clientWidth, h = pile.clientHeight, u = matchMedia('(max-aspect-ratio:1/1)').matches; if (!w || w === W && h === H && u === up) return; up = u; W = w; H = h; t = W / (up ? 350 : 2160); step = (up ? 11 : 30) * t; cut = up ? $('.stub').offsetTop : W * .722; heads(); near(at); rest(); others();
+    let drawn; function size() {
+      const w = pile.clientWidth, h = pile.clientHeight, u = matchMedia('(max-aspect-ratio:1/1)').matches; if (!w || w === W && h === H && u === up) return; up = u; W = w; H = h; t = W / (up ? 350 : 2160); step = (up ? 11 : 30) * t; cut = up ? $('.stub').offsetTop : W * .722; heads(); drawn = near(at); rest(); others();
     }
 
     // Where everything is. A move is only ever a transform, so the phone's graphics chip can do it alone
@@ -302,8 +278,9 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     const bg = all('.bg', main); let lit = 0; const page = () => { const c = colour(at); if (bg[lit].dataset.c !== c[7]) { lit ^= 1; bg[lit].dataset.c = c[7]; bg[lit].style.background = c[7]; bg[lit].classList.add('on'); bg[lit ^ 1].classList.remove('on'); } };
 
     // A film keeps running while its ticket moves. The next one starts when its ticket has landed: starting one in the middle of a swipe would make it stutter
+    const kept = {}, fetchOne = i => { const n = TICKETS[i]?.film; if (!n || kept[n]) return; kept[n] = fetch(clip('p-' + n) + '.mp4').then(r => r.ok ? r.blob() : Promise.reject()).then(b => kept[n] = URL.createObjectURL(b)).catch(() => delete kept[n]); };
     let calmDown; const hush = but => { clearTimeout(calmDown); all('video', pile).forEach(v => v === but || v.pause()); };
-    const roll = ms => { clearTimeout(calmDown); if (calm) return; calmDown = setTimeout(() => { const k = TICKETS[at], box = $('.ph', cards[at]); let v = $('video', box); hush(v); if (!k.film) return; if (!v) { v = document.createElement('video'); v.src = clip('p-' + k.film) + '.mp4'; v.setAttribute('playsinline', ''); const said = all('dl>div', cards[at]), tell = () => { const n = (v.currentTime >= k.cue[0]) + (v.currentTime >= k.cue[1]); if (n !== v.said) { said.forEach((e, i) => e.classList.toggle('now', i === n)); v.said = n; } }; v.addEventListener('timeupdate', tell); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), {once: true}); box.append(v); } film(v, true); }, ms); };
+    const roll = ms => { clearTimeout(calmDown); if (calm) return; calmDown = setTimeout(() => { const k = TICKETS[at], box = $('.ph', cards[at]); let v = $('video', box); hush(v); if (!k.film) return; if (!v) { v = document.createElement('video'); v.src = typeof kept[k.film] === 'string' ? kept[k.film] : clip('p-' + k.film) + '.mp4'; v.preload = 'auto'; v.addEventListener('canplaythrough', () => { fetchOne(TICKETS.indexOf(k) + 1); }, {once: true}); v.setAttribute('playsinline', ''); const said = all('dl>div', cards[at]), tell = () => { const n = (v.currentTime >= k.cue[0]) + (v.currentTime >= k.cue[1]); if (n !== v.said) { said.forEach((e, i) => e.classList.toggle('now', i === n)); v.said = n; } }; v.addEventListener('timeupdate', tell); v.setAttribute('aria-hidden', 'true'); v.addEventListener('playing', () => v.classList.add('on'), {once: true}); box.append(v); } film(v, true); }, ms); };
     let tidy; function show(n, ms = 520) {
       n = clamp(n, 0, last); busy = 1; const from = at; at = n; page(); clearTimeout(tidy);
       cards.forEach((e, i) => { e.inert = i !== at; e.classList.toggle('dim', i === at + 1 && !!TICKETS[at].punch); if (i >= at - 1 && i <= at + 3 || i === from) e.classList.remove('away'); });
@@ -338,9 +315,12 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     addEventListener('keydown', e => { const n = {ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1}[e.key] || (e.key === ' ' && !e.target.closest?.('button') ? 1 : 0); if (!n || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); side.fill('x'); show(at + n); });
     addEventListener('visibilitychange', () => document.hidden ? hush() : roll(200)); addEventListener('dragstart', e => e.preventDefault());
 
-    root.classList.add('deal'); wear(theme('Matsuri')); size(); show(0, 0); roll(700); new ResizeObserver(size).observe(pile); document.fonts.load('100px Anton').then(heads);
+    root.classList.add('deal'); wear(theme('Matsuri')); page(); letters(['100px Anton', '400 16px "Instrument Sans"', '700 16px "Instrument Sans"']).then(async () => {
+      size(); show(0, 0); await within(Promise.all([drawn, ...all('.ph img').slice(0, 1).map(i => i.decode())]), 1500);
+      root.classList.remove('wait'); roll(400); new ResizeObserver(size).observe(pile); document.fonts.load('100px Anton').then(heads);
+    });
   } else {
-    code($('.code')); if (scrollY < 9) root.classList.add('fresh');
+    code($('.code')); letters(['400 16px "Instrument Sans"', '700 16px "Instrument Sans"']).then(() => { if (scrollY < 9) root.classList.add('fresh'); root.classList.remove('wait'); });
     // The cards beside the receipt: one film with the light of seven designs, side by side
     const REEL = ['titanium', 'silk', 'glacier', 'chrome', 'underglow', 'akai', 'prism'], chip = '<svg viewBox="0 0 44 34"><rect width="44" height="34" rx="8" fill="#c9ccd4"/><path d="M15 0v34M29 0v34M0 12h15M0 22h15M29 12h15M29 22h15" stroke="#7d818c" stroke-width="1.6"/></svg>';
     const beside = [['silk', -1100, '21%', -7], ['underglow', -1040, '46%', 5], ['chrome', -1110, '71%', -3], ['titanium', 720, '17%', 6], ['akai', 670, '43%', -5], ['prism', 730, '68%', 4]].map(([n, x, y, r]) => {
@@ -355,7 +335,8 @@ html.deal,html.deal body{height:100%;overflow:hidden;overscroll-behavior:none}
     const see = new Set(), later = () => { clearTimeout(rest); rest = setTimeout(() => { const off = v => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); }, v = [...see].sort((a, b) => off(a) - off(b))[0]; if (v?.paused) film(v, true); }, 220); }; let rest;
     all('#paper video').forEach(v => { v.preload = 'none'; v.src = clip(v.dataset.film) + '.mp4'; v.poster = clip(v.dataset.film) + '.jpg'; });
     const eye = new IntersectionObserver(L => L.forEach(({target: v, isIntersecting: on}) => { on ? see.add(v) : see.delete(v); if (!on || !touch) film(v, on); else later(); })); all('#paper video').forEach(v => eye.observe(v)); if (touch) addEventListener('scroll', later, {passive: true});
-    const box = $('.notes .pic'); if (!calm) { box.classList.add('wait'); new IntersectionObserver((L, o) => { if (L.some(e => e.isIntersecting)) { box.classList.remove('wait'); o.disconnect(); } }, {threshold: .3}).observe(box); }
+    const lead = $('.lead video'), loud = $('#loud'); loud.addEventListener('click', () => { lead.loud = !lead.loud; lead.muted = !lead.loud; loud.textContent = lead.loud ? 'Sound off' : 'Play with sound'; if (lead.loud) { lead.currentTime = 0; lead.play().catch(() => {}); } });
+    if (calm) all('#paper video').forEach(v => v.controls = true);
     // The lights of the machine run once, while it prints. Never while you scroll
     $('#machine').classList.add('on'); setTimeout(() => $('#machine').classList.remove('on'), 1700); $('#paper').addEventListener('animationend', () => root.classList.remove('fresh'), {once: true});
   }
